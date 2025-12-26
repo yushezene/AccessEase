@@ -11,7 +11,11 @@ const modules = [
   { icon: UserCog, title: "Preference Manager", desc: "Create personalized accessibility profiles synced across the web platform and extension." }
 ];
 
-export function M1_Auth() {
+interface M1_AuthProps {
+  onAuthSuccess?: (user: User) => void;
+}
+
+export function M1_Auth({ onAuthSuccess }: M1_AuthProps) {
   const [authOpen, setAuthOpen] = useState(false);
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
@@ -32,6 +36,9 @@ export function M1_Auth() {
         : await api.register(email, password, role);
       setUser(res.user);
       setAuthOpen(false);
+      if (onAuthSuccess) {
+        onAuthSuccess(res.user);
+      }
     } catch (err: any) {
       setError(err.message);
     } finally {

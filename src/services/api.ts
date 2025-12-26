@@ -12,6 +12,13 @@ export interface AuthResponse {
   user: User;
 }
 
+export interface LearningProgress {
+  completed_conditions: string[];
+  completed_sections: Record<string, string[]>;
+  quiz_scores: Record<string, number>;
+  last_viewed: string | null;
+}
+
 export const api = {
   register: async (email: string, password: string, role: string = "developer"): Promise<AuthResponse> => {
     const res = await fetch(`${API_BASE}/auth/register`, {
@@ -37,6 +44,29 @@ export const api = {
       throw new Error(error.detail || 'Login failed');
     }
     return res.json();
+  },
+
+  getLearningProgress: async (userId: string): Promise<LearningProgress> => {
+    const res = await fetch(`${API_BASE}/user/${userId}/learning-progress`);
+    if (!res.ok) {
+      const error = await res.json();
+      throw new Error(error.detail || 'Failed to load learning progress');
+    }
+    return res.json();
+  },
+
+  updateLearningProgress: async (userId: string, progress: LearningProgress): Promise<LearningProgress> => {
+    const res = await fetch(`${API_BASE}/user/${userId}/learning-progress`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(progress)
+    });
+    if (!res.ok) {
+      const error = await res.json();
+      throw new Error(error.detail || 'Failed to save learning progress');
+    }
+    const result = await res.json();
+    return result.learning_progress;
   }
 };
 
