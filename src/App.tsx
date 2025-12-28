@@ -5,9 +5,10 @@ import { M3_Scanner } from './components/M3_Scanner'
 import { M3_Reports } from './components/M3_Reports'
 import { M4_Simulator } from './components/M4_Simulator'
 import { M4_Learning } from './components/M4_Learning'
+import { M6_Preferences } from './components/M6_Preferences'
 import { User } from './services/api'
 
-type View = 'dashboard' | 'scanner' | 'reports' | 'simulator' | 'learning';
+type View = 'dashboard' | 'scanner' | 'reports' | 'simulator' | 'learning' | 'preferences';
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -27,7 +28,7 @@ function App() {
     
     // Load saved view
     const savedView = localStorage.getItem('currentView') as View | null
-    if (savedView && (savedView === 'dashboard' || savedView === 'scanner' || savedView === 'reports' || savedView === 'simulator' || savedView === 'learning')) {
+    if (savedView && (savedView === 'dashboard' || savedView === 'scanner' || savedView === 'reports' || savedView === 'simulator' || savedView === 'learning' || savedView === 'preferences')) {
       setView(savedView)
     }
   }, [])
@@ -79,6 +80,10 @@ function App() {
 
   if (view === 'learning') {
     return <M4_Learning onBack={handleBackToDashboard} userId={user.user_id} initialConditionId={learningConditionId} />
+  }
+
+  if (view === 'preferences') {
+    return <M6_Preferences onBack={handleBackToDashboard} userId={user.user_id} />
   }
 
   return <Dashboard user={user} onLogout={handleLogout} onNavigate={handleNavigate} />

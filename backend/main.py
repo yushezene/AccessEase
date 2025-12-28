@@ -74,10 +74,9 @@ def get_default_preferences():
         "reduced_motion": False,
         "visual_focus_mask": False,
         "reading_contrast_sepia": False,
-        "text_spacing_comfort": False,
         "enhanced_readability_mode": False,
         "larger_text": False,
-        "ai_mode": "enhanced_readability"
+        "ai_mode": "enhanced_readability"  # Options: enhanced_readability, distraction_reduced_focus, simplified_language, cognitive_load_reduction, visual_comfort_clarity
     }
 # Endpoints
 @app.get("/")

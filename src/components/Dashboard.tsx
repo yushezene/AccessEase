@@ -78,6 +78,8 @@ export function Dashboard({ user, onLogout, onNavigate }: DashboardProps) {
                     onNavigate('simulator');
                   } else if (tool.title === 'Learning' && onNavigate) {
                     onNavigate('learning');
+                  } else if (tool.title === 'Preferences' && onNavigate) {
+                    onNavigate('preferences');
                   }
                 }}
                 className="group relative bg-white rounded-2xl p-6 shadow-md hover:shadow-xl transition-all duration-300 border border-gray-200/50 hover:border-primary/30 overflow-hidden cursor-pointer"
