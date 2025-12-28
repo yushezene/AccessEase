@@ -1,4 +1,4 @@
-import { Globe, ScanSearch, Eye, Brain, Settings, FileText, BarChart3, Sparkles, BookOpen } from 'lucide-react';
+import { Globe, ScanSearch, Eye, Brain, Settings, FileText, Sparkles, BookOpen } from 'lucide-react';
 import { User } from '../services/api';
 
 interface DashboardProps {
@@ -13,8 +13,8 @@ export function Dashboard({ user, onLogout, onNavigate }: DashboardProps) {
   const developerTools = [
     { icon: ScanSearch, title: 'Scanner', desc: 'WCAG 2.1 compliance auditing', color: 'from-blue-500 to-blue-600' },
     { icon: Eye, title: 'Simulator', desc: 'Preview accessibility conditions', color: 'from-purple-500 to-purple-600' },
-    { icon: FileText, title: 'Reports', desc: 'View and export scan reports', color: 'from-green-500 to-green-600' },
     { icon: Brain, title: 'AI Assistant', desc: 'Text simplification tools', color: 'from-teal-500 to-teal-600' },
+    { icon: FileText, title: 'Reports', desc: 'View and export scan reports', color: 'from-green-500 to-green-600' },
     { icon: BookOpen, title: 'Learning', desc: 'Accessibility guides and resources', color: 'from-indigo-500 to-indigo-600' },
     { icon: Settings, title: 'Preferences', desc: 'Accessibility settings', color: 'from-orange-500 to-orange-600' },
   ];
@@ -70,7 +70,11 @@ export function Dashboard({ user, onLogout, onNavigate }: DashboardProps) {
               <div
                 key={i}
                 onClick={() => {
-                  if (tool.title === 'Simulator' && onNavigate) {
+                  if (tool.title === 'Scanner' && onNavigate) {
+                    onNavigate('scanner');
+                  } else if (tool.title === 'Reports' && onNavigate) {
+                    onNavigate('reports');
+                  } else if (tool.title === 'Simulator' && onNavigate) {
                     onNavigate('simulator');
                   } else if (tool.title === 'Learning' && onNavigate) {
                     onNavigate('learning');
@@ -94,39 +98,6 @@ export function Dashboard({ user, onLogout, onNavigate }: DashboardProps) {
               </div>
             ))}
           </div>
-
-          {/* Quick Stats (Developer Only) */}
-          {isDeveloper && (
-            <div className="mt-12 grid md:grid-cols-3 gap-6">
-              <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-200/50">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
-                    <BarChart3 className="w-6 h-6 text-blue-600" />
-                  </div>
-                </div>
-                <p className="text-3xl font-bold text-foreground mb-1">0</p>
-                <p className="text-sm text-muted-foreground">Total Scans</p>
-              </div>
-              <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-200/50">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center">
-                    <FileText className="w-6 h-6 text-red-600" />
-                  </div>
-                </div>
-                <p className="text-3xl font-bold text-foreground mb-1">0</p>
-                <p className="text-sm text-muted-foreground">Reports Generated</p>
-              </div>
-              <div className="bg-white rounded-2xl p-6 shadow-md border border-gray-200/50">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center">
-                    <Eye className="w-6 h-6 text-green-600" />
-                  </div>
-                </div>
-                <p className="text-3xl font-bold text-foreground mb-1">0</p>
-                <p className="text-sm text-muted-foreground">Simulations Run</p>
-              </div>
-            </div>
-          )}
         </div>
       </section>
     </div>

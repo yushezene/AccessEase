@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Globe, BookOpen, CheckCircle2, X, ChevronRight, ArrowLeft, Info, LayoutGrid, Split } from 'lucide-react';
+import { Globe, BookOpen, X, ArrowLeft, Info, LayoutGrid, Split } from 'lucide-react';
 // Add global styles for motion sensitivity
 if (typeof document !== 'undefined') {
   const styleId = 'accessease-motion-sensitivity-global';
@@ -142,9 +142,10 @@ const categoryLabels: Record<ConditionCategory, string> = {
 
 interface M4_SimulatorProps {
   onBack?: () => void;
+  onNavigateToLearning?: (conditionId?: string) => void;
 }
 
-export function M4_Simulator({ onBack }: M4_SimulatorProps = {}) {
+export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps = {}) {
   const [url, setUrl] = useState('');
   const [loadedUrl, setLoadedUrl] = useState('');
   const [activeConditions, setActiveConditions] = useState<Set<string>>(new Set());
@@ -152,14 +153,18 @@ export function M4_Simulator({ onBack }: M4_SimulatorProps = {}) {
   // Listen for messages from iframe (demo page)
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      if (event.data?.type === 'navigateToLearning' && onBack) {
-        onBack(); // Navigate back to dashboard where Learning card is available
+      if (event.data?.type === 'navigateToLearning') {
+        if (onNavigateToLearning) {
+          onNavigateToLearning(); // Navigate directly to learning page
+        } else if (onBack) {
+          onBack(); // Fallback to dashboard
+        }
       }
     };
     
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [onBack]);
+  }, [onBack, onNavigateToLearning]);
   const [selectedCondition, setSelectedCondition] = useState<Condition | null>(null);
   const [showLearn, setShowLearn] = useState(false);
   const [isCrossOrigin, setIsCrossOrigin] = useState(false);
@@ -938,26 +943,14 @@ export function M4_Simulator({ onBack }: M4_SimulatorProps = {}) {
                       {selectedCondition.learnContent.explainer}
                     </p>
                   </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-primary" />
-                      Best Practices Checklist
-                    </h3>
-                    <ul className="space-y-2">
-                      {selectedCondition.learnContent.checklist.map((item, i) => (
-                        <li key={i} className="flex items-start gap-3">
-                          <ChevronRight className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                          <span className="text-sm text-muted-foreground">{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="p-6 border-t border-gray-200 flex justify-end">
+                  <div className="pt-4 border-t border-gray-200 flex justify-end">
                     <button
                       onClick={() => {
                         setShowLearn(false);
-                        if (onBack) {
-                          onBack(); // Navigate to dashboard where Learning card is available
+                        if (onNavigateToLearning) {
+                          onNavigateToLearning(selectedCondition.id); // Navigate to learning page with this condition
+                        } else if (onBack) {
+                          onBack(); // Fallback to dashboard
                         }
                       }}
                       className="px-4 py-2 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2">

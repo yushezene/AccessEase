@@ -361,7 +361,7 @@
             border-radius: 8px;
             display: flex;
             align-items: center;
-            justify-center;
+            justify-content: center;
             color: white;
             font-weight: bold;
             transition: all 0.5s ease;
@@ -497,15 +497,16 @@
         .footer-info {
             background: #f8f9fa;
             border-top: 3px solid #d1d5db;
-            padding: 15px 20px;
-            margin-top: 30px;
+            padding: 10px 20px;
+            margin-top: 20px;
             text-align: center;
         }
         
         .footer-info p {
-            color: #666;
-            font-size: 0.9em;
-            margin-bottom: 12px;
+            color: #555;
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 8px;
         }
         
         .footer-info .button-group {
@@ -651,7 +652,7 @@
         
         <!-- Footer -->
         <div class="footer-info">
-            <p style="color: #555; margin-bottom: 5px;">Learn more and improve your accessibility knowledge</p>
+            <p>Learn more and improve your accessibility knowledge</p>
             <div class="button-group">
                 <button onclick="window.parent.postMessage({ type: 'navigateToLearning' }, '*')">
                     <i data-lucide="book-open" class="icon-inline"></i> Go to Learning

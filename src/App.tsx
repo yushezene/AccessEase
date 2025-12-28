@@ -1,15 +1,18 @@
 import { useState, useEffect } from 'react'
 import { M1_Auth } from './components/M1_Auth'
 import { Dashboard } from './components/Dashboard'
+import { M3_Scanner } from './components/M3_Scanner'
+import { M3_Reports } from './components/M3_Reports'
 import { M4_Simulator } from './components/M4_Simulator'
 import { M4_Learning } from './components/M4_Learning'
 import { User } from './services/api'
 
-type View = 'dashboard' | 'simulator' | 'learning';
+type View = 'dashboard' | 'scanner' | 'reports' | 'simulator' | 'learning';
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
   const [view, setView] = useState<View>('dashboard')
+  const [learningConditionId, setLearningConditionId] = useState<string | undefined>(undefined)
 
   // Load user and view from localStorage on mount
   useEffect(() => {
@@ -24,7 +27,7 @@ function App() {
     
     // Load saved view
     const savedView = localStorage.getItem('currentView') as View | null
-    if (savedView && (savedView === 'dashboard' || savedView === 'simulator' || savedView === 'learning')) {
+    if (savedView && (savedView === 'dashboard' || savedView === 'scanner' || savedView === 'reports' || savedView === 'simulator' || savedView === 'learning')) {
       setView(savedView)
     }
   }, [])
@@ -37,6 +40,7 @@ function App() {
   const handleLogout = () => {
     setUser(null)
     setView('dashboard')
+    setLearningConditionId(undefined)
     localStorage.removeItem('user')
     localStorage.removeItem('currentView')
   }
@@ -49,6 +53,7 @@ function App() {
   
   const handleBackToDashboard = () => {
     setView('dashboard')
+    setLearningConditionId(undefined)
     localStorage.setItem('currentView', 'dashboard')
   }
 
@@ -56,12 +61,24 @@ function App() {
     return <M1_Auth onAuthSuccess={handleAuthSuccess} />
   }
 
+  if (view === 'scanner') {
+    return <M3_Scanner onBack={handleBackToDashboard} userId={user.user_id} />
+  }
+
+  if (view === 'reports') {
+    return <M3_Reports onBack={handleBackToDashboard} userId={user.user_id} />
+  }
+
   if (view === 'simulator') {
-    return <M4_Simulator onBack={handleBackToDashboard} />
+    return <M4_Simulator onBack={handleBackToDashboard} onNavigateToLearning={(conditionId) => {
+      setLearningConditionId(conditionId);
+      setView('learning')
+      localStorage.setItem('currentView', 'learning')
+    }} />
   }
 
   if (view === 'learning') {
-    return <M4_Learning onBack={handleBackToDashboard} userId={user.user_id} />
+    return <M4_Learning onBack={handleBackToDashboard} userId={user.user_id} initialConditionId={learningConditionId} />
   }
 
   return <Dashboard user={user} onLogout={handleLogout} onNavigate={handleNavigate} />

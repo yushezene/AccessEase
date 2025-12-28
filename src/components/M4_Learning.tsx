@@ -215,7 +215,7 @@ const conditions: Condition[] = [
     category: 'color', 
     icon: Palette,
     chapter: 'chapter-1',
-    description: 'Red color blindness simulation', 
+    description: 'Learn about red color blindness and accessibility', 
     learnContent: { 
       explainer: 'Protanopia is a form of color vision deficiency where individuals cannot distinguish red colors, affecting approximately 1% of males. Users with protanopia see red colors as grayish or desaturated, and red and green colors appear very similar, making it difficult to differentiate between them. This creates barriers when websites rely on color alone to convey information.',
       checklist: [
@@ -259,7 +259,7 @@ const conditions: Condition[] = [
     category: 'color', 
     icon: Palette,
     chapter: 'chapter-1',
-    description: 'Green color blindness simulation', 
+    description: 'Learn about green color blindness and accessibility', 
     learnContent: { 
       explainer: 'Deuteranopia is a form of color vision deficiency where individuals cannot distinguish green colors, affecting approximately 1% of males. Similar to protanopia, red and green appear very similar, often appearing as muted or yellowish tones. This is the most common form of color blindness.',
       checklist: [
@@ -301,7 +301,7 @@ const conditions: Condition[] = [
     category: 'color', 
     icon: Palette,
     chapter: 'chapter-1',
-    description: 'Blue color blindness simulation', 
+    description: 'Learn about blue color blindness and accessibility', 
     learnContent: { 
       explainer: 'Tritanopia is a rare form of color vision deficiency where individuals cannot distinguish blue and yellow colors, affecting approximately 0.003% of the population. Users with tritanopia see blues as greenish-reddish, and the overall color spectrum shifts toward pink/red/green tones.',
       checklist: [
@@ -336,7 +336,7 @@ const conditions: Condition[] = [
     category: 'color', 
     icon: Eye,
     chapter: 'chapter-1',
-    description: 'Shows how reduced contrast affects visibility', 
+    description: 'Learn about color contrast and visibility requirements', 
     learnContent: { 
       explainer: 'When contrast is reduced, it becomes harder to distinguish between similar colors and shades. Low contrast creates significant reading barriers, especially in poor lighting conditions or for people with vision impairments. Text and UI elements become difficult to see and interact with, making navigation and reading frustrating.', 
       checklist: [
@@ -377,7 +377,7 @@ const conditions: Condition[] = [
     category: 'clarity', 
     icon: Eye,
     chapter: 'chapter-2',
-    description: 'Shows how blurred vision affects readability', 
+    description: 'Learn about blurred vision and readability challenges', 
     learnContent: { 
       explainer: 'Blurred vision makes text and elements hard to read and recognize. This is common in various vision conditions, including myopia, hyperopia, astigmatism, and age-related vision changes. Blurred text requires extra effort to decipher, causes eye strain, and significantly slows down reading and navigation.', 
       checklist: [
@@ -413,7 +413,7 @@ const conditions: Condition[] = [
     category: 'reading', 
     icon: Type,
     chapter: 'chapter-3',
-    description: 'Simulates difficulty distinguishing letters and reading text', 
+    description: 'Learn about reading difficulties and text accessibility', 
     learnContent: { 
       explainer: 'This simulation shows how text appears when letters are cramped together and hard to distinguish. People with reading difficulties struggle with similar-looking letters (like b/d, p/q) when spacing is tight. Cramped text makes words blend together, causes letters to appear to swap positions, and significantly increases reading time and cognitive load.',
       checklist: [
@@ -456,7 +456,7 @@ const conditions: Condition[] = [
     category: 'reading', 
     icon: Type,
     chapter: 'chapter-3',
-    description: 'Shows the challenge of reading small text', 
+    description: 'Learn about small text and font size accessibility', 
     learnContent: { 
       explainer: 'Small text (12px or smaller) makes everything difficult to read. It causes eye strain, requires users to squint or zoom, and creates barriers for people with vision impairments, especially on mobile devices or in poor lighting conditions.',
       checklist: [
@@ -491,7 +491,7 @@ const conditions: Condition[] = [
     category: 'motion', 
     icon: RotateCw,
     chapter: 'chapter-4',
-    description: 'Shows how animations cause discomfort and disorientation', 
+    description: 'Learn about motion sensitivity and animation accessibility', 
     learnContent: { 
       explainer: 'Motion sensitivity affects people with vestibular disorders, migraines, or inner ear conditions. Constant motion, auto-scrolling content, parallax effects, and transitions can cause dizziness, nausea, vertigo, loss of balance, headaches, and difficulty concentrating.',
       checklist: [
@@ -555,10 +555,11 @@ const conditions: Condition[] = [
 interface M4_LearningProps {
   onBack?: () => void;
   userId?: string;
+  initialConditionId?: string;
 }
-export function M4_Learning({ onBack, userId }: M4_LearningProps = {}) {
+export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningProps = {}) {
   const [selectedCategory, setSelectedCategory] = useState<ConditionCategory | 'all' | 'search'>('all');
-  const [selectedCondition, setSelectedCondition] = useState<string | null>(null);
+  const [selectedCondition, setSelectedCondition] = useState<string | null>(initialConditionId || null);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [showQuizResults, setShowQuizResults] = useState<Record<string, boolean>>({});
   const [progress, setProgress] = useState<Progress>(() => {
@@ -639,6 +640,14 @@ export function M4_Learning({ onBack, userId }: M4_LearningProps = {}) {
 
     loadProgress();
   }, [userId]);
+
+  // Auto-open condition if initialConditionId is provided
+  useEffect(() => {
+    if (initialConditionId) {
+      setSelectedCondition(initialConditionId);
+      setActiveTab('overview');
+    }
+  }, [initialConditionId]);
 
   // Save progress to backend when it changes
   useEffect(() => {
@@ -1043,15 +1052,15 @@ export function M4_Learning({ onBack, userId }: M4_LearningProps = {}) {
                           <p className="text-muted-foreground leading-relaxed">{condition.learnContent.explainer}</p>
                         </div>
                         {condition.learnContent.scenario && (
-                          <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
-                            <div className="flex items-center gap-2 mb-3"><Users className="w-5 h-5 text-purple-600" /><h4 className="font-semibold text-purple-900">Real User Scenario</h4></div>
-                            <p className="text-sm text-purple-800 leading-relaxed italic">"{condition.learnContent.scenario}"</p>
+                          <div className="bg-primary/10 border border-primary/20 rounded-xl p-4">
+                            <div className="flex items-center gap-2 mb-3"><Users className="w-5 h-5 text-primary" /><h4 className="font-semibold text-foreground">Real User Scenario</h4></div>
+                            <p className="text-sm text-muted-foreground leading-relaxed italic">"{condition.learnContent.scenario}"</p>
                           </div>
                         )}
                         {condition.learnContent.caseStudy && (
-                          <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-                            <div className="flex items-center gap-2 mb-3"><Star className="w-5 h-5 text-green-600" /><h4 className="font-semibold text-green-900">Case Study</h4></div>
-                            <p className="text-sm text-green-800 leading-relaxed">{condition.learnContent.caseStudy}</p>
+                          <div className="bg-primary/10 border border-primary/20 rounded-xl p-4">
+                            <div className="flex items-center gap-2 mb-3"><Star className="w-5 h-5 text-primary" /><h4 className="font-semibold text-foreground">Case Study</h4></div>
+                            <p className="text-sm text-muted-foreground leading-relaxed">{condition.learnContent.caseStudy}</p>
                           </div>
                         )}
                         {condition.learnContent.codeExample && (
@@ -1069,9 +1078,9 @@ export function M4_Learning({ onBack, userId }: M4_LearningProps = {}) {
                           </div>
                         )}
                         {condition.learnContent.realWorldImpact && (
-                          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                            <div className="flex items-center gap-2 mb-2"><AlertCircle className="w-5 h-5 text-blue-600" /><h4 className="font-semibold text-blue-900">Real-World Impact</h4></div>
-                            <p className="text-sm text-blue-800">{condition.learnContent.realWorldImpact}</p>
+                          <div className="bg-primary/10 border border-primary/20 rounded-xl p-4">
+                            <div className="flex items-center gap-2 mb-2"><AlertCircle className="w-5 h-5 text-primary" /><h4 className="font-semibold text-foreground">Real-World Impact</h4></div>
+                            <p className="text-sm text-muted-foreground">{condition.learnContent.realWorldImpact}</p>
                           </div>
                         )}
                         {quiz.length > 0 && (
@@ -1100,39 +1109,39 @@ export function M4_Learning({ onBack, userId }: M4_LearningProps = {}) {
                         </div>
                         {/* Section 2: Real-World Impact */}
                         {condition.learnContent.realWorldImpact && (
-                          <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6">
+                          <div className="bg-primary/10 border-2 border-primary/20 rounded-xl p-6">
                             <div className="flex items-center gap-2 mb-4">
-                              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-                                <AlertCircle className="w-5 h-5 text-blue-600" />
+                              <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                                <AlertCircle className="w-5 h-5 text-primary" />
                               </div>
-                              <h3 className="text-xl font-bold text-blue-900">Real-World Impact</h3>
+                              <h3 className="text-xl font-bold text-foreground">Real-World Impact</h3>
                             </div>
-                            <div className="pl-12"><p className="text-base text-blue-800 leading-relaxed">{condition.learnContent.realWorldImpact}</p></div>
+                            <div className="pl-12"><p className="text-base text-muted-foreground leading-relaxed">{condition.learnContent.realWorldImpact}</p></div>
                           </div>
                         )}
                         {/* Section 3: User Scenario */}
                         {condition.learnContent.scenario && (
-                          <div className="bg-purple-50 border-2 border-purple-200 rounded-xl p-6">
+                          <div className="bg-primary/10 border-2 border-primary/20 rounded-xl p-6">
                             <div className="flex items-center gap-2 mb-4">
-                              <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
-                                <Users className="w-5 h-5 text-purple-600" />
+                              <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                                <Users className="w-5 h-5 text-primary" />
                               </div>
-                              <h3 className="text-xl font-bold text-purple-900">Real User Scenario</h3>
+                              <h3 className="text-xl font-bold text-foreground">Real User Scenario</h3>
                             </div>
-                            <div className="pl-12"><div className="bg-white rounded-lg p-4 border border-purple-200"><p className="text-base text-purple-800 leading-relaxed italic">"{condition.learnContent.scenario}"</p></div></div>
+                            <div className="pl-12"><div className="bg-white rounded-lg p-4 border border-primary/20"><p className="text-base text-muted-foreground leading-relaxed italic">"{condition.learnContent.scenario}"</p></div></div>
                           </div>
                         )}
                         {/* Section 4: Case Study */}
                         {condition.learnContent.caseStudy && (
-                          <div className="bg-green-50 border-2 border-green-200 rounded-xl p-6">
+                          <div className="bg-primary/10 border-2 border-primary/20 rounded-xl p-6">
                             <div className="flex items-center gap-2 mb-4">
-                              <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-                                <Star className="w-5 h-5 text-green-600" />
+                              <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                                <Star className="w-5 h-5 text-primary" />
                               </div>
-                              <h3 className="text-xl font-bold text-green-900">Case Study</h3>
+                              <h3 className="text-xl font-bold text-foreground">Case Study</h3>
                             </div>
                             <div className="pl-12">
-                              <div className="bg-white rounded-lg p-4 border border-green-200"><p className="text-base text-green-800 leading-relaxed">{condition.learnContent.caseStudy}</p></div>
+                              <div className="bg-white rounded-lg p-4 border border-primary/20"><p className="text-base text-muted-foreground leading-relaxed">{condition.learnContent.caseStudy}</p></div>
                             </div>
                           </div>
                         )}
@@ -1332,42 +1341,42 @@ export function M4_Learning({ onBack, userId }: M4_LearningProps = {}) {
                         )}
                         {/* Articles */}
                         {condition.learnContent.resources?.articles && condition.learnContent.resources.articles.length > 0 && (
-                          <div className="bg-green-50 border-2 border-green-200 rounded-xl p-6">
+                          <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6">
                             <div className="flex items-center gap-2 mb-4">
-                              <BookOpen className="w-6 h-6 text-green-600" />
-                              <h4 className="text-lg font-bold text-green-900">Articles & Guides</h4>
+                              <BookOpen className="w-6 h-6 text-blue-600" />
+                              <h4 className="text-lg font-bold text-blue-900">Articles & Guides</h4>
                             </div>
                             <ul className="space-y-3">
                               {condition.learnContent.resources.articles.map((item, i) => (
-                                <li key={i} className="bg-white rounded-lg p-4 border border-green-200 hover:border-green-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="font-semibold text-green-900 group-hover:text-green-700 mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.source && <p className="text-sm text-green-700">Source: {item.source}</p>}</div><ExternalLink className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" /></a></li>
+                                <li key={i} className="bg-white rounded-lg p-4 border border-blue-200 hover:border-blue-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="font-semibold text-blue-900 group-hover:text-blue-700 mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.source && <p className="text-sm text-blue-700">Source: {item.source}</p>}</div><ExternalLink className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" /></a></li>
                               ))}
                             </ul>
                           </div>
                         )}
                         {/* Videos */}
                         {condition.learnContent.resources?.videos && condition.learnContent.resources.videos.length > 0 && (
-                          <div className="bg-purple-50 border-2 border-purple-200 rounded-xl p-6">
+                          <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6">
                             <div className="flex items-center gap-2 mb-4">
-                              <Video className="w-6 h-6 text-purple-600" />
-                              <h4 className="text-lg font-bold text-purple-900">Videos & Tutorials</h4>
+                              <Video className="w-6 h-6 text-blue-600" />
+                              <h4 className="text-lg font-bold text-blue-900">Videos & Tutorials</h4>
                             </div>
                             <ul className="space-y-3">
                               {condition.learnContent.resources.videos.map((item, i) => (
-                                <li key={i} className="bg-white rounded-lg p-4 border border-purple-200 hover:border-purple-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="font-semibold text-purple-900 group-hover:text-purple-700 mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.duration && <p className="text-sm text-purple-700">Duration: {item.duration}</p>}</div><Video className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" /></a></li>
+                                <li key={i} className="bg-white rounded-lg p-4 border border-blue-200 hover:border-blue-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="font-semibold text-blue-900 group-hover:text-blue-700 mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.duration && <p className="text-sm text-blue-700">Duration: {item.duration}</p>}</div><Video className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" /></a></li>
                               ))}
                             </ul>
                           </div>
                         )}
                         {/* Tools */}
                         {condition.learnContent.resources?.tools && condition.learnContent.resources.tools.length > 0 && (
-                          <div className="bg-orange-50 border-2 border-orange-200 rounded-xl p-6">
+                          <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6">
                             <div className="flex items-center gap-2 mb-4">
-                              <Zap className="w-6 h-6 text-orange-600" />
-                              <h4 className="text-lg font-bold text-orange-900">Tools & Checkers</h4>
+                              <Zap className="w-6 h-6 text-blue-600" />
+                              <h4 className="text-lg font-bold text-blue-900">Tools & Checkers</h4>
                             </div>
                             <ul className="space-y-3">
                               {condition.learnContent.resources.tools.map((item, i) => (
-                                <li key={i} className="bg-white rounded-lg p-4 border border-orange-200 hover:border-orange-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="font-semibold text-orange-900 group-hover:text-orange-700 mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.description && <p className="text-sm text-orange-700">{item.description}</p>}</div><ExternalLink className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" /></a></li>
+                                <li key={i} className="bg-white rounded-lg p-4 border border-blue-200 hover:border-blue-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="font-semibold text-blue-900 group-hover:text-blue-700 mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.description && <p className="text-sm text-blue-700">{item.description}</p>}</div><ExternalLink className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" /></a></li>
                               ))}
                             </ul>
                           </div>
