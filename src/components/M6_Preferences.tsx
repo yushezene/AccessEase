@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Settings, Eye, Type, Palette, Zap, Save, RotateCw, CheckCircle2, Info } from 'lucide-react';
+import { ArrowLeft, Settings, Eye, Type, Palette, Zap, Save, RotateCw, CheckCircle2, Info, User, Plus, Trash2, Sparkles, Lightbulb, X, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface UserPreferences {
   accessibility_preset: string;
@@ -17,6 +17,30 @@ interface UserPreferences {
   enhanced_readability_mode: boolean;
   larger_text: boolean;
   ai_mode: string;
+}
+
+interface PreferenceProfile {
+  id: string;
+  name: string;
+  preferences: UserPreferences;
+  createdAt: string;
+}
+
+interface UsageAnalytics {
+  textResizeCount: number;
+  aiRewriteCount: number;
+  highContrastUsage: number;
+  reducedMotionUsage: number;
+  largerTextUsage: number;
+  lastUpdated: string;
+}
+
+interface Recommendation {
+  type: 'profile' | 'mode' | 'setting';
+  title: string;
+  description: string;
+  action: () => void;
+  confidence: 'high' | 'medium' | 'low';
 }
 
 interface M6_PreferencesProps {
@@ -48,6 +72,15 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [userEmail, setUserEmail] = useState<string>('');
+  const [profiles, setProfiles] = useState<PreferenceProfile[]>([]);
+  const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [newProfileName, setNewProfileName] = useState('');
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [showRecommendations, setShowRecommendations] = useState(false);
+  const [activeTab, setActiveTab] = useState<'profiles' | 'visual' | 'readability' | 'ai'>('profiles');
+  const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+  const [presetChangeMessage, setPresetChangeMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (userId) {
@@ -59,11 +92,39 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
 
   const loadPreferences = async () => {
     try {
+      // Load profiles first
+      const profilesResponse = await fetch(`${API_BASE}/user/${userId}/profiles`);
+      let loadedProfiles: PreferenceProfile[] = [];
+      if (profilesResponse.ok) {
+        const profilesData = await profilesResponse.json();
+        loadedProfiles = profilesData.profiles || [];
+        setProfiles(loadedProfiles);
+      }
+      
+      // Load preferences
       const response = await fetch(`${API_BASE}/user/${userId}/preferences`);
       if (response.ok) {
         const data = await response.json();
-        setPreferences(data.preferences || preferences);
+        const loadedActiveProfileId = data.active_profile_id || null;
+        setActiveProfileId(loadedActiveProfileId);
+        
+        // If a profile is active, load its preferences, otherwise use saved preferences
+        if (loadedActiveProfileId) {
+          const activeProfile = loadedProfiles.find((p: PreferenceProfile) => p.id === loadedActiveProfileId);
+          if (activeProfile) {
+            setPreferences(activeProfile.preferences);
+          } else {
+            setPreferences(data.preferences || preferences);
+          }
+        } else {
+          setPreferences(data.preferences || preferences);
+        }
       }
+      
+      // Load usage analytics and generate recommendations
+      const analyticsResponse = await fetch(`${API_BASE}/user/${userId}/usage-analytics`);
+      const analyticsData = analyticsResponse.ok ? await analyticsResponse.json() : null;
+      generateRecommendations(analyticsData);
       // Try to get user info for welcome message
       const userResponse = await fetch(`${API_BASE}/auth/me/${userId}`);
       if (userResponse.ok) {
@@ -77,6 +138,129 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
     }
   };
 
+  const generateRecommendations = (analytics: UsageAnalytics | null) => {
+    const recs: Recommendation[] = [];
+    
+    // Analyze preferences to generate recommendations
+    const hasTextFeatures = preferences.larger_text || preferences.readability_font || preferences.text_spacing;
+    const hasVisualFeatures = preferences.high_contrast || preferences.high_luminance_boost || preferences.visual_focus_mask;
+    const hasFocusFeatures = preferences.cognitive_focus || preferences.reduced_motion;
+    const hasReadingFeatures = preferences.enhanced_readability_mode || preferences.reading_contrast_sepia;
+    
+    // If user has multiple text-related settings -> suggest Reading Profile
+    if ((hasTextFeatures && !preferences.enhanced_readability_mode) || (analytics && (analytics.textResizeCount > 5 || analytics.largerTextUsage > 3))) {
+      recs.push({ type: 'profile', title: 'Reading Profile', description: 'You use text enhancements. Reading profile optimizes all reading settings.', action: () => { applyPreset('reading_support'); setShowRecommendations(false); }, confidence: 'high' });
+    }
+    
+    // If user has visual settings but not full profile -> suggest Enhanced Visibility
+    if ((hasVisualFeatures && !preferences.high_luminance_boost) || (analytics && analytics.highContrastUsage > 5)) {
+      recs.push({ type: 'profile', title: 'Enhanced Visibility Profile', description: 'You use visual enhancements. This profile optimizes all visibility settings.', action: () => { applyPreset('enhanced_visibility'); setShowRecommendations(false); }, confidence: 'medium' });
+    }
+    
+    // If user has focus settings -> suggest Focus Mode
+    if ((hasFocusFeatures && !preferences.cognitive_focus) || (analytics && analytics.reducedMotionUsage > 3)) {
+      recs.push({ type: 'profile', title: 'Focus Mode Profile', description: 'You prefer reduced distractions. Focus Mode optimizes focus settings.', action: () => { applyPreset('focus_mode'); setShowRecommendations(false); }, confidence: 'medium' });
+    }
+    
+    // If AI mode is not optimized for reading but user has reading features
+    if (preferences.ai_mode !== 'enhanced_readability' && hasReadingFeatures) {
+      recs.push({ type: 'mode', title: 'Enhanced Readability Mode', description: 'Switch AI mode to Enhanced Readability for better text processing.', action: () => { updatePreference('ai_mode', 'enhanced_readability'); setShowRecommendations(false); }, confidence: 'high' });
+    }
+    
+    // If user has many individual settings enabled -> suggest creating a profile
+    const enabledCount = Object.values(preferences).filter(v => v === true).length;
+    if (enabledCount > 3 && activeProfileId === null && preferences.accessibility_preset === 'none') {
+      recs.push({ type: 'profile', title: 'Save as Profile', description: `You have ${enabledCount} settings enabled. Save them as a custom profile for quick access.`, action: () => { setShowProfileModal(true); setShowRecommendations(false); }, confidence: 'medium' });
+    }
+    
+    // If analytics show high AI usage
+    if (analytics && analytics.aiRewriteCount > 10 && preferences.ai_mode !== 'enhanced_readability') {
+      recs.push({ type: 'mode', title: 'Enhanced Readability Mode', description: 'You use AI rewriting often. Enhanced Readability mode is optimized for this.', action: () => { updatePreference('ai_mode', 'enhanced_readability'); setShowRecommendations(false); }, confidence: 'high' });
+    }
+    
+    setRecommendations(recs);
+  };
+
+  const saveProfile = async () => {
+    if (!newProfileName.trim() || !userId) return;
+    
+    const newProfile: PreferenceProfile = {
+      id: Date.now().toString(),
+      name: newProfileName.trim(),
+      preferences: { ...preferences },
+      createdAt: new Date().toISOString()
+    };
+    
+    try {
+      const response = await fetch(`${API_BASE}/user/${userId}/profiles`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profile: newProfile })
+      });
+      
+      if (response.ok) {
+        setProfiles([...profiles, newProfile]);
+        setNewProfileName('');
+        setShowProfileModal(false);
+        setActiveProfileId(newProfile.id);
+        
+        // Save the active profile ID to preferences
+        await fetch(`${API_BASE}/user/${userId}/preferences`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            preferences: newProfile.preferences,
+            active_profile_id: newProfile.id
+          })
+        });
+      }
+    } catch (error) {
+      console.error('Failed to save profile', error);
+    }
+  };
+
+  const loadProfile = async (profileId: string) => {
+    const profile = profiles.find(p => p.id === profileId);
+    if (profile) {
+      setPreferences(profile.preferences);
+      setActiveProfileId(profileId);
+      if (userId) {
+        try {
+          // Save the active profile ID and preferences to database
+          await fetch(`${API_BASE}/user/${userId}/preferences`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              preferences: profile.preferences,
+              active_profile_id: profileId
+            })
+          });
+        } catch (error) {
+          console.error('Failed to save active profile', error);
+        }
+      }
+    }
+  };
+
+  const deleteProfile = async (profileId: string) => {
+    if (!userId) return;
+    
+    try {
+      const response = await fetch(`${API_BASE}/user/${userId}/profiles/${profileId}`, {
+        method: 'DELETE'
+      });
+      
+      if (response.ok) {
+        setProfiles(profiles.filter(p => p.id !== profileId));
+        if (activeProfileId === profileId) {
+          setActiveProfileId(null);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to delete profile', error);
+    }
+  };
+
   const savePreferences = async () => {
     if (!userId) {
       alert('Please log in to save preferences');
@@ -86,13 +270,38 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
     setIsSaving(true);
     setSaveStatus('idle');
     try {
+      // Save preferences
       const response = await fetch(`${API_BASE}/user/${userId}/preferences`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ preferences })
+        body: JSON.stringify({ 
+          preferences,
+          active_profile_id: activeProfileId
+        })
       });
 
       if (response.ok) {
+        // If a profile is active, update that profile with current preferences
+        if (activeProfileId) {
+          const profileIndex = profiles.findIndex(p => p.id === activeProfileId);
+          if (profileIndex !== -1) {
+            const updatedProfile = {
+              ...profiles[profileIndex],
+              preferences: { ...preferences }
+            };
+            
+            // Update profile in database
+            await fetch(`${API_BASE}/user/${userId}/profiles/${activeProfileId}`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ profile: updatedProfile })
+            });
+            
+            // Update local state
+            setProfiles(profiles.map(p => p.id === activeProfileId ? updatedProfile : p));
+          }
+        }
+        
         setSaveStatus('success');
         setTimeout(() => setSaveStatus('idle'), 3000);
       } else {
@@ -214,19 +423,55 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
     return 'none'; // Custom configuration
   };
 
+  const trackAnalytics = async (key: string, value: any) => {
+    if (!userId) return;
+    const updates: any = {};
+    if (key === 'larger_text' && value) updates.largerTextUsage = 1;
+    if (key === 'high_contrast' && value) updates.highContrastUsage = 1;
+    if (key === 'reduced_motion' && value) updates.reducedMotionUsage = 1;
+    if (Object.keys(updates).length > 0) {
+      try { await fetch(`${API_BASE}/user/${userId}/usage-analytics`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updates) }); } catch (e) {}
+    }
+  };
+
   const updatePreference = (key: keyof UserPreferences, value: any) => {
+    trackAnalytics(key, value);
     setPreferences(prev => {
       const updated = { ...prev, [key]: value };
-      // If user manually changes a setting (not accessibility_preset itself), check if it matches a preset
       if (key !== 'accessibility_preset') {
+        const previousPreset = prev.accessibility_preset;
         const matchedPreset = checkPresetMatch(updated);
         updated.accessibility_preset = matchedPreset;
+        const hadActiveProfile = activeProfileId !== null;
+        if (hadActiveProfile) {
+          const activeProfile = profiles.find(p => p.id === activeProfileId);
+          setActiveProfileId(null);
+          if (userId) {
+            fetch(`${API_BASE}/user/${userId}/preferences`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ preferences: updated, active_profile_id: null }) });
+          }
+          setPresetChangeMessage(`Profile "${activeProfile?.name || 'Active'}" cleared (custom settings)`);
+          setTimeout(() => setPresetChangeMessage(null), 4000);
+        } else {
+          if (previousPreset !== 'none' && matchedPreset === 'none') {
+            setPresetChangeMessage(`Preset changed to "None" (custom settings)`);
+            setTimeout(() => setPresetChangeMessage(null), 4000);
+          }
+        }
       }
       return updated;
     });
+    // Regenerate recommendations after preference change
+    setTimeout(() => {
+      fetch(`${API_BASE}/user/${userId}/usage-analytics`).then(r => r.json()).then(data => generateRecommendations(data)).catch(() => generateRecommendations(null));
+    }, 100);
   };
 
   const applyPreset = (presetValue: string) => {
+    // Clear active profile when applying a preset (they're mutually exclusive)
+    if (activeProfileId) {
+      setActiveProfileId(null);
+    }
+    
     // Preserve current AI mode when applying presets
     const currentAiMode = preferences.ai_mode;
     
@@ -291,10 +536,20 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
       default:
         setPreferences(defaultPrefs);
     }
+    // Regenerate recommendations after preset change
+    setTimeout(() => {
+      if (userId) {
+        fetch(`${API_BASE}/user/${userId}/usage-analytics`).then(r => r.json()).then(data => generateRecommendations(data)).catch(() => generateRecommendations(null));
+      }
+    }, 100);
   };
 
   const resetToDefaults = () => {
     applyPreset('none');
+  };
+
+  const toggleSection = (section: string) => {
+    setCollapsedSections(prev => ({ ...prev, [section]: !prev[section] }));
   };
 
   if (isLoading) {
@@ -310,286 +565,303 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
 
   return (
     <div className="min-h-screen gradient-hero">
-      {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-40 glass">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-md">
-              <Settings className="w-5 h-5 text-primary-foreground" />
-            </div>
+            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-md"><Settings className="w-5 h-5 text-primary-foreground" /></div>
             <span className="text-xl font-bold text-foreground">Preferences</span>
           </div>
           <div className="flex items-center gap-3">
-            {userEmail && (
-              <div className="text-sm text-muted-foreground hidden md:block">
-                Welcome, <span className="font-semibold text-foreground">{userEmail.split('@')[0]}</span>
-              </div>
-            )}
-            {saveStatus === 'success' && (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-green-100 text-green-700 text-sm">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Saved!</span>
-              </div>
-            )}
-            {saveStatus === 'error' && (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-sm">
-                <Info className="w-4 h-4" />
-                <span>Save failed</span>
-              </div>
-            )}
-            <button
-              onClick={resetToDefaults}
-              className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-semibold text-sm shadow-md hover:bg-gray-200 transition-all flex items-center gap-2"
-            >
-              <RotateCw className="w-4 h-4" />Reset Preferences
-            </button>
-            <button
-              onClick={savePreferences}
-              disabled={isSaving}
-              className="px-4 py-2 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-            >
-              <Save className="w-4 h-4" />{isSaving ? 'Saving...' : 'Save Preferences'}
-            </button>
-            {onBack && (
-              <button onClick={onBack} className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-foreground hover:text-primary transition-colors">
-                <ArrowLeft className="w-4 h-4" />Back
-              </button>
-            )}
+            {userEmail && <div className="text-sm text-muted-foreground hidden md:block">Welcome, <span className="font-semibold text-foreground">{userEmail.split('@')[0]}</span></div>}
+            {saveStatus === 'success' && <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-green-100 text-green-700 text-sm"><CheckCircle2 className="w-4 h-4" /><span>Saved!</span></div>}
+            {saveStatus === 'error' && <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-100 text-red-700 text-sm"><Info className="w-4 h-4" /><span>Save failed</span></div>}
+            <button onClick={resetToDefaults} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-semibold text-sm shadow-md hover:bg-gray-200 transition-all flex items-center gap-2"><RotateCw className="w-4 h-4" />Reset Preferences</button>
+            <button onClick={savePreferences} disabled={isSaving} className="px-4 py-2 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"><Save className="w-4 h-4" />{isSaving ? 'Saving...' : 'Save Preferences'}</button>
+            {onBack && <button onClick={onBack} className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-foreground hover:text-primary transition-colors"><ArrowLeft className="w-4 h-4" />Back</button>}
           </div>
         </div>
       </header>
 
-      <section className="pt-24 pb-12 px-4">
+      <section className="pt-20 pb-8 px-4">
         <div className="container mx-auto max-w-7xl">
-          {/* Title */}
-          <div className="mb-6">
-            <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-2">Accessibility Preferences</h1>
-            <p className="text-sm text-muted-foreground">Customize your accessibility settings. These preferences will sync across the web platform and browser extension.</p>
+          <div className="mb-4">
+            <h1 className="text-2xl md:text-3xl font-extrabold text-foreground mb-1">Accessibility Preferences</h1>
+            <p className="text-xs text-muted-foreground">Customize your accessibility settings. These preferences will sync across the web platform and browser extension.</p>
           </div>
 
-          {/* Accessibility Presets */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-200/50 p-4 mb-4">
-            <div className="flex items-center justify-between mb-3">
+          {/* Tab Navigation */}
+          <div className="sticky top-16 z-30 bg-white/95 backdrop-blur-sm border-b border-gray-200 mb-4 -mx-4 px-4">
+            <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+              <button onClick={() => setActiveTab('profiles')} className={`px-4 py-2 rounded-t-lg font-semibold text-sm whitespace-nowrap transition-all flex items-center gap-2 ${activeTab === 'profiles' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}><User className="w-4 h-4" />Profiles</button>
+              <button onClick={() => setActiveTab('visual')} className={`px-4 py-2 rounded-t-lg font-semibold text-sm whitespace-nowrap transition-all flex items-center gap-2 ${activeTab === 'visual' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}><Eye className="w-4 h-4" />Visual</button>
+              <button onClick={() => setActiveTab('readability')} className={`px-4 py-2 rounded-t-lg font-semibold text-sm whitespace-nowrap transition-all flex items-center gap-2 ${activeTab === 'readability' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}><Type className="w-4 h-4" />Readability</button>
+              <button onClick={() => setActiveTab('ai')} className={`px-4 py-2 rounded-t-lg font-semibold text-sm whitespace-nowrap transition-all flex items-center gap-2 ${activeTab === 'ai' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}><Zap className="w-4 h-4" />AI Modes</button>
+            </div>
+          </div>
+
+          {/* Preset Change Notification */}
+          {presetChangeMessage && (
+            <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-3 mb-3 flex items-center justify-between animate-fade-in">
               <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-primary" />
-                <h2 className="text-base font-bold text-foreground">Quick Visual Presets</h2>
+                <Info className="w-4 h-4 text-blue-600" />
+                <span className="text-sm font-semibold text-blue-900">{presetChangeMessage}</span>
               </div>
-              <button
-                onClick={() => applyPreset('none')}
-                className={`px-4 py-2 rounded-lg border-2 transition-all text-sm font-semibold ${
-                  preferences.accessibility_preset === 'none'
-                    ? 'border-primary bg-primary/10 text-primary'
-                    : 'border-gray-200 hover:border-primary/50 text-foreground'
-                }`}
-              >
-                None
-              </button>
+              <button onClick={() => setPresetChangeMessage(null)} className="p-1 hover:bg-blue-100 rounded transition-colors"><X className="w-4 h-4 text-blue-600" /></button>
             </div>
-            <p className="text-base text-muted-foreground mb-3">Choose a preset to quickly configure multiple settings, or customize individual options below.</p>
-            <div className="grid md:grid-cols-2 gap-3">
-              {[
-                { value: 'enhanced_visibility', label: 'Enhanced Visibility', desc: 'High contrast and clarity' },
-                { value: 'reading_support', label: 'Reading Support', desc: 'Optimized for text clarity' },
-                { value: 'focus_mode', label: 'Focus Mode', desc: 'Reduced distractions' },
-                { value: 'motor_accessibility', label: 'Motor Accessibility', desc: 'Easier interaction' }
-              ].map((preset) => (
-                <button
-                  key={preset.value}
-                  onClick={() => applyPreset(preset.value)}
-                  className={`px-4 py-3 rounded-lg border-2 transition-all text-left ${
-                    preferences.accessibility_preset === preset.value
-                      ? 'border-primary bg-primary/10 text-primary'
-                      : 'border-gray-200 hover:border-primary/50'
-                  }`}
-                >
-                  <div className="font-semibold text-base">{preset.label}</div>
-                  <div className="text-base text-muted-foreground mt-1">{preset.desc}</div>
+          )}
+
+          {/* Recommendations - Always visible at top */}
+          {recommendations.length > 0 && (
+            <div className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-lg shadow-md border border-primary/20 p-3 mb-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Smart Recommendations</h2></div>
+                <button onClick={() => setShowRecommendations(!showRecommendations)} className="text-xs text-primary hover:text-primary/80 font-semibold">{showRecommendations ? 'Hide' : 'Show'} ({recommendations.length})</button>
+            </div>
+              {showRecommendations && (
+                <div className="space-y-2 mt-2">
+                  {recommendations.map((rec, idx) => (
+                    <div key={idx} className={`bg-white rounded-lg p-2 border-2 ${rec.confidence === 'high' ? 'border-primary/50' : 'border-gray-200'}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <Lightbulb className={`w-3 h-3 ${rec.confidence === 'high' ? 'text-primary' : 'text-gray-500'}`} />
+                            <h3 className="font-semibold text-sm text-foreground">{rec.title}</h3>
+                            <span className={`text-xs px-1.5 py-0.5 rounded-full ${rec.confidence === 'high' ? 'bg-primary/20 text-primary' : 'bg-gray-100 text-gray-600'}`}>{rec.confidence}</span>
+                </div>
+                          <p className="text-xs text-muted-foreground">{rec.description}</p>
+                        </div>
+                        <button onClick={rec.action} className="px-2 py-1 gradient-primary text-primary-foreground rounded text-xs font-semibold hover:shadow-md transition-all whitespace-nowrap">Apply</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              </div>
+          )}
+
+          {/* Tab Content */}
+          {activeTab === 'profiles' && (
+            <div className="space-y-3">
+              <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2"><User className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Preference Profiles</h2></div>
+                  <button onClick={() => setShowProfileModal(true)} className="px-2 py-1 bg-primary/10 text-primary rounded text-xs font-semibold hover:bg-primary/20 transition-all flex items-center gap-1"><Plus className="w-3 h-3" />New</button>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {/* Current Status Card */}
+                  <div className={`p-2 rounded-lg border-2 transition-all ${activeProfileId === null ? 'border-primary bg-primary/10' : 'border-gray-200 bg-gray-50'}`}>
+                    <div className="text-xs font-semibold text-foreground mb-1">Currently</div>
+                    {activeProfileId === null ? (
+                      <div className="text-xs text-primary font-medium">None</div>
+                    ) : (
+                      <div className="text-xs text-muted-foreground">Profile Active</div>
+                    )}
+                    {preferences.accessibility_preset !== 'none' && activeProfileId === null && (
+                      <div className="text-xs text-muted-foreground mt-1">Using Preset</div>
+                    )}
+                  </div>
+                  {/* User Profiles */}
+                  {profiles.map((profile) => (
+                    <div key={profile.id} onClick={() => loadProfile(profile.id)} className={`p-2 rounded-lg border-2 transition-all cursor-pointer ${activeProfileId === profile.id ? 'border-primary bg-primary/10' : 'border-gray-200 hover:border-primary/50'}`}>
+                      <div className="flex items-center justify-between mb-1">
+                        <div className="flex-1 font-semibold text-xs text-foreground truncate">{profile.name}</div>
+                        <button type="button" onClick={(e) => { e.stopPropagation(); deleteProfile(profile.id); }} className="p-0.5 hover:bg-red-100 rounded text-red-600 transition-colors" title="Delete"><Trash2 className="w-3 h-3" /></button>
+                      </div>
+                      {activeProfileId === profile.id && <div className="text-xs text-primary font-medium">Active</div>}
+                    </div>
+                  ))}
+                </div>
+                {profiles.length === 0 && (
+                  <div className="text-center py-2 text-xs text-muted-foreground mt-2">No custom profiles yet. Create one to save your settings.</div>
+                )}
+              </div>
+              <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
+                <button onClick={() => toggleSection('presets')} className="flex items-center justify-between w-full mb-2">
+                  <div className="flex items-center gap-2"><Zap className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Quick Presets</h2></div>
+                  {collapsedSections.presets ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                 </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Two Column Layout */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            {/* Left Column */}
-            <div className="space-y-4">
-              {/* Visual Comfort Settings */}
-              <div className="bg-white rounded-xl shadow-md border border-gray-200/50 p-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <Eye className="w-4 h-4 text-primary" />
-                  <h2 className="text-base font-bold text-foreground">Visual Comfort Settings</h2>
-                </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {[
-                    { key: 'high_contrast', label: 'High Contrast', desc: 'Better visibility' },
-                    { key: 'high_luminance_boost', label: 'Luminance Boost', desc: 'Brighten content' },
-                    { key: 'visual_focus_mask', label: 'Focus Mask', desc: 'Highlight focus' },
-                    { key: 'reading_contrast_sepia', label: 'Sepia Tone', desc: 'Comfortable reading' }
-                  ].map(({ key, label, desc }) => (
-                    <div key={key} className="p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1 min-w-0 pr-2">
-                          <div className="font-semibold text-base text-foreground truncate">{label}</div>
-                          <div className="text-base text-muted-foreground mt-0.5">{desc}</div>
-                        </div>
-                        <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
-                          <input
-                            type="checkbox"
-                            checked={preferences[key as keyof UserPreferences] as boolean}
-                            onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)}
-                            className="sr-only peer"
-                          />
-                          <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
-                        </label>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Color Vision Support */}
-              <div className="bg-white rounded-xl shadow-md border border-gray-200/50 p-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <Palette className="w-4 h-4 text-primary" />
-                  <h2 className="text-base font-bold text-foreground">Color Vision Support</h2>
-                </div>
-                <div className="grid grid-cols-1 gap-2.5">
-                  {[
-                    { key: 'colorblind_deutan', label: 'Deuteranopia', desc: 'Green color support' },
-                    { key: 'colorblind_protan', label: 'Protanopia', desc: 'Red color support' },
-                    { key: 'colorblind_tritan', label: 'Tritanopia', desc: 'Blue color support' }
-                  ].map(({ key, label, desc }) => (
-                    <div key={key} className="p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1 min-w-0 pr-2">
-                          <div className="font-semibold text-base text-foreground">{label}</div>
-                          <div className="text-base text-muted-foreground mt-0.5">{desc}</div>
-                        </div>
-                        <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
-                          <input
-                            type="checkbox"
-                            checked={preferences[key as keyof UserPreferences] as boolean}
-                            onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)}
-                            className="sr-only peer"
-                          />
-                          <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
-                        </label>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                {!collapsedSections.presets && (
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    {[
+                      { value: 'none', label: 'None' },
+                      { value: 'enhanced_visibility', label: 'Enhanced Visibility' },
+                      { value: 'reading_support', label: 'Reading Support' },
+                      { value: 'focus_mode', label: 'Focus Mode' },
+                      { value: 'motor_accessibility', label: 'Motor Accessibility' }
+                    ].map((preset) => (
+                      <button key={preset.value} onClick={() => applyPreset(preset.value)} className={`px-3 py-2 rounded-lg border-2 transition-all text-sm font-semibold ${preferences.accessibility_preset === preset.value ? 'border-primary bg-primary/10 text-primary' : 'border-gray-200 hover:border-primary/50'}`}>{preset.label}</button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
+          )}
 
-            {/* Right Column */}
-            <div className="space-y-4">
-              {/* Readability Preferences */}
-              <div className="bg-white rounded-xl shadow-md border border-gray-200/50 p-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <Type className="w-4 h-4 text-primary" />
-                  <h2 className="text-base font-bold text-foreground">Readability Preferences</h2>
-                </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {[
-                    { key: 'readability_font', label: 'Readability Font', desc: 'Optimized fonts' },
-                    { key: 'text_spacing', label: 'Text Spacing', desc: 'Letter & word spacing' },
-                    { key: 'larger_text', label: 'Larger Text', desc: 'Increase font size' },
-                    { key: 'enhanced_readability_mode', label: 'Enhanced Mode', desc: 'Full enhancements' }
+          {activeTab === 'visual' && (
+            <div className="space-y-3">
+              <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
+                <button onClick={() => toggleSection('visual-comfort')} className="flex items-center justify-between w-full mb-2">
+                  <div className="flex items-center gap-2"><Eye className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Visual Comfort</h2></div>
+                  {collapsedSections['visual-comfort'] ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                </button>
+                {!collapsedSections['visual-comfort'] && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { key: 'high_contrast', label: 'High Contrast', desc: 'Better visibility' },
+                      { key: 'high_luminance_boost', label: 'Luminance Boost', desc: 'Brighten' },
+                      { key: 'visual_focus_mask', label: 'Focus Mask', desc: 'Highlight' },
+                      { key: 'reading_contrast_sepia', label: 'Sepia Tone', desc: 'Comfort' }
                   ].map(({ key, label, desc }) => (
-                    <div key={key} className="p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                      <div key={key} className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
                       <div className="flex items-center justify-between">
                         <div className="flex-1 min-w-0 pr-2">
-                          <div className="font-semibold text-base text-foreground truncate">{label}</div>
-                          <div className="text-base text-muted-foreground mt-0.5">{desc}</div>
+                            <div className="font-semibold text-xs text-foreground truncate">{label}</div>
+                            <div className="text-xs text-muted-foreground">{desc}</div>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
-                          <input
-                            type="checkbox"
-                            checked={preferences[key as keyof UserPreferences] as boolean}
-                            onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)}
-                            className="sr-only peer"
-                          />
-                          <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                            <input type="checkbox" checked={preferences[key as keyof UserPreferences] as boolean} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
+                            <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
                         </label>
                       </div>
                     </div>
                   ))}
                 </div>
+                )}
               </div>
+              <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
+                <button onClick={() => toggleSection('color-vision')} className="flex items-center justify-between w-full mb-2">
+                  <div className="flex items-center gap-2"><Palette className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Color Vision</h2></div>
+                  {collapsedSections['color-vision'] ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                </button>
+                {!collapsedSections['color-vision'] && (
+                  <div className="grid grid-cols-1 gap-2">
+                    {[
+                      { key: 'colorblind_deutan', label: 'Deuteranopia', desc: 'Green support' },
+                      { key: 'colorblind_protan', label: 'Protanopia', desc: 'Red support' },
+                      { key: 'colorblind_tritan', label: 'Tritanopia', desc: 'Blue support' }
+                    ].map(({ key, label, desc }) => (
+                      <div key={key} className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1 min-w-0 pr-2">
+                            <div className="font-semibold text-xs text-foreground">{label}</div>
+                            <div className="text-xs text-muted-foreground">{desc}</div>
+                          </div>
+                          <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
+                            <input type="checkbox" checked={preferences[key as keyof UserPreferences] as boolean} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
+                            <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
-              {/* Motion & Focus Settings */}
-              <div className="bg-white rounded-xl shadow-md border border-gray-200/50 p-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <RotateCw className="w-4 h-4 text-primary" />
-                  <h2 className="text-base font-bold text-foreground">Motion & Focus Settings</h2>
+          {activeTab === 'readability' && (
+            <div className="space-y-3">
+              <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
+                <button onClick={() => toggleSection('readability-settings')} className="flex items-center justify-between w-full mb-2">
+                  <div className="flex items-center gap-2"><Type className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Readability Settings</h2></div>
+                  {collapsedSections['readability-settings'] ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                </button>
+                {!collapsedSections['readability-settings'] && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { key: 'readability_font', label: 'Readability Font', desc: 'Optimized' },
+                      { key: 'text_spacing', label: 'Text Spacing', desc: 'Letter spacing' },
+                      { key: 'larger_text', label: 'Larger Text', desc: 'Bigger fonts' },
+                      { key: 'enhanced_readability_mode', label: 'Enhanced Mode', desc: 'Full' }
+                  ].map(({ key, label, desc }) => (
+                      <div key={key} className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1 min-w-0 pr-2">
+                            <div className="font-semibold text-xs text-foreground truncate">{label}</div>
+                            <div className="text-xs text-muted-foreground">{desc}</div>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
+                            <input type="checkbox" checked={preferences[key as keyof UserPreferences] as boolean} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
+                            <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
+                        </label>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-                <div className="grid grid-cols-1 gap-2.5">
+                )}
+              </div>
+              <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
+                <button onClick={() => toggleSection('motion-focus')} className="flex items-center justify-between w-full mb-2">
+                  <div className="flex items-center gap-2"><RotateCw className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Motion & Focus</h2></div>
+                  {collapsedSections['motion-focus'] ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+                </button>
+                {!collapsedSections['motion-focus'] && (
+                  <div className="grid grid-cols-1 gap-2">
                   {[
                     { key: 'reduced_motion', label: 'Reduced Motion', desc: 'Minimize animations' },
                     { key: 'cognitive_focus', label: 'Cognitive Focus', desc: 'Reduce distractions' }
                   ].map(({ key, label, desc }) => (
-                    <div key={key} className="p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                      <div key={key} className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
                       <div className="flex items-center justify-between">
                         <div className="flex-1 min-w-0 pr-2">
-                          <div className="font-semibold text-base text-foreground truncate">{label}</div>
-                          <div className="text-base text-muted-foreground mt-0.5">{desc}</div>
+                            <div className="font-semibold text-xs text-foreground truncate">{label}</div>
+                            <div className="text-xs text-muted-foreground">{desc}</div>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
-                          <input
-                            type="checkbox"
-                            checked={preferences[key as keyof UserPreferences] as boolean}
-                            onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)}
-                            className="sr-only peer"
-                          />
-                          <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary"></div>
+                            <input type="checkbox" checked={preferences[key as keyof UserPreferences] as boolean} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
+                            <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
                         </label>
                       </div>
                     </div>
                   ))}
                 </div>
+                )}
               </div>
             </div>
-          </div>
+          )}
 
-          {/* Content Rewrite Mode */}
-          <div className="bg-white rounded-xl shadow-md border border-gray-200/50 p-4 mb-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Zap className="w-4 h-4 text-primary" />
-              <h2 className="text-base font-bold text-foreground">Content Rewrite Mode</h2>
-            </div>
-            <p className="text-base text-muted-foreground mb-3">Select an AI-powered content rewrite mode. These preferences will sync with the browser extension.</p>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { value: 'enhanced_readability', label: 'Enhanced Readability Mode', desc: 'Improve text clarity and comprehension' },
-                { value: 'distraction_reduced_focus', label: 'Distraction-Reduced Focus Mode', desc: 'Minimize distractions for better focus' },
-                { value: 'simplified_language', label: 'Simplified Language Mode', desc: 'Simplify complex language and terminology' },
-                { value: 'cognitive_load_reduction', label: 'Cognitive Load Reduction Mode', desc: 'Reduce mental effort required to process content' },
-                { value: 'visual_comfort_clarity', label: 'Visual Comfort & Clarity Mode', desc: 'Optimize visual presentation for comfort' }
+          {activeTab === 'ai' && (
+            <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
+              <div className="flex items-center gap-2 mb-3"><Zap className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">AI Content Rewrite Modes</h2></div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                {[
+                  { value: 'enhanced_readability', label: 'Enhanced Readability', desc: 'Improve clarity' },
+                  { value: 'distraction_reduced_focus', label: 'Focus Mode', desc: 'Minimize distractions' },
+                  { value: 'simplified_language', label: 'Simplified Language', desc: 'Simplify text' },
+                  { value: 'cognitive_load_reduction', label: 'Cognitive Load', desc: 'Reduce effort' },
+                  { value: 'visual_comfort_clarity', label: 'Visual Comfort', desc: 'Optimize presentation' }
               ].map((mode) => (
-                <button
-                  key={mode.value}
-                  onClick={() => updatePreference('ai_mode', mode.value)}
-                  className={`px-5 py-4 rounded-lg border-2 transition-all text-left ${
-                    preferences.ai_mode === mode.value
-                      ? 'border-primary bg-primary/10 text-primary'
-                      : 'border-gray-200 hover:border-primary/50'
-                  }`}
-                >
-                  <div className="font-semibold text-base mb-1">{mode.label}</div>
-                  <div className="text-base text-muted-foreground">{mode.desc}</div>
+                  <button key={mode.value} onClick={() => updatePreference('ai_mode', mode.value)} className={`px-3 py-2 rounded-lg border-2 transition-all text-left ${preferences.ai_mode === mode.value ? 'border-primary bg-primary/10 text-primary' : 'border-gray-200 hover:border-primary/50'}`}>
+                    <div className="font-semibold text-xs mb-0.5">{mode.label}</div>
+                    <div className="text-xs text-muted-foreground">{mode.desc}</div>
                 </button>
               ))}
             </div>
           </div>
+          )}
+          <div className="text-center pt-2"><div className="text-xs text-muted-foreground">Preferences sync across devices</div></div>
+        </div>
+      </section>
 
-          {/* Footer Note */}
-          <div className="text-center">
-            <div className="text-xs text-muted-foreground">
-              Preferences are stored securely and sync across devices
+      {showProfileModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-foreground">Create New Profile</h3>
+              <button onClick={() => { setShowProfileModal(false); setNewProfileName(''); }} className="p-1 hover:bg-gray-100 rounded transition-colors"><X className="w-5 h-5 text-gray-500" /></button>
+            </div>
+            <div className="mb-4">
+              <label className="block text-sm font-semibold text-foreground mb-2">Profile Name</label>
+              <input type="text" value={newProfileName} onChange={(e) => setNewProfileName(e.target.value)} placeholder="e.g., Reading, Focus, Night Mode" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" onKeyPress={(e) => { if (e.key === 'Enter') saveProfile(); }} />
+            </div>
+            <div className="text-sm text-muted-foreground mb-4">This profile will save your current preference settings.</div>
+            <div className="flex gap-3">
+              <button onClick={() => { setShowProfileModal(false); setNewProfileName(''); }} className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200 transition-all">Cancel</button>
+              <button onClick={saveProfile} disabled={!newProfileName.trim()} className="flex-1 px-4 py-2 gradient-primary text-primary-foreground rounded-lg font-semibold shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed">Create Profile</button>
             </div>
           </div>
         </div>
-      </section>
+      )}
     </div>
   );
 }

@@ -565,7 +565,7 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
   const [progress, setProgress] = useState<Progress>(() => {
     return { completed: new Set(), quizScores: {}, lastViewed: null, completedSections: {} };
   });
-  const [activeTab, setActiveTab] = useState<'overview' | 'learn' | 'quiz' | 'checklist' | 'resources'>('overview');
+  const [activeTab, setActiveTab] = useState<'learn' | 'quiz' | 'checklist' | 'resources'>('learn');
   const [isLoading, setIsLoading] = useState(true);
   // Load progress from backend on mount
   useEffect(() => {
@@ -640,12 +640,11 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
 
     loadProgress();
   }, [userId]);
-
   // Auto-open condition if initialConditionId is provided
   useEffect(() => {
     if (initialConditionId) {
       setSelectedCondition(initialConditionId);
-      setActiveTab('overview');
+      setActiveTab('learn');
     }
   }, [initialConditionId]);
 
@@ -661,7 +660,10 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
       });
       const verifiedCompleted: string[] = [];
       conditions.forEach(condition => {
-        const requiredSections: ('overview' | 'learn' | 'checklist')[] = ['overview', 'learn', 'checklist'];
+        const hasQuiz = (quizQuestions[condition.id] || []).length > 0;
+        const requiredSections: ('learn' | 'quiz' | 'checklist')[] = hasQuiz 
+          ? ['learn', 'quiz', 'checklist'] 
+          : ['learn', 'checklist'];
         const sections = progress.completedSections[condition.id];
         const allCompleted = sections && requiredSections.every(sec => sections.has(sec));
         if (allCompleted) {
@@ -685,7 +687,10 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
       });
       const verifiedCompleted: string[] = [];
       conditions.forEach(condition => {
-        const requiredSections: ('overview' | 'learn' | 'checklist')[] = ['overview', 'learn', 'checklist'];
+        const hasQuiz = (quizQuestions[condition.id] || []).length > 0;
+        const requiredSections: ('learn' | 'quiz' | 'checklist')[] = hasQuiz 
+          ? ['learn', 'quiz', 'checklist'] 
+          : ['learn', 'checklist'];
         const sections = progress.completedSections[condition.id];
         const allCompleted = sections && requiredSections.every(sec => sections.has(sec));
         if (allCompleted) {
@@ -716,7 +721,7 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
     return () => clearTimeout(timeoutId);
   }, [progress, userId, isLoading]);
 
-  const markSectionComplete = (conditionId: string, section: 'overview' | 'learn' | 'quiz' | 'checklist') => {
+  const markSectionComplete = (conditionId: string, section: 'learn' | 'quiz' | 'checklist') => {
     setProgress(prev => {
       const newCompletedSections = { ...prev.completedSections };
       if (!newCompletedSections[conditionId]) {
@@ -724,8 +729,12 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
       }
       newCompletedSections[conditionId] = new Set([...newCompletedSections[conditionId], section]);
       
-      // Check if all required sections are completed (overview, learn, checklist)
-      const requiredSections: ('overview' | 'learn' | 'checklist')[] = ['overview', 'learn', 'checklist'];
+      // Check if all required sections are completed (learn, quiz if exists, checklist)
+      const condition = conditions.find(c => c.id === conditionId);
+      const hasQuiz = condition && (quizQuestions[conditionId] || []).length > 0;
+      const requiredSections: ('learn' | 'quiz' | 'checklist')[] = hasQuiz 
+        ? ['learn', 'quiz', 'checklist'] 
+        : ['learn', 'checklist'];
       const allCompleted = requiredSections.every(sec => newCompletedSections[conditionId].has(sec));
       
       const newCompleted = new Set(prev.completed);
@@ -743,15 +752,17 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
     });
   };
 
-  const isSectionCompleted = (conditionId: string, section: 'overview' | 'learn' | 'quiz' | 'checklist') => {
+  const isSectionCompleted = (conditionId: string, section: 'learn' | 'quiz' | 'checklist') => {
     return progress.completedSections[conditionId]?.has(section) || false;
   };
 
   const getCompletedSectionsCount = (conditionId: string) => {
     const sections = progress.completedSections[conditionId];
     if (!sections) return 0;
-    // Count required sections (overview, learn, checklist)
-    return ['overview', 'learn', 'checklist'].filter(sec => sections.has(sec as any)).length;
+    // Count required sections (learn, quiz if exists, checklist)
+    const hasQuiz = (quizQuestions[conditionId] || []).length > 0;
+    const requiredSections = hasQuiz ? ['learn', 'quiz', 'checklist'] : ['learn', 'checklist'];
+    return requiredSections.filter(sec => sections.has(sec as any)).length;
   };
 
   const categories: ConditionCategory[] = ['color', 'clarity', 'reading', 'motion'];
@@ -922,18 +933,15 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
               const isCompleted = progress.completed.has(condition.id);
               const ConditionIcon = condition.icon;
               const completedSectionsCount = getCompletedSectionsCount(condition.id);
-              const totalRequiredSections = 3; // overview, learn, checklist
+              const totalRequiredSections = quiz.length > 0 ? 3 : 2; // learn, quiz (if exists), checklist
               return (
                 <div
                   key={condition.id}
                   className={`group relative bg-white rounded-2xl shadow-md border-2 transition-all cursor-pointer overflow-hidden ${
-                    isCompleted 
-                      ? 'border-green-300 bg-green-50/30' 
-                      : 'border-gray-200/50 hover:border-primary/50'
-                  } hover:shadow-xl`}
+                    isCompleted   ? 'border-green-300 bg-green-50/30'  : 'border-gray-200/50 hover:border-primary/50'  } hover:shadow-xl`}
                   onClick={() => {
                     setSelectedCondition(selectedCondition === condition.id ? null : condition.id);
-                    setActiveTab(condition.id === 'search-topics' ? 'learn' : 'overview');
+                    setActiveTab('learn');
                     setProgress(prev => ({ ...prev, lastViewed: condition.id }));
                   }} >
                   <div className="p-6">
@@ -954,7 +962,6 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                     </div>
                     <h3 className="text-lg font-bold text-foreground mb-2">{condition.name}</h3>
                     <p className="text-sm text-muted-foreground mb-4">{condition.description}</p>
-                    
                     {/* Progress Indicator */}
                     {!isCompleted && completedSectionsCount > 0 && (
                       <div className="mb-4">
@@ -964,7 +971,6 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                         </div>
                       </div>
                     )}
-                    
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-sm text-primary"><BookOpen className="w-4 h-4" /><span>Learn More</span><ChevronRight className="w-4 h-4" /></div>
                       {quiz.length > 0 && <div className="flex items-center gap-1 text-xs text-muted-foreground"><HelpCircle className="w-3 h-3" /><span>{quiz.length} questions</span></div>}
@@ -975,7 +981,6 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
               );
             })}
           </div>
-
           {/* Detailed Learning Panel */}
           {selectedCondition && (() => {
             const condition = conditions.find(c => c.id === selectedCondition);
@@ -984,7 +989,6 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
             const score = showQuizResults[condition.id] ? getQuizScore(condition.id) : null;
             const savedScore = progress.quizScores[condition.id];
             const ConditionIcon = condition.icon;
-
             return (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                 <div className="absolute inset-0 bg-black/30 backdrop-blur-lg animate-fade-in" onClick={() => setSelectedCondition(null)} />
@@ -1001,7 +1005,6 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                       </div>
                       <button onClick={() => setSelectedCondition(null)} className="p-2 rounded-lg hover:bg-gray-100 transition-colors"><X className="w-5 h-5 text-gray-500" /></button>
                     </div>
-                    
                     {/* Tabs */}
                     <div className="flex gap-2 mt-4">
                       {condition.id === 'search-topics' ? (
@@ -1018,7 +1021,6 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                       )}
                     </div>
                   </div>
-                  
                   <div className="p-6 overflow-y-auto max-h-[calc(90vh-240px)]">
                     {/* Search Topics Special UI */}
                     {condition.id === 'search-topics' && activeTab === 'learn' && (
@@ -1044,61 +1046,6 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                       </div>
                     )}
 
-                    {/* Overview Tab */}
-                    {condition.id !== 'search-topics' && activeTab === 'overview' && (
-                      <div className="space-y-6">
-                        <div>
-                          <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2"><Lightbulb className="w-5 h-5 text-primary" />Quick Overview</h3>
-                          <p className="text-muted-foreground leading-relaxed">{condition.learnContent.explainer}</p>
-                        </div>
-                        {condition.learnContent.scenario && (
-                          <div className="bg-primary/10 border border-primary/20 rounded-xl p-4">
-                            <div className="flex items-center gap-2 mb-3"><Users className="w-5 h-5 text-primary" /><h4 className="font-semibold text-foreground">Real User Scenario</h4></div>
-                            <p className="text-sm text-muted-foreground leading-relaxed italic">"{condition.learnContent.scenario}"</p>
-                          </div>
-                        )}
-                        {condition.learnContent.caseStudy && (
-                          <div className="bg-primary/10 border border-primary/20 rounded-xl p-4">
-                            <div className="flex items-center gap-2 mb-3"><Star className="w-5 h-5 text-primary" /><h4 className="font-semibold text-foreground">Case Study</h4></div>
-                            <p className="text-sm text-muted-foreground leading-relaxed">{condition.learnContent.caseStudy}</p>
-                          </div>
-                        )}
-                        {condition.learnContent.codeExample && (
-                          <div className="bg-gray-900 rounded-xl p-4 border border-gray-700">
-                            <div className="flex items-center justify-between mb-3">
-                              <div className="flex items-center gap-2">
-                                <Code className="w-5 h-5 text-blue-400" />
-                                <h4 className="font-semibold text-gray-100">Code Example</h4>
-                              </div>
-                              <button onClick={() => { navigator.clipboard.writeText(condition.learnContent.codeExample || ''); }} className="px-3 py-1 text-xs bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700 transition-colors flex items-center gap-1"><Zap className="w-3 h-3" />Copy</button>
-                            </div>
-                            <pre className="text-xs text-gray-300 overflow-x-auto">
-                              <code>{condition.learnContent.codeExample}</code>
-                            </pre>
-                          </div>
-                        )}
-                        {condition.learnContent.realWorldImpact && (
-                          <div className="bg-primary/10 border border-primary/20 rounded-xl p-4">
-                            <div className="flex items-center gap-2 mb-2"><AlertCircle className="w-5 h-5 text-primary" /><h4 className="font-semibold text-foreground">Real-World Impact</h4></div>
-                            <p className="text-sm text-muted-foreground">{condition.learnContent.realWorldImpact}</p>
-                          </div>
-                        )}
-                        {quiz.length > 0 && (
-                          <div className="pt-4">
-                            <button onClick={() => setActiveTab('quiz')} className="w-full px-4 py-2 bg-white border-2 border-primary text-primary rounded-xl font-semibold text-sm hover:bg-primary/5 transition-all flex items-center justify-center gap-2"><HelpCircle className="w-4 h-4" />Take Quiz<ArrowRight className="w-4 h-4" /></button>
-                          </div>
-                        )}
-                        
-                        {/* Complete Button */}
-                        <div className="pt-4 border-t border-gray-200">
-                          {isSectionCompleted(condition.id, 'overview') ? (
-                            <div className="flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-xl text-green-700"><CheckCircle2 className="w-5 h-5" /><span className="font-semibold">Overview Completed</span></div>
-                          ) : (
-                            <button onClick={() => markSectionComplete(condition.id, 'overview')} className="w-full px-4 py-2 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"><CheckCircle2 className="w-4 h-4" />Mark Overview as Complete</button>
-                          )}
-                        </div>
-                      </div>
-                    )}
                     {/* Understanding Tab */}
                     {activeTab === 'learn' && (
                       <div className="space-y-8">
@@ -1304,7 +1251,6 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                             </li>
                           ))}
                         </ul>
-                        
                         {/* Complete Button */}
                         <div className="pt-4 border-t border-gray-200">
                           {isSectionCompleted(condition.id, 'checklist') ? (
