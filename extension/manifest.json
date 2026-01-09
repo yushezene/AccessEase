@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "AccessEase2",
+  "version": "1.0.0",
+  "description": "AI-Driven Web Accessibility Platform - Real-time preference application",
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:8000/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "service_worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_end",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AccessEase2"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["a11y-styles.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
+

@@ -82,7 +82,7 @@ export function Dashboard({ user, onLogout, onNavigate }: DashboardProps) {
                     onNavigate('preferences');
                   }
                 }}
-                className="group relative bg-white rounded-2xl p-6 shadow-md hover:shadow-xl transition-all duration-300 border border-gray-200/50 hover:border-primary/30 overflow-hidden cursor-pointer"
+                className="group relative bg-white rounded-2xl p-6 shadow-md hover:shadow-xl transition-all duration-300 border border-gray-400 hover:border-primary/30 overflow-hidden cursor-pointer"
               >
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
                 <div className="relative pb-2">

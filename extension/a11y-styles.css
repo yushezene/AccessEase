@@ -1,0 +1,989 @@
+/* --- ACCESSEASE COMPREHENSIVE ACCESSIBILITY STYLES --- */
+/* --- EXCLUSION: Do not apply styles to AccessEase's own website --- */
+html[data-accessease-exclude],
+body[data-accessease-exclude],
+html[data-accessease-exclude] *,
+body[data-accessease-exclude] *,
+html[data-accessease-exclude] *::before,
+html[data-accessease-exclude] *::after,
+body[data-accessease-exclude] *::before,
+body[data-accessease-exclude] *::after {
+    filter: none !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    letter-spacing: inherit !important;
+    word-spacing: inherit !important;
+    font-weight: inherit !important;
+    color: inherit !important;
+    background: inherit !important;
+    background-color: inherit !important;
+    border: inherit !important;
+    border-color: inherit !important;
+    text-decoration: inherit !important;
+    transition: inherit !important;
+    animation: inherit !important;
+    transform: none !important;
+    will-change: auto !important;
+    overflow: inherit !important;
+    width: inherit !important;
+    max-width: inherit !important;
+    box-sizing: inherit !important;
+    position: inherit !important;
+    isolation: auto !important;
+}
+
+/* Additional exclusion for any class-based selectors */
+html[data-accessease-exclude][class*="a11y-"],
+body[data-accessease-exclude][class*="a11y-"],
+html[data-accessease-exclude][class*="a11y-"] *,
+body[data-accessease-exclude][class*="a11y-"] * {
+    /* Force override even when classes are present */
+    filter: none !important;
+    font-family: inherit !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    letter-spacing: inherit !important;
+    word-spacing: inherit !important;
+    font-weight: inherit !important;
+}
+
+/* --- 0. OVERFLOW FIXES FOR VISUAL MODES --- */
+/* Prevent horizontal overflow when filters are applied - only apply to html/body, not all elements */
+html[class*="a11y-"],
+body[class*="a11y-"] {
+    overflow-x: hidden !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+}
+
+/* Ensure body doesn't break layout when filters are applied */
+body[class*="a11y-"] {
+    box-sizing: border-box !important;
+    position: relative !important;
+}
+
+/* Ensure main content containers don't break */
+body[class*="a11y-"] > * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* Prevent filters from causing layout shifts - use transform to create new stacking context */
+html[class*="a11y-"],
+body[class*="a11y-"] {
+    transform: translateZ(0) !important; /* Create new stacking context without breaking layout */
+    will-change: filter !important; /* Optimize filter rendering */
+}
+
+/* --- 0.1. UI PROTECTION (Prevent filters from affecting UI controls) --- */
+/* Protect toggle switches, buttons, and form controls from accessibility filters */
+/* This ensures UI elements remain visible and functional when filters are active */
+[data-accessease-ui],
+[data-accessease-ui] *,
+.accessease-toggle-container,
+.accessease-toggle-container *,
+label[class*="cursor-pointer"] input[type="checkbox"] + div,
+label[class*="cursor-pointer"] input[type="checkbox"] + div * {
+    filter: none !important;
+    isolation: isolate !important;
+    position: relative !important;
+    z-index: 10 !important;
+}
+
+/* --- 1. CORE UTILITIES (NON-DISABILITY SPECIFIC) --- */
+/* Styles for text elements that need typographic adjustments */
+.a11y-text-styles * {
+    /* Apply common best practices to ALL text modes */
+    font-size: 110% !important; 
+    text-align: left !important;            
+    text-decoration: none !important;      
+}
+
+/* --- 2. TEXT REFORMATTING PRESETS (DYSLEXIA / COGNITIVE / LOW LITERACY) --- */
+
+/* --- Dyslexia Preset (Combines Font Clarity + Spacing) --- */
+.a11y-preset-dyslexia * {
+    /* Font: Use specialized font with sans-serif fallback for letter distinction */
+    font-family: "OpenDyslexic", "Lexend", Arial, sans-serif !important; 
+    /* Spacing: WCAG 2.1 AA recommendations (1.4.12) */
+    line-height: 1.4 !important;            /* Reduced from 1.5 */
+    letter-spacing: 0.08em !important;      /* Reduced from 0.10em */
+    word-spacing: 0.12em !important;        /* Reduced from 0.16em */
+    font-weight: bold !important;  /* Decoration: Ensure bold remains bold */
+}
+
+/* --- Text Spacing Only (without font changes) --- */
+.a11y-text-spacing * {
+    /* Spacing: WCAG 2.1 AA recommendations (1.4.12) */
+    line-height: 1.4 !important;            /* Reduced from 1.5 */
+    letter-spacing: 0.08em !important;      /* Reduced from 0.10em */
+    word-spacing: 0.12em !important;        /* Reduced from 0.16em */
+    /* Note: font-size not set - allows natural inheritance */
+}
+
+/* --- OpenDyslexic Font Only --- */
+.a11y-opendyslexic-font * {
+    font-family: "OpenDyslexic", "Lexend", Arial, sans-serif !important;
+}
+
+/* --- Text Spacing Only --- */
+.a11y-text-spacing-only * {
+    line-height: 1.4 !important;
+    letter-spacing: 0.08em !important;
+    word-spacing: 0.12em !important;
+    /* Note: font-size not set - allows natural inheritance */
+}
+
+/* --- ADHD / Cognitive Focus Preset (Divide, Don't Shrink) --- */
+/* Improves usability by strengthening content hierarchy, dividing dense information into visually distinct sections, */
+/* and improving text spacing, rather than altering overall page layout. Reduces cognitive load while preserving structure. */
+
+/* Font: Clean, standard sans-serif for clarity */
+.a11y-preset-cognitive *,
+.a11y-cognitive-focus * {
+    font-family: Verdana, sans-serif !important;
+    /* Remove transitions to reduce distraction */
+    transition: none !important;
+}
+
+/* 1. Strengthen Section Separation - Most Important */
+/* Make sections visually distinct so users can process content one chunk at a time */
+body.a11y-preset-cognitive section,
+body.a11y-cognitive-focus section,
+html.a11y-preset-cognitive section,
+html.a11y-cognitive-focus section,
+body.a11y-preset-cognitive article,
+body.a11y-cognitive-focus article,
+html.a11y-preset-cognitive article,
+html.a11y-cognitive-focus article,
+body.a11y-preset-cognitive main > div,
+body.a11y-cognitive-focus main > div,
+html.a11y-preset-cognitive main > div,
+html.a11y-cognitive-focus main > div {
+    padding: 1rem 0 !important;
+    margin-bottom: 1.5rem !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+/* 2. Improve Paragraph Chunking - Very Important */
+/* Long paragraphs are the #1 cognitive problem. Limit paragraph width, not entire page. */
+body.a11y-preset-cognitive p,
+body.a11y-cognitive-focus p,
+html.a11y-preset-cognitive p,
+html.a11y-cognitive-focus p {
+    max-width: 75ch !important; /* Limit paragraph width only */
+    line-height: 1.7 !important;
+    margin-bottom: 1em !important;
+}
+
+/* 3. Clear Heading Hierarchy - Orientation Aid */
+/* Headings act as mental anchors - users know "where they are" */
+body.a11y-preset-cognitive h1,
+body.a11y-cognitive-focus h1,
+html.a11y-preset-cognitive h1,
+html.a11y-cognitive-focus h1,
+body.a11y-preset-cognitive h2,
+body.a11y-cognitive-focus h2,
+html.a11y-preset-cognitive h2,
+html.a11y-cognitive-focus h2,
+body.a11y-preset-cognitive h3,
+body.a11y-cognitive-focus h3,
+html.a11y-preset-cognitive h3,
+html.a11y-cognitive-focus h3 {
+    margin-top: 1.5em !important;
+    margin-bottom: 0.5em !important;
+    font-weight: 600 !important;
+}
+
+/* Optional emphasis for h2 - visual anchor */
+body.a11y-preset-cognitive h2,
+body.a11y-cognitive-focus h2,
+html.a11y-preset-cognitive h2,
+html.a11y-cognitive-focus h2 {
+    border-left: 4px solid #3b82f6 !important;
+    padding-left: 0.5em !important;
+}
+
+/* 4. Break Dense Lists Into Breathing Space */
+/* Dramatically improves scanability and comprehension */
+body.a11y-preset-cognitive li,
+body.a11y-cognitive-focus li,
+html.a11y-preset-cognitive li,
+html.a11y-cognitive-focus li {
+    margin-bottom: 0.6em !important;
+}
+
+/* 5. Subtle Background Grouping - Very Effective */
+/* Creates "cards" without changing layout - helps users process one block at a time */
+body.a11y-preset-cognitive article,
+body.a11y-cognitive-focus article,
+html.a11y-preset-cognitive article,
+html.a11y-cognitive-focus article,
+body.a11y-preset-cognitive section,
+body.a11y-cognitive-focus section,
+html.a11y-preset-cognitive section,
+html.a11y-cognitive-focus section {
+    background: rgba(0, 0, 0, 0.02) !important;
+    border-radius: 6px !important;
+    padding: 1rem !important;
+}
+
+/* 6. De-emphasize Secondary Content (Not Remove) */
+/* Main content stays dominant - nothing disappears */
+body.a11y-preset-cognitive aside,
+body.a11y-cognitive-focus aside,
+html.a11y-preset-cognitive aside,
+html.a11y-cognitive-focus aside,
+body.a11y-preset-cognitive [role="complementary"],
+body.a11y-cognitive-focus [role="complementary"],
+html.a11y-preset-cognitive [role="complementary"],
+html.a11y-cognitive-focus [role="complementary"] {
+    opacity: 0.4 !important;
+}
+
+/* --- Text Spacing Comfort (Reading Comfort Preset) --- */
+.a11y-text-spacing-comfort * {
+    line-height: 1.7 !important;
+    letter-spacing: 0.05em !important;
+    word-spacing: 0.1em !important;
+    font-size: 100% !important; /* Prevent font size increase */
+}
+
+/* --- 3. VISUAL FILTERS & CONTRAST MODES (LOW VISION / GENERAL) --- */
+/* --- High Contrast Mode (Visibility Enhancement Mode) --- */
+body.a11y-preset-low-vision:not(:has(img)),
+body.a11y-high-contrast:not(:has(img)),
+html.a11y-preset-low-vision:not(:has(img)),
+html.a11y-high-contrast:not(:has(img)) {
+    filter: contrast(120%) brightness(100%) !important;
+}
+
+/* Fallback for browsers without :has() support - apply to body/html */
+body.a11y-preset-low-vision,
+body.a11y-high-contrast,
+html.a11y-preset-low-vision,
+html.a11y-high-contrast {
+    filter: contrast(120%) brightness(100%) !important;
+}
+
+/* Optional: Better text clarity - remove text shadows that might interfere */
+body.a11y-high-contrast *,
+html.a11y-high-contrast * {
+    text-shadow: 0 0 0 transparent !important;
+}
+
+/* Use universal selector to catch all image types - maximum specificity */
+html.a11y-preset-low-vision img,
+html.a11y-high-contrast img,
+body.a11y-preset-low-vision img,
+body.a11y-high-contrast img,
+html.a11y-preset-low-vision picture,
+html.a11y-high-contrast picture,
+body.a11y-preset-low-vision picture,
+body.a11y-high-contrast picture,
+html.a11y-preset-low-vision picture img,
+html.a11y-high-contrast picture img,
+body.a11y-preset-low-vision picture img,
+body.a11y-high-contrast picture img,
+html.a11y-preset-low-vision svg,
+html.a11y-high-contrast svg,
+body.a11y-preset-low-vision svg,
+body.a11y-high-contrast svg,
+html.a11y-preset-low-vision video,
+html.a11y-high-contrast video,
+body.a11y-preset-low-vision video,
+body.a11y-high-contrast video,
+html.a11y-preset-low-vision canvas,
+html.a11y-high-contrast canvas,
+body.a11y-preset-low-vision canvas,
+body.a11y-high-contrast canvas,
+html.a11y-preset-low-vision [role="img"],
+html.a11y-high-contrast [role="img"],
+body.a11y-preset-low-vision [role="img"],
+body.a11y-high-contrast [role="img"],
+html.a11y-preset-low-vision object,
+html.a11y-high-contrast object,
+body.a11y-preset-low-vision object,
+body.a11y-high-contrast object,
+html.a11y-preset-low-vision embed,
+html.a11y-high-contrast embed,
+body.a11y-preset-low-vision embed,
+body.a11y-high-contrast embed,
+html.a11y-preset-low-vision iframe,
+html.a11y-high-contrast iframe,
+body.a11y-preset-low-vision iframe,
+body.a11y-high-contrast iframe,
+/*  nested images */
+html.a11y-preset-low-vision * img,
+html.a11y-high-contrast * img,
+body.a11y-preset-low-vision * img,
+body.a11y-high-contrast * img,
+html.a11y-preset-low-vision * picture,
+html.a11y-high-contrast * picture,
+body.a11y-preset-low-vision * picture,
+body.a11y-high-contrast * picture {
+    filter: none !important; /* Completely remove filter from images */
+    isolation: isolate !important; /* Isolate from parent filter context */
+    will-change: filter !important; /* Force new rendering layer */
+    transform: translateZ(0) !important; /* Force hardware acceleration and new layer */
+    position: relative !important; /* Create new stacking context */
+    z-index: 0 !important; /* Ensure proper layering */
+}
+
+/* Exclude background images and image containers */
+body.a11y-preset-low-vision [style*="background-image"],
+body.a11y-high-contrast [style*="background-image"],
+html.a11y-preset-low-vision [style*="background-image"],
+html.a11y-high-contrast [style*="background-image"],
+body.a11y-preset-low-vision [class*="image"],
+body.a11y-high-contrast [class*="image"],
+html.a11y-preset-low-vision [class*="image"],
+html.a11y-high-contrast [class*="image"],
+body.a11y-preset-low-vision [class*="img"],
+body.a11y-high-contrast [class*="img"],
+html.a11y-preset-low-vision [class*="img"],
+html.a11y-high-contrast [class*="img"],
+body.a11y-preset-low-vision [id*="image"],
+body.a11y-high-contrast [id*="image"],
+html.a11y-preset-low-vision [id*="image"],
+html.a11y-high-contrast [id*="image"] {
+    filter: none !important;
+    isolation: isolate !important;
+}
+
+/* Make grey text black for better readability in contrast mode */
+body.a11y-preset-low-vision .text-gray-50,
+body.a11y-high-contrast .text-gray-50,
+body.a11y-preset-low-vision .text-gray-100,
+body.a11y-high-contrast .text-gray-100,
+body.a11y-preset-low-vision .text-gray-200,
+body.a11y-high-contrast .text-gray-200,
+body.a11y-preset-low-vision .text-gray-300,
+body.a11y-high-contrast .text-gray-300,
+body.a11y-preset-low-vision .text-gray-400,
+body.a11y-high-contrast .text-gray-400,
+body.a11y-preset-low-vision .text-gray-500,
+body.a11y-high-contrast .text-gray-500,
+body.a11y-preset-low-vision .text-gray-600,
+body.a11y-high-contrast .text-gray-600,
+body.a11y-preset-low-vision .text-gray-700,
+body.a11y-high-contrast .text-gray-700,
+body.a11y-preset-low-vision [class*="text-gray"],
+body.a11y-high-contrast [class*="text-gray"],
+body.a11y-preset-low-vision [style*="color"][style*="gray"],
+body.a11y-high-contrast [style*="color"][style*="gray"],
+body.a11y-preset-low-vision [style*="color"][style*="rgb(128"],
+body.a11y-high-contrast [style*="color"][style*="rgb(128"] {
+    color: #000000 !important;
+}
+
+/* Text selection for High Contrast Mode */
+.a11y-preset-low-vision ::selection,
+.a11y-high-contrast ::selection,
+body.a11y-preset-low-vision ::selection,
+body.a11y-high-contrast ::selection {
+    background-color: #0066FF !important; /* Bright blue */
+    color: #FFFFFF !important;
+}
+
+.a11y-preset-low-vision ::-moz-selection,
+.a11y-high-contrast ::-moz-selection,
+body.a11y-preset-low-vision ::-moz-selection,
+body.a11y-high-contrast ::-moz-selection {
+    background-color: #0066FF !important;
+    color: #FFFFFF !important;
+}
+
+/* Enhance button visibility */
+body.a11y-preset-low-vision button,
+body.a11y-high-contrast button,
+body.a11y-preset-low-vision [role="button"],
+body.a11y-high-contrast [role="button"] {
+    font-weight: 600 !important;
+}
+
+/* Button focus states - subtle outline */
+body.a11y-preset-low-vision button:focus,
+body.a11y-high-contrast button:focus,
+body.a11y-preset-low-vision button:focus-visible,
+body.a11y-high-contrast button:focus-visible {
+    outline: 2p x solid currentColor !important;
+    outline-offset: 2px !important;
+}
+
+/* ON/OFF labels */
+body.a11y-preset-low-vision span[aria-hidden="true"][class*="text-black"],
+body.a11y-high-contrast span[aria-hidden="true"][class*="text-black"],
+body.a11y-preset-low-vision span[aria-hidden="true"][class*="text-gray-600"],
+body.a11y-high-contrast span[aria-hidden="true"][class*="text-gray-600"] {
+    font-weight: 600 !important;
+}
+
+/* Headings , rely on contrast filter */
+body.a11y-preset-low-vision h1,
+body.a11y-preset-low-vision h2,
+body.a11y-preset-low-vision h3,
+body.a11y-preset-low-vision h4,
+body.a11y-preset-low-vision h5,
+body.a11y-preset-low-vision h6,
+body.a11y-high-contrast h1,
+body.a11y-high-contrast h2,
+body.a11y-high-contrast h3,
+body.a11y-high-contrast h4,
+body.a11y-high-contrast h5,
+body.a11y-high-contrast h6 {
+    font-weight: 600 !important;
+}
+
+/* focus for -  Links*/
+body.a11y-preset-low-vision a,
+body.a11y-high-contrast a {
+    text-decoration: underline !important;
+}
+
+/* Form inputs */
+body.a11y-preset-low-vision input:focus,
+body.a11y-high-contrast input:focus,
+body.a11y-preset-low-vision textarea:focus,
+body.a11y-high-contrast textarea:focus,
+body.a11y-preset-low-vision select:focus,
+body.a11y-high-contrast select:focus {
+    outline: 2px solid currentColor !important;
+    outline-offset: 1px !important;
+}
+
+/* Labels*/
+body.a11y-preset-low-vision label,
+body.a11y-high-contrast label {
+    font-weight: 500 !important;
+}
+
+/* --- Reading Contrast (Sepia/Book) Mode (Reading Comfort Preset) --- */
+.a11y-preset-sepia,
+.a11y-reading-contrast-sepia {
+    filter: sepia(25%) brightness(98%) contrast(102%) !important;
+    background-color: #FAEEE0 !important; /* Forces a faint cream/paper background */
+}
+
+/* Text selection for Reading Contrast (Sepia) Mode */
+.a11y-preset-sepia ::selection,
+.a11y-reading-contrast-sepia ::selection,
+body.a11y-preset-sepia ::selection,
+body.a11y-reading-contrast-sepia ::selection {
+    background-color: #4A5568 !important; /* Dark gray-blue for good contrast */
+    color: #FFFFFF !important;
+}
+
+.a11y-preset-sepia ::-moz-selection,
+.a11y-reading-contrast-sepia ::-moz-selection,
+body.a11y-preset-sepia ::-moz-selection,
+body.a11y-reading-contrast-sepia ::-moz-selection {
+    background-color: #4A5568 !important;
+    color: #FFFFFF !important;
+}
+
+body.a11y-preset-sepia,
+body.a11y-reading-contrast-sepia,
+html.a11y-preset-sepia,
+html.a11y-reading-contrast-sepia {
+    filter: sepia(25%) brightness(98%) contrast(102%) !important;
+    background-color: #FAEEE0 !important;
+}
+
+/* Remove sepia filter from images to keep them recognizable and prevent "dirty" look */
+body.a11y-preset-sepia img,
+body.a11y-reading-contrast-sepia img,
+html.a11y-preset-sepia img,
+html.a11y-reading-contrast-sepia img,
+body.a11y-preset-sepia picture,
+body.a11y-reading-contrast-sepia picture,
+html.a11y-preset-sepia picture,
+html.a11y-reading-contrast-sepia picture,
+body.a11y-preset-sepia picture img,
+body.a11y-reading-contrast-sepia picture img,
+html.a11y-preset-sepia picture img,
+html.a11y-reading-contrast-sepia picture img,
+body.a11y-preset-sepia svg,
+body.a11y-reading-contrast-sepia svg,
+html.a11y-preset-sepia svg,
+html.a11y-reading-contrast-sepia svg,
+body.a11y-preset-sepia video,
+body.a11y-reading-contrast-sepia video,
+html.a11y-preset-sepia video,
+html.a11y-reading-contrast-sepia video,
+body.a11y-preset-sepia canvas,
+body.a11y-reading-contrast-sepia canvas,
+html.a11y-preset-sepia canvas,
+html.a11y-reading-contrast-sepia canvas,
+body.a11y-preset-sepia [role="img"],
+body.a11y-reading-contrast-sepia [role="img"],
+html.a11y-preset-sepia [role="img"],
+html.a11y-reading-contrast-sepia [role="img"],
+body.a11y-preset-sepia * img,
+body.a11y-reading-contrast-sepia * img,
+html.a11y-preset-sepia * img,
+html.a11y-reading-contrast-sepia * img {
+    filter: none !important;
+    isolation: isolate !important;
+    will-change: filter !important;
+    transform: translateZ(0) !important;
+    position: relative !important;
+    z-index: 0 !important;
+}
+
+/* Exclude background images in sepia mode */
+body.a11y-preset-sepia [style*="background-image"],
+body.a11y-reading-contrast-sepia [style*="background-image"],
+html.a11y-preset-sepia [style*="background-image"],
+html.a11y-reading-contrast-sepia [style*="background-image"],
+body.a11y-preset-sepia [class*="image"],
+body.a11y-reading-contrast-sepia [class*="image"],
+html.a11y-preset-sepia [class*="image"],
+html.a11y-reading-contrast-sepia [class*="image"],
+body.a11y-preset-sepia [class*="img"],
+body.a11y-reading-contrast-sepia [class*="img"],
+html.a11y-preset-sepia [class*="img"],
+html.a11y-reading-contrast-sepia [class*="img"],
+body.a11y-preset-sepia [id*="image"],
+body.a11y-reading-contrast-sepia [id*="image"],
+html.a11y-preset-sepia [id*="image"],
+html.a11y-reading-contrast-sepia [id*="image"] {
+    filter: none !important;
+    isolation: isolate !important;
+}
+
+/* --- High Luminance/Boost Mode (Balanced Brightness Mode) --- */
+.a11y-preset-luminance-boost,
+.a11y-high-luminance-boost {
+    filter: brightness(105%) contrast(105%) !important; 
+}
+
+/* Text selection for High Luminance Boost Mode */
+.a11y-preset-luminance-boost ::selection,
+.a11y-high-luminance-boost ::selection,
+body.a11y-preset-luminance-boost ::selection,
+body.a11y-high-luminance-boost ::selection {
+    background-color: #0066CC !important; /* Darker blue for visibility */
+    color: #FFFFFF !important;
+}
+
+.a11y-preset-luminance-boost ::-moz-selection,
+.a11y-high-luminance-boost ::-moz-selection,
+body.a11y-preset-luminance-boost ::-moz-selection,
+body.a11y-high-luminance-boost ::-moz-selection {
+    background-color: #0066CC !important;
+    color: #FFFFFF !important;
+}
+
+body.a11y-preset-luminance-boost,
+body.a11y-high-luminance-boost,
+html.a11y-preset-luminance-boost,
+html.a11y-high-luminance-boost {
+    filter: brightness(105%) contrast(105%) !important;
+}
+
+/* Fine-tune images in luminance boost mode - subtle enhancement to keep images visible */
+body.a11y-preset-luminance-boost img,
+body.a11y-high-luminance-boost img,
+html.a11y-preset-luminance-boost img,
+html.a11y-high-luminance-boost img,
+body.a11y-preset-luminance-boost picture img,
+body.a11y-high-luminance-boost picture img,
+html.a11y-preset-luminance-boost picture img,
+html.a11y-high-luminance-boost picture img,
+body.a11y-preset-luminance-boost * img,
+body.a11y-high-luminance-boost * img,
+html.a11y-preset-luminance-boost * img,
+html.a11y-high-luminance-boost * img {
+    filter: brightness(102%) contrast(103%) !important; /* Subtle enhancement for images */
+    isolation: isolate !important; /* Isolate from parent filter context */
+    will-change: filter !important; /* Force new rendering layer */
+    transform: translateZ(0) !important; /* Force hardware acceleration and new layer */
+}
+
+/* Remove filter from other media types to keep them natural */
+body.a11y-preset-luminance-boost picture,
+body.a11y-high-luminance-boost picture,
+html.a11y-preset-luminance-boost picture,
+html.a11y-high-luminance-boost picture,
+body.a11y-preset-luminance-boost svg,
+body.a11y-high-luminance-boost svg,
+html.a11y-preset-luminance-boost svg,
+html.a11y-high-luminance-boost svg,
+body.a11y-preset-luminance-boost video,
+body.a11y-high-luminance-boost video,
+html.a11y-preset-luminance-boost video,
+html.a11y-high-luminance-boost video,
+body.a11y-preset-luminance-boost canvas,
+body.a11y-high-luminance-boost canvas,
+html.a11y-preset-luminance-boost canvas,
+html.a11y-high-luminance-boost canvas,
+body.a11y-preset-luminance-boost [role="img"],
+body.a11y-high-luminance-boost [role="img"],
+html.a11y-preset-luminance-boost [role="img"],
+html.a11y-high-luminance-boost [role="img"],
+body.a11y-preset-luminance-boost object,
+body.a11y-high-luminance-boost object,
+html.a11y-preset-luminance-boost object,
+html.a11y-high-luminance-boost object,
+body.a11y-preset-luminance-boost embed,
+body.a11y-high-luminance-boost embed,
+html.a11y-preset-luminance-boost embed,
+html.a11y-high-luminance-boost embed,
+body.a11y-preset-luminance-boost iframe,
+body.a11y-high-luminance-boost iframe,
+html.a11y-preset-luminance-boost iframe,
+html.a11y-high-luminance-boost iframe {
+    filter: none !important; /* Keep other media types natural */
+    isolation: isolate !important; /* Isolate from parent filter context */
+}
+
+/* Exclude background images in luminance boost mode */
+body.a11y-preset-luminance-boost [style*="background-image"],
+body.a11y-high-luminance-boost [style*="background-image"],
+html.a11y-preset-luminance-boost [style*="background-image"],
+html.a11y-high-luminance-boost [style*="background-image"],
+body.a11y-preset-luminance-boost [class*="image"],
+body.a11y-high-luminance-boost [class*="image"],
+html.a11y-preset-luminance-boost [class*="image"],
+html.a11y-high-luminance-boost [class*="image"],
+body.a11y-preset-luminance-boost [class*="img"],
+body.a11y-high-luminance-boost [class*="img"],
+html.a11y-preset-luminance-boost [class*="img"],
+html.a11y-high-luminance-boost [class*="img"],
+body.a11y-preset-luminance-boost [id*="image"],
+body.a11y-high-luminance-boost [id*="image"],
+html.a11y-preset-luminance-boost [id*="image"],
+html.a11y-high-luminance-boost [id*="image"] {
+    filter: none !important;
+    isolation: isolate !important;
+}
+
+/* Darken gray text when luminance boost is active to reduce graininess */
+body.a11y-preset-luminance-boost .text-gray-900,
+body.a11y-high-luminance-boost .text-gray-900,
+body.a11y-preset-luminance-boost .text-gray-800,
+body.a11y-high-luminance-boost .text-gray-800,
+body.a11y-preset-luminance-boost .text-gray-700,
+body.a11y-high-luminance-boost .text-gray-700,
+body.a11y-preset-luminance-boost .text-gray-600,
+body.a11y-high-luminance-boost .text-gray-600,
+body.a11y-preset-luminance-boost .text-gray-500,
+body.a11y-high-luminance-boost .text-gray-500 {
+    color: #000000 !important;
+}
+
+/* --- Low Luminance/Dim Mode (ADHD / Cognitive Preset Sub-setting) --- */
+/* Reduces overall screen brightness for photophobia or migraine sufferers. */
+.a11y-preset-luminance-dim {
+    filter: brightness(0.6) !important;
+}
+
+body.a11y-preset-luminance-dim,
+html.a11y-preset-luminance-dim {
+    filter: brightness(0.6) !important;
+}
+
+/* --- 4. PERCEPTUAL FILTERS (COLOR BLINDNESS / MOTION) --- */
+/* Global clarity boost (non-destructive, no full-page recolor) */
+body.a11y-color-clarity,
+html.a11y-color-clarity {
+    filter: contrast(105%) brightness(101%) !important;
+}
+
+/* Links: Always underline with sufficient weight (non-color cue for clickability) */
+body.a11y-color-clarity a,
+html.a11y-color-clarity a,
+body.a11y-color-clarity [role="link"],
+html.a11y-color-clarity [role="link"] {
+    text-decoration: underline !important;
+    font-weight: 500 !important;
+    text-decoration-thickness: 1.5px !important;
+}
+
+/* Visited links: Dashed underline to distinguish from unvisited */
+body.a11y-color-clarity a:visited,
+html.a11y-color-clarity a:visited {
+    text-decoration-style: dashed !important;
+}
+
+/* Buttons: Clear border and focus outline (non-color cue) */
+body.a11y-color-clarity button,
+html.a11y-color-clarity button,
+body.a11y-color-clarity [role="button"],
+html.a11y-color-clarity [role="button"],
+body.a11y-color-clarity .btn,
+html.a11y-color-clarity .btn {
+    border: 1px solid rgba(0, 0, 0, 0.25) !important;
+    box-shadow: none !important;
+}
+
+/* Status Success: Add checkmark icon + left border (shape + position, not color alone) */
+body.a11y-color-clarity .success::before,
+html.a11y-color-clarity .success::before,
+body.a11y-color-clarity [class*="success"]::before,
+html.a11y-color-clarity [class*="success"]::before {
+    content: "✓ " !important;
+    font-weight: bold !important;
+}
+
+body.a11y-color-clarity .success,
+html.a11y-color-clarity .success,
+body.a11y-color-clarity [class*="success"],
+html.a11y-color-clarity [class*="success"] {
+    border-left: 4px solid currentColor !important;
+    padding-left: 0.5rem !important;
+}
+
+/* Status Error/Alert/Warning: Add warning icon + left border + outline (multiple non-color cues) */
+body.a11y-color-clarity .error::before,
+html.a11y-color-clarity .error::before,
+body.a11y-color-clarity [class*="error"]::before,
+html.a11y-color-clarity [class*="error"]::before,
+body.a11y-color-clarity .alert::before,
+html.a11y-color-clarity .alert::before,
+body.a11y-color-clarity [class*="alert"]::before,
+html.a11y-color-clarity [class*="alert"]::before,
+body.a11y-color-clarity .warning::before,
+html.a11y-color-clarity .warning::before,
+body.a11y-color-clarity [class*="warning"]::before,
+html.a11y-color-clarity [class*="warning"]::before {
+    content: "⚠ " !important;
+    font-weight: bold !important;
+}
+
+body.a11y-color-clarity .error,
+html.a11y-color-clarity .error,
+body.a11y-color-clarity [class*="error"],
+html.a11y-color-clarity [class*="error"],
+body.a11y-color-clarity .alert,
+html.a11y-color-clarity .alert,
+body.a11y-color-clarity [class*="alert"],
+html.a11y-color-clarity [class*="alert"],
+body.a11y-color-clarity .warning,
+html.a11y-color-clarity .warning,
+body.a11y-color-clarity [class*="warning"],
+html.a11y-color-clarity [class*="warning"] {
+    border-left: 4px solid currentColor !important;
+    padding-left: 0.5rem !important;
+    outline: 2px solid rgba(0, 0, 0, 0.18) !important;
+    outline-offset: 2px !important;
+    font-weight: 600 !important;
+}
+
+/* Status indicators: Add structural cues */
+body.a11y-color-clarity .status,
+html.a11y-color-clarity .status,
+body.a11y-color-clarity [class*="status"],
+html.a11y-color-clarity [class*="status"] {
+    border-left: 4px solid currentColor !important;
+    padding-left: 0.5rem !important;
+}
+
+/* Chart/Legend items: Add border for distinction (for ColorBrewer palette compatibility) */
+body.a11y-color-clarity .legend-item,
+html.a11y-color-clarity .legend-item,
+body.a11y-color-clarity [class*="legend"],
+html.a11y-color-clarity [class*="legend"] {
+    border: 1px solid rgba(0, 0, 0, 0.25) !important;
+    padding: 0.25rem !important;
+}
+
+/* --- Reduced Motion Mode (ADHD / Cognitive Preset) --- */
+/* Overrides ALL animations and scrolling to prevent motion sickness and distraction. */
+.a11y-preset-motion-reduce *,
+.a11y-reduced-motion * {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
+}
+
+/* Also target prefers-reduced-motion for native support */
+@media (prefers-reduced-motion: reduce) {
+    .a11y-reduced-motion *,
+    .a11y-preset-motion-reduce * {
+        transition-duration: 0ms !important;
+        animation-duration: 0ms !important;
+        animation-delay: 0ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+/* --- 5. COMBINED PRESET STYLES --- */
+/* Low Vision Preset - combines high contrast and luminance boost */
+body.a11y-preset-low-vision,
+html.a11y-preset-low-vision {
+    filter: contrast(1.4) brightness(1.0) !important;
+}
+/* Remove filter from images in Low Vision preset - must override parent */
+body.a11y-preset-low-vision img,
+html.a11y-preset-low-vision img,
+body.a11y-preset-low-vision picture,
+html.a11y-preset-low-vision picture,
+body.a11y-preset-low-vision picture img,
+html.a11y-preset-low-vision picture img,
+body.a11y-preset-low-vision svg,
+html.a11y-preset-low-vision svg,
+body.a11y-preset-low-vision video,
+html.a11y-preset-low-vision video,
+body.a11y-preset-low-vision canvas,
+html.a11y-preset-low-vision canvas,
+body.a11y-preset-low-vision [role="img"],
+html.a11y-preset-low-vision [role="img"],
+body.a11y-preset-low-vision object,
+html.a11y-preset-low-vision object,
+body.a11y-preset-low-vision embed,
+html.a11y-preset-low-vision embed,
+body.a11y-preset-low-vision iframe,
+html.a11y-preset-low-vision iframe,
+/* Also target any nested images */
+body.a11y-preset-low-vision * img,
+html.a11y-preset-low-vision * img {
+    filter: none !important; /* Completely remove filter from images */
+    isolation: isolate !important; /* Isolate from parent filter context */
+    will-change: filter !important; /* Force new rendering layer */
+    transform: translateZ(0) !important; /* Force hardware acceleration and new layer */
+}
+
+/* Exclude background images in Low Vision preset */
+body.a11y-preset-low-vision [style*="background-image"],
+html.a11y-preset-low-vision [style*="background-image"],
+body.a11y-preset-low-vision [class*="image"],
+html.a11y-preset-low-vision [class*="image"],
+body.a11y-preset-low-vision [class*="img"],
+html.a11y-preset-low-vision [class*="img"],
+body.a11y-preset-low-vision [id*="image"],
+html.a11y-preset-low-vision [id*="image"] {
+    filter: none !important;
+    isolation: isolate !important;
+}
+
+/* Text selection for Low Vision Preset */
+.a11y-preset-low-vision ::selection {
+    background-color: #0066FF !important; /* Bright blue */
+    color: #FFFFFF !important;
+}
+
+.a11y-preset-low-vision ::-moz-selection {
+    background-color: #0066FF !important;
+    color: #FFFFFF !important;
+}
+
+/* Legacy Color Blindness Preset - maps to unified Color Clarity Support */
+/* WCAG 2.1 SC 1.4.1: Never rely on color alone. Use non-destructive filters + redundant cues. */
+.a11y-preset-colorblind,
+body.a11y-preset-colorblind,
+html.a11y-preset-colorblind {
+    filter: contrast(105%) brightness(101%) !important;
+}
+
+/* Add non-color cues for colorblind preset (WCAG compliant) */
+body.a11y-preset-colorblind a,
+html.a11y-preset-colorblind a {
+    text-decoration: underline !important;
+    font-weight: 500 !important;
+    text-decoration-thickness: 1.5px !important;
+}
+
+body.a11y-preset-colorblind button,
+html.a11y-preset-colorblind button,
+body.a11y-preset-colorblind [role="button"],
+html.a11y-preset-colorblind [role="button"] {
+    border: 1px solid rgba(0, 0, 0, 0.25) !important;
+    box-shadow: none !important;
+}
+
+/* ADHD / Cognitive Preset - combines reduced motion and cognitive focus */
+.a11y-preset-adhd_cognitive {
+    /* Reduced motion is handled by .a11y-reduced-motion */
+    /* Cognitive focus is handled by .a11y-cognitive-focus */
+    display: block; /* Prevent empty ruleset warning */
+}
+
+/* Reading Comfort Preset - combines sepia and text spacing */
+.a11y-preset-reading_comfort {
+    filter: sepia(25%) brightness(98%) contrast(102%) !important;
+    background-color: #FAEEE0 !important;
+}
+
+body.a11y-preset-reading_comfort,
+html.a11y-preset-reading_comfort {
+    filter: sepia(25%) brightness(98%) contrast(102%) !important;
+    background-color: #FAEEE0 !important;
+}
+
+/* --- 6. INCREMENT FONT SIZE MODE (WCAG-Aligned) --- */
+/* Level 1: Large (112.5% - WCAG 2.1 AA recommendation) */
+html.a11y-larger-text,
+body.a11y-larger-text {
+    font-size: 112.5% !important; /* 1.125x base font size */
+}
+
+/* Level 2: Very Large (125% - WCAG 2.1 AAA recommendation) */
+html.a11y-larger-text-vlarge,
+body.a11y-larger-text-vlarge {
+    font-size: 125% !important; /* 1.25x base font size */
+}
+
+/* Exclude code blocks, preformatted text, SVGs, and icons from scaling */
+/* These elements should maintain their original size for readability and layout */
+.a11y-larger-text pre,
+.a11y-larger-text code,
+.a11y-larger-text svg,
+.a11y-larger-text .icon,
+.a11y-larger-text [class*="icon"],
+.a11y-larger-text [class*="Icon"],
+.a11y-larger-text-vlarge pre,
+.a11y-larger-text-vlarge code,
+.a11y-larger-text-vlarge svg,
+.a11y-larger-text-vlarge .icon,
+.a11y-larger-text-vlarge [class*="icon"],
+.a11y-larger-text-vlarge [class*="Icon"] {
+    font-size: initial !important; /* Reset to original size */
+}
+
+/* Ensure form elements scale proportionally */
+.a11y-larger-text input,
+.a11y-larger-text textarea,
+.a11y-larger-text select,
+.a11y-larger-text button,
+.a11y-larger-text-vlarge input,
+.a11y-larger-text-vlarge textarea,
+.a11y-larger-text-vlarge select,
+.a11y-larger-text-vlarge button {
+    /* Inherit from parent - scales naturally with root font-size */
+    font-size: inherit !important;
+}
+
+/* Preserve line-height for readability when font size increases */
+.a11y-larger-text p,
+.a11y-larger-text li,
+.a11y-larger-text span,
+.a11y-larger-text a,
+.a11y-larger-text label,
+.a11y-larger-text-vlarge p,
+.a11y-larger-text-vlarge li,
+.a11y-larger-text-vlarge span,
+.a11y-larger-text-vlarge a,
+.a11y-larger-text-vlarge label {
+    line-height: 1.5 !important; /* Maintain comfortable reading line-height */
+}
+
+/* --- 7. LEGACY SUPPORT --- */
+
+/* Legacy dyslexia_mode - maps to opendyslexic + text_spacing */
+.a11y-dyslexia-mode * {
+    font-family: "OpenDyslexic", "Lexend", Arial, sans-serif !important;
+    line-height: 1.4 !important;
+    letter-spacing: 0.08em !important;
+    word-spacing: 0.12em !important;
+    font-weight: bold !important;
+}
+
+/* Legacy high_contrast mode */
+.a11y-high-contrast-legacy {
+    filter: invert(100%) hue-rotate(180deg) !important;
+    background-color: black !important;
+}
+

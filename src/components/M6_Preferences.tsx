@@ -5,14 +5,11 @@ interface UserPreferences {
   accessibility_preset: string;
   high_contrast: boolean;
   high_luminance_boost: boolean;
-  colorblind_deutan: boolean;
-  colorblind_protan: boolean;
-  colorblind_tritan: boolean;
+  color_clarity: boolean;
   readability_font: boolean;
   text_spacing: boolean;
   cognitive_focus: boolean;
   reduced_motion: boolean;
-  visual_focus_mask: boolean;
   reading_contrast_sepia: boolean;
   enhanced_readability_mode: boolean;
   larger_text: boolean;
@@ -55,14 +52,11 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
     accessibility_preset: 'none',
     high_contrast: false,
     high_luminance_boost: false,
-    colorblind_deutan: false,
-    colorblind_protan: false,
-    colorblind_tritan: false,
+    color_clarity: false,
     readability_font: false,
     text_spacing: false,
     cognitive_focus: false,
     reduced_motion: false,
-    visual_focus_mask: false,
     reading_contrast_sepia: false,
     enhanced_readability_mode: false,
     larger_text: false,
@@ -143,7 +137,7 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
     
     // Analyze preferences to generate recommendations
     const hasTextFeatures = preferences.larger_text || preferences.readability_font || preferences.text_spacing;
-    const hasVisualFeatures = preferences.high_contrast || preferences.high_luminance_boost || preferences.visual_focus_mask;
+    const hasVisualFeatures = preferences.high_contrast || preferences.high_luminance_boost;
     const hasFocusFeatures = preferences.cognitive_focus || preferences.reduced_motion;
     const hasReadingFeatures = preferences.enhanced_readability_mode || preferences.reading_contrast_sepia;
     
@@ -330,7 +324,6 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
         text_spacing: false,
         cognitive_focus: false,
         reduced_motion: false,
-        visual_focus_mask: false,
         reading_contrast_sepia: false,
         enhanced_readability_mode: false,
         larger_text: false,
@@ -346,9 +339,8 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
         readability_font: false,
         text_spacing: false,
         cognitive_focus: false,
-        reduced_motion: false,
-        visual_focus_mask: true,
-        reading_contrast_sepia: false,
+          reduced_motion: false,
+          reading_contrast_sepia: false,
         enhanced_readability_mode: false,
         larger_text: false,
         ai_mode: 'enhanced_readability'
@@ -364,7 +356,6 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
         text_spacing: true,
         cognitive_focus: false,
         reduced_motion: false,
-        visual_focus_mask: false,
         reading_contrast_sepia: false,
         enhanced_readability_mode: true,
         larger_text: true,
@@ -380,9 +371,8 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
         readability_font: false,
         text_spacing: false,
         cognitive_focus: true,
-        reduced_motion: true,
-        visual_focus_mask: true,
-        reading_contrast_sepia: false,
+          reduced_motion: true,
+          reading_contrast_sepia: false,
         enhanced_readability_mode: false,
         larger_text: false,
         ai_mode: 'enhanced_readability'
@@ -398,7 +388,6 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
         text_spacing: false,
         cognitive_focus: false,
         reduced_motion: false,
-        visual_focus_mask: false,
         reading_contrast_sepia: false,
         enhanced_readability_mode: false,
         larger_text: true,
@@ -479,14 +468,11 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
       accessibility_preset: presetValue,
       high_contrast: false,
       high_luminance_boost: false,
-      colorblind_deutan: false,
-      colorblind_protan: false,
-      colorblind_tritan: false,
+      color_clarity: false,
       readability_font: false,
       text_spacing: false,
       cognitive_focus: false,
       reduced_motion: false,
-      visual_focus_mask: false,
       reading_contrast_sepia: false,
       enhanced_readability_mode: false,
       larger_text: false,
@@ -502,8 +488,7 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
           ...defaultPrefs,
           accessibility_preset: presetValue,
           high_contrast: true,
-          high_luminance_boost: true,
-          visual_focus_mask: true
+          high_luminance_boost: true
         });
         break;
       case 'reading_support':
@@ -521,8 +506,7 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
           ...defaultPrefs,
           accessibility_preset: presetValue,
           cognitive_focus: true,
-          reduced_motion: true,
-          visual_focus_mask: true
+          reduced_motion: true
         });
         break;
       case 'motor_accessibility':
@@ -564,7 +548,7 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
   }
 
   return (
-    <div className="min-h-screen gradient-hero">
+    <div className="min-h-screen gradient-hero" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 1 }}>
       <header className="fixed top-0 left-0 right-0 z-40 glass">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -585,8 +569,8 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
       <section className="pt-20 pb-8 px-4">
         <div className="container mx-auto max-w-7xl">
           <div className="mb-4">
-            <h1 className="text-2xl md:text-3xl font-extrabold text-foreground mb-1">Accessibility Preferences</h1>
-            <p className="text-xs text-muted-foreground">Customize your accessibility settings. These preferences will sync across the web platform and browser extension.</p>
+            <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-1">Accessibility Preferences</h1>
+            <p className="text-sm text-muted-foreground">Customize your accessibility settings. These preferences will sync across the web platform and browser extension.</p>
           </div>
 
           {/* Tab Navigation */}
@@ -614,7 +598,7 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
           {recommendations.length > 0 && (
             <div className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-lg shadow-md border border-primary/20 p-3 mb-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Smart Recommendations</h2></div>
+                <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /><h2 className="text-lg font-bold text-foreground">Smart Recommendations</h2></div>
                 <button onClick={() => setShowRecommendations(!showRecommendations)} className="text-xs text-primary hover:text-primary/80 font-semibold">{showRecommendations ? 'Hide' : 'Show'} ({recommendations.length})</button>
             </div>
               {showRecommendations && (
@@ -625,10 +609,10 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             <Lightbulb className={`w-3 h-3 ${rec.confidence === 'high' ? 'text-primary' : 'text-gray-500'}`} />
-                            <h3 className="font-semibold text-sm text-foreground">{rec.title}</h3>
+                            <h3 className="font-semibold text-base text-foreground">{rec.title}</h3>
                             <span className={`text-xs px-1.5 py-0.5 rounded-full ${rec.confidence === 'high' ? 'bg-primary/20 text-primary' : 'bg-gray-100 text-gray-600'}`}>{rec.confidence}</span>
-                </div>
-                          <p className="text-xs text-muted-foreground">{rec.description}</p>
+                          </div>
+                          <p className="text-sm text-muted-foreground">{rec.description}</p>
                         </div>
                         <button onClick={rec.action} className="px-2 py-1 gradient-primary text-primary-foreground rounded text-xs font-semibold hover:shadow-md transition-all whitespace-nowrap">Apply</button>
                       </div>
@@ -644,13 +628,13 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
             <div className="space-y-3">
               <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
                 <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2"><User className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Preference Profiles</h2></div>
+                  <div className="flex items-center gap-2"><User className="w-4 h-4 text-primary" /><h2 className="text-lg font-bold text-foreground">Preference Profiles</h2></div>
                   <button onClick={() => setShowProfileModal(true)} className="px-2 py-1 bg-primary/10 text-primary rounded text-xs font-semibold hover:bg-primary/20 transition-all flex items-center gap-1"><Plus className="w-3 h-3" />New</button>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                   {/* Current Status Card */}
-                  <div className={`p-2 rounded-lg border-2 transition-all ${activeProfileId === null ? 'border-primary bg-primary/10' : 'border-gray-200 bg-gray-50'}`}>
-                    <div className="text-xs font-semibold text-foreground mb-1">Currently</div>
+                  <div className={`p-2 rounded-lg border-2 transition-all ${activeProfileId === null ? 'border-primary bg-primary/10' : 'border-gray-400 bg-gray-50'}`}>
+                    <div className="text-sm font-semibold text-foreground mb-1">Currently</div>
                     {activeProfileId === null ? (
                       <div className="text-xs text-primary font-medium">None</div>
                     ) : (
@@ -662,22 +646,22 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
                   </div>
                   {/* User Profiles */}
                   {profiles.map((profile) => (
-                    <div key={profile.id} onClick={() => loadProfile(profile.id)} className={`p-2 rounded-lg border-2 transition-all cursor-pointer ${activeProfileId === profile.id ? 'border-primary bg-primary/10' : 'border-gray-200 hover:border-primary/50'}`}>
+                    <div key={profile.id} onClick={() => loadProfile(profile.id)} className={`p-2 rounded-lg border-2 transition-all cursor-pointer ${activeProfileId === profile.id ? 'border-primary bg-primary/10' : 'border-gray-400 hover:border-primary/50'}`}>
                       <div className="flex items-center justify-between mb-1">
-                        <div className="flex-1 font-semibold text-xs text-foreground truncate">{profile.name}</div>
+                        <div className="flex-1 font-semibold text-sm text-foreground truncate">{profile.name}</div>
                         <button type="button" onClick={(e) => { e.stopPropagation(); deleteProfile(profile.id); }} className="p-0.5 hover:bg-red-100 rounded text-red-600 transition-colors" title="Delete"><Trash2 className="w-3 h-3" /></button>
                       </div>
-                      {activeProfileId === profile.id && <div className="text-xs text-primary font-medium">Active</div>}
+                      {activeProfileId === profile.id && <div className="text-sm text-primary font-medium">Active</div>}
                     </div>
                   ))}
                 </div>
                 {profiles.length === 0 && (
-                  <div className="text-center py-2 text-xs text-muted-foreground mt-2">No custom profiles yet. Create one to save your settings.</div>
+                  <div className="text-center py-2 text-sm text-muted-foreground mt-2">No custom profiles yet. Create one to save your settings.</div>
                 )}
               </div>
               <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
                 <button onClick={() => toggleSection('presets')} className="flex items-center justify-between w-full mb-2">
-                  <div className="flex items-center gap-2"><Zap className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Quick Presets</h2></div>
+                  <div className="flex items-center gap-2"><Zap className="w-4 h-4 text-primary" /><h2 className="text-lg font-bold text-foreground">Quick Presets</h2></div>
                   {collapsedSections.presets ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                 </button>
                 {!collapsedSections.presets && (
@@ -689,7 +673,7 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
                       { value: 'focus_mode', label: 'Focus Mode' },
                       { value: 'motor_accessibility', label: 'Motor Accessibility' }
                     ].map((preset) => (
-                      <button key={preset.value} onClick={() => applyPreset(preset.value)} className={`px-3 py-2 rounded-lg border-2 transition-all text-sm font-semibold ${preferences.accessibility_preset === preset.value ? 'border-primary bg-primary/10 text-primary' : 'border-gray-200 hover:border-primary/50'}`}>{preset.label}</button>
+                      <button key={preset.value} onClick={() => applyPreset(preset.value)} className={`px-3 py-2 rounded-lg border-2 transition-all text-sm font-semibold ${preferences.accessibility_preset === preset.value ? 'border-primary bg-primary/10 text-primary' : 'border-gray-400 hover:border-primary/50'}`}>{preset.label}</button>
                     ))}
                   </div>
                 )}
@@ -701,7 +685,7 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
             <div className="space-y-3">
               <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
                 <button onClick={() => toggleSection('visual-comfort')} className="flex items-center justify-between w-full mb-2">
-                  <div className="flex items-center gap-2"><Eye className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Visual Comfort</h2></div>
+                  <div className="flex items-center gap-2"><Eye className="w-4 h-4 text-primary" /><h2 className="text-lg font-bold text-foreground">Visual Comfort</h2></div>
                   {collapsedSections['visual-comfort'] ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                 </button>
                 {!collapsedSections['visual-comfort'] && (
@@ -709,50 +693,96 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
                     {[
                       { key: 'high_contrast', label: 'High Contrast', desc: 'Better visibility' },
                       { key: 'high_luminance_boost', label: 'Luminance Boost', desc: 'Brighten' },
-                      { key: 'visual_focus_mask', label: 'Focus Mask', desc: 'Highlight' },
                       { key: 'reading_contrast_sepia', label: 'Sepia Tone', desc: 'Comfort' }
-                  ].map(({ key, label, desc }) => (
-                      <div key={key} className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                  ].map(({ key, label, desc }) => {
+                      const isChecked = preferences[key as keyof UserPreferences] as boolean;
+                      return (
+                      <div key={key} className="p-2 rounded-lg border border-gray-400 hover:bg-gray-50 transition-colors">
                       <div className="flex items-center justify-between">
                         <div className="flex-1 min-w-0 pr-2">
-                            <div className="font-semibold text-xs text-foreground truncate">{label}</div>
-                            <div className="text-xs text-muted-foreground">{desc}</div>
+                            <div className="font-semibold text-sm text-foreground truncate">{label}</div>
+                            <div className="text-sm text-muted-foreground">{desc}</div>
                         </div>
-                        <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
-                            <input type="checkbox" checked={preferences[key as keyof UserPreferences] as boolean} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
-                            <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
-                        </label>
+                        <div className="flex flex-col items-end gap-1" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
+                          <div className="text-xs font-semibold" style={{ filter: 'none', color: isChecked ? '#059669' : '#6b7280' }}>{isChecked ? 'On' : 'Off'}</div>
+                          <label className="relative inline-flex items-center cursor-pointer flex-shrink-0" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
+                              <input type="checkbox" checked={isChecked} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
+                              <div 
+                                className="w-8 h-4 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 transition-all relative"
+                                style={{
+                                  filter: 'none !important',
+                                  backgroundColor: isChecked ? '#4f46e5' : '#9ca3af',
+                                  border: isChecked ? '1px solid #4338ca' : '1px solid #6b7280',
+                                  position: 'relative',
+                                  isolation: 'isolate'
+                                }}
+                              >
+                                <div 
+                                  className="absolute top-[2px] rounded-full transition-transform shadow-sm"
+                                  style={{
+                                    filter: 'none !important',
+                                    transform: isChecked ? 'translateX(16px)' : 'translateX(2px)',
+                                    border: '1px solid #9ca3af',
+                                    backgroundColor: '#ffffff',
+                                    width: '12px',
+                                    height: '12px',
+                                    left: '0',
+                                    isolation: 'isolate'
+                                  }}
+                                ></div>
+                              </div>
+                          </label>
+                        </div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
                 )}
               </div>
               <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
                 <button onClick={() => toggleSection('color-vision')} className="flex items-center justify-between w-full mb-2">
-                  <div className="flex items-center gap-2"><Palette className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Color Vision</h2></div>
+                  <div className="flex items-center gap-2"><Palette className="w-4 h-4 text-primary" /><h2 className="text-lg font-bold text-foreground">Color Vision</h2></div>
                   {collapsedSections['color-vision'] ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                 </button>
                 {!collapsedSections['color-vision'] && (
-                  <div className="grid grid-cols-1 gap-2">
-                    {[
-                      { key: 'colorblind_deutan', label: 'Deuteranopia', desc: 'Green support' },
-                      { key: 'colorblind_protan', label: 'Protanopia', desc: 'Red support' },
-                      { key: 'colorblind_tritan', label: 'Tritanopia', desc: 'Blue support' }
-                    ].map(({ key, label, desc }) => (
-                      <div key={key} className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
-                        <div className="flex items-center justify-between">
-                          <div className="flex-1 min-w-0 pr-2">
-                            <div className="font-semibold text-xs text-foreground">{label}</div>
-                            <div className="text-xs text-muted-foreground">{desc}</div>
-                          </div>
-                          <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
-                            <input type="checkbox" checked={preferences[key as keyof UserPreferences] as boolean} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
-                            <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
-                          </label>
-                        </div>
+                  <div className="p-2 rounded-lg border border-gray-400 hover:bg-gray-50 transition-colors">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1 min-w-0 pr-2">
+                        <div className="font-semibold text-sm text-foreground">Color Clarity Support</div>
+                        <div className="text-sm text-muted-foreground">Improves visibility of color-coded information by reducing reliance on color alone</div>
                       </div>
-                    ))}
+                      <div className="flex flex-col items-end gap-1" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
+                        <div className="text-xs font-semibold" style={{ filter: 'none', color: preferences.color_clarity ? '#059669' : '#6b7280' }}>{preferences.color_clarity ? 'On' : 'Off'}</div>
+                        <label className="relative inline-flex items-center cursor-pointer flex-shrink-0" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
+                          <input type="checkbox" checked={preferences.color_clarity} onChange={(e) => updatePreference('color_clarity', e.target.checked)} className="sr-only peer" />
+                          <div 
+                            className="w-8 h-4 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 transition-all relative"
+                            style={{
+                              filter: 'none !important',
+                              backgroundColor: preferences.color_clarity ? '#4f46e5' : '#9ca3af',
+                              border: preferences.color_clarity ? '1px solid #4338ca' : '1px solid #6b7280',
+                              position: 'relative',
+                              isolation: 'isolate'
+                            }}
+                          >
+                            <div 
+                              className="absolute top-[2px] rounded-full transition-transform shadow-sm"
+                              style={{
+                                filter: 'none !important',
+                                transform: preferences.color_clarity ? 'translateX(16px)' : 'translateX(2px)',
+                                border: '1px solid #9ca3af',
+                                backgroundColor: '#ffffff',
+                                width: '12px',
+                                height: '12px',
+                                left: '0',
+                                isolation: 'isolate'
+                              }}
+                            ></div>
+                          </div>
+                        </label>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -763,7 +793,7 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
             <div className="space-y-3">
               <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
                 <button onClick={() => toggleSection('readability-settings')} className="flex items-center justify-between w-full mb-2">
-                  <div className="flex items-center gap-2"><Type className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Readability Settings</h2></div>
+                  <div className="flex items-center gap-2"><Type className="w-4 h-4 text-primary" /><h2 className="text-lg font-bold text-foreground">Readability Settings</h2></div>
                   {collapsedSections['readability-settings'] ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                 </button>
                 {!collapsedSections['readability-settings'] && (
@@ -771,28 +801,56 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
                     {[
                       { key: 'readability_font', label: 'Readability Font', desc: 'Optimized' },
                       { key: 'text_spacing', label: 'Text Spacing', desc: 'Letter spacing' },
-                      { key: 'larger_text', label: 'Larger Text', desc: 'Bigger fonts' },
-                      { key: 'enhanced_readability_mode', label: 'Enhanced Mode', desc: 'Full' }
-                  ].map(({ key, label, desc }) => (
-                      <div key={key} className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                      { key: 'larger_text', label: 'Larger Text', desc: 'Bigger fonts' }
+                  ].map(({ key, label, desc }) => {
+                      const isChecked = preferences[key as keyof UserPreferences] as boolean;
+                      return (
+                      <div key={key} className="p-2 rounded-lg border border-gray-400 hover:bg-gray-50 transition-colors">
                       <div className="flex items-center justify-between">
                         <div className="flex-1 min-w-0 pr-2">
-                            <div className="font-semibold text-xs text-foreground truncate">{label}</div>
-                            <div className="text-xs text-muted-foreground">{desc}</div>
+                            <div className="font-semibold text-sm text-foreground truncate">{label}</div>
+                            <div className="text-sm text-muted-foreground">{desc}</div>
                         </div>
-                        <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
-                            <input type="checkbox" checked={preferences[key as keyof UserPreferences] as boolean} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
-                            <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
-                        </label>
+                        <div className="flex flex-col items-end gap-1" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
+                          <div className="text-xs font-semibold" style={{ filter: 'none', color: isChecked ? '#059669' : '#6b7280' }}>{isChecked ? 'On' : 'Off'}</div>
+                          <label className="relative inline-flex items-center cursor-pointer flex-shrink-0" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
+                              <input type="checkbox" checked={isChecked} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
+                              <div 
+                                className="w-8 h-4 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 transition-all relative"
+                                style={{
+                                  filter: 'none !important',
+                                  backgroundColor: isChecked ? '#4f46e5' : '#9ca3af',
+                                  border: isChecked ? '1px solid #4338ca' : '1px solid #6b7280',
+                                  position: 'relative',
+                                  isolation: 'isolate'
+                                }}
+                              >
+                                <div 
+                                  className="absolute top-[2px] rounded-full transition-transform shadow-sm"
+                                  style={{
+                                    filter: 'none !important',
+                                    transform: isChecked ? 'translateX(16px)' : 'translateX(2px)',
+                                    border: '1px solid #9ca3af',
+                                    backgroundColor: '#ffffff',
+                                    width: '12px',
+                                    height: '12px',
+                                    left: '0',
+                                    isolation: 'isolate'
+                                  }}
+                                ></div>
+                              </div>
+                          </label>
+                        </div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
                 )}
               </div>
               <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
                 <button onClick={() => toggleSection('motion-focus')} className="flex items-center justify-between w-full mb-2">
-                  <div className="flex items-center gap-2"><RotateCw className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">Motion & Focus</h2></div>
+                  <div className="flex items-center gap-2"><RotateCw className="w-4 h-4 text-primary" /><h2 className="text-lg font-bold text-foreground">Motion & Focus</h2></div>
                   {collapsedSections['motion-focus'] ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
                 </button>
                 {!collapsedSections['motion-focus'] && (
@@ -800,20 +858,49 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
                   {[
                     { key: 'reduced_motion', label: 'Reduced Motion', desc: 'Minimize animations' },
                     { key: 'cognitive_focus', label: 'Cognitive Focus', desc: 'Reduce distractions' }
-                  ].map(({ key, label, desc }) => (
-                      <div key={key} className="p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
+                  ].map(({ key, label, desc }) => {
+                      const isChecked = preferences[key as keyof UserPreferences] as boolean;
+                      return (
+                      <div key={key} className="p-2 rounded-lg border border-gray-400 hover:bg-gray-50 transition-colors">
                       <div className="flex items-center justify-between">
                         <div className="flex-1 min-w-0 pr-2">
-                            <div className="font-semibold text-xs text-foreground truncate">{label}</div>
-                            <div className="text-xs text-muted-foreground">{desc}</div>
+                            <div className="font-semibold text-sm text-foreground truncate">{label}</div>
+                            <div className="text-sm text-muted-foreground">{desc}</div>
                         </div>
-                        <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
-                            <input type="checkbox" checked={preferences[key as keyof UserPreferences] as boolean} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
-                            <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-primary"></div>
-                        </label>
+                        <div className="flex flex-col items-end gap-1" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
+                          <div className="text-xs font-semibold" style={{ filter: 'none', color: isChecked ? '#059669' : '#6b7280' }}>{isChecked ? 'On' : 'Off'}</div>
+                          <label className="relative inline-flex items-center cursor-pointer flex-shrink-0" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
+                              <input type="checkbox" checked={isChecked} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
+                              <div 
+                                className="w-8 h-4 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 transition-all relative"
+                                style={{
+                                  filter: 'none !important',
+                                  backgroundColor: isChecked ? '#4f46e5' : '#9ca3af',
+                                  border: isChecked ? '1px solid #4338ca' : '1px solid #6b7280',
+                                  position: 'relative',
+                                  isolation: 'isolate'
+                                }}
+                              >
+                                <div 
+                                  className="absolute top-[2px] rounded-full transition-transform shadow-sm"
+                                  style={{
+                                    filter: 'none !important',
+                                    transform: isChecked ? 'translateX(16px)' : 'translateX(2px)',
+                                    border: '1px solid #9ca3af',
+                                    backgroundColor: '#ffffff',
+                                    width: '12px',
+                                    height: '12px',
+                                    left: '0',
+                                    isolation: 'isolate'
+                                  }}
+                                ></div>
+                              </div>
+                          </label>
+                        </div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
                 )}
               </div>
@@ -822,7 +909,7 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
 
           {activeTab === 'ai' && (
             <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
-              <div className="flex items-center gap-2 mb-3"><Zap className="w-4 h-4 text-primary" /><h2 className="text-sm font-bold text-foreground">AI Content Rewrite Modes</h2></div>
+              <div className="flex items-center gap-2 mb-3"><Zap className="w-4 h-4 text-primary" /><h2 className="text-lg font-bold text-foreground">AI Content Rewrite Modes</h2></div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {[
                   { value: 'enhanced_readability', label: 'Enhanced Readability', desc: 'Improve clarity' },
@@ -831,15 +918,15 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
                   { value: 'cognitive_load_reduction', label: 'Cognitive Load', desc: 'Reduce effort' },
                   { value: 'visual_comfort_clarity', label: 'Visual Comfort', desc: 'Optimize presentation' }
               ].map((mode) => (
-                  <button key={mode.value} onClick={() => updatePreference('ai_mode', mode.value)} className={`px-3 py-2 rounded-lg border-2 transition-all text-left ${preferences.ai_mode === mode.value ? 'border-primary bg-primary/10 text-primary' : 'border-gray-200 hover:border-primary/50'}`}>
-                    <div className="font-semibold text-xs mb-0.5">{mode.label}</div>
-                    <div className="text-xs text-muted-foreground">{mode.desc}</div>
+                  <button key={mode.value} onClick={() => updatePreference('ai_mode', mode.value)} className={`px-3 py-2 rounded-lg border-2 transition-all text-left ${preferences.ai_mode === mode.value ? 'border-primary bg-primary/10 text-primary' : 'border-gray-400 hover:border-primary/50'}`}>
+                    <div className="font-semibold text-sm mb-0.5">{mode.label}</div>
+                    <div className="text-sm text-muted-foreground">{mode.desc}</div>
                 </button>
               ))}
             </div>
           </div>
           )}
-          <div className="text-center pt-2"><div className="text-xs text-muted-foreground">Preferences sync across devices</div></div>
+          <div className="text-center pt-2"><div className="text-sm text-muted-foreground">Preferences sync across devices</div></div>
         </div>
       </section>
 
@@ -847,14 +934,14 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-md p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-bold text-foreground">Create New Profile</h3>
+              <h3 className="text-lg font-bold text-foreground">Create New Profile</h3>
               <button onClick={() => { setShowProfileModal(false); setNewProfileName(''); }} className="p-1 hover:bg-gray-100 rounded transition-colors"><X className="w-5 h-5 text-gray-500" /></button>
             </div>
             <div className="mb-4">
-              <label className="block text-sm font-semibold text-foreground mb-2">Profile Name</label>
+              <label className="block text-base font-semibold text-foreground mb-2">Profile Name</label>
               <input type="text" value={newProfileName} onChange={(e) => setNewProfileName(e.target.value)} placeholder="e.g., Reading, Focus, Night Mode" className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" onKeyPress={(e) => { if (e.key === 'Enter') saveProfile(); }} />
             </div>
-            <div className="text-sm text-muted-foreground mb-4">This profile will save your current preference settings.</div>
+            <div className="text-base text-muted-foreground mb-4">This profile will save your current preference settings.</div>
             <div className="flex gap-3">
               <button onClick={() => { setShowProfileModal(false); setNewProfileName(''); }} className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-semibold hover:bg-gray-200 transition-all">Cancel</button>
               <button onClick={saveProfile} disabled={!newProfileName.trim()} className="flex-1 px-4 py-2 gradient-primary text-primary-foreground rounded-lg font-semibold shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed">Create Profile</button>

@@ -215,7 +215,7 @@ export function M3_Reports({ onBack, userId }: M3_ReportsProps = {}) {
           </div>
 
           {urls.length === 0 ? (
-            <div className="bg-white rounded-xl shadow-md border border-gray-200/50 p-8 text-center">
+            <div className="bg-white rounded-xl shadow-md border border-gray-400 p-8 text-center">
               <FileText className="w-12 h-12 text-gray-400 mx-auto mb-3" />
               <h3 className="text-lg font-bold text-foreground mb-1">No Reports Yet</h3>
               <p className="text-sm text-muted-foreground">Start scanning websites to generate your first accessibility report.</p>
@@ -230,9 +230,9 @@ export function M3_Reports({ onBack, userId }: M3_ReportsProps = {}) {
                 const latestReport = urlReports[0];
 
                 return (
-                  <div key={url} className="bg-white rounded-xl shadow-md border border-gray-200/50 overflow-hidden">
+                  <div key={url} className="bg-white rounded-xl shadow-md border border-gray-400 overflow-hidden">
                     {/* URL Header */}
-                    <div className="p-4 border-b border-gray-200">
+                    <div className="p-4 border-b border-gray-400">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-2 flex-wrap">
@@ -306,7 +306,7 @@ export function M3_Reports({ onBack, userId }: M3_ReportsProps = {}) {
                     </div>
 
                     {/* Reports List */}
-                    <div className="divide-y divide-gray-200">
+                    <div className="divide-y divide-gray-400">
                       {(isExpanded ? urlReports : [latestReport]).map((report, index) => {
                         const isLatest = index === 0;
                         return (
@@ -327,7 +327,7 @@ export function M3_Reports({ onBack, userId }: M3_ReportsProps = {}) {
                                     <div className="text-xs font-semibold text-muted-foreground mb-0.5">Score</div>
                                     <div className={`text-lg font-bold ${getScoreColor(report.score)}`}>{report.score}%</div>
                                   </div>
-                                  <div className="px-3 py-1.5 rounded-lg border border-gray-200 bg-gray-50">
+                                  <div className="px-3 py-1.5 rounded-lg border border-gray-400 bg-gray-50">
                                     <div className="text-xs font-semibold text-muted-foreground mb-0.5">Issues</div>
                                     <div className="text-lg font-bold text-foreground">{report.totalIssues}</div>
                                   </div>

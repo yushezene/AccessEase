@@ -296,7 +296,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
           </div>
 
           {/* URL Input */}
-          <div className="bg-white rounded-2xl shadow-md border border-gray-200/50 p-6 mb-6">
+          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6 mb-6">
             <label className="block text-sm font-medium text-foreground mb-2">Website URL</label>
             {(url.includes('localhost') || url.includes('127.0.0.1') || url.includes('0.0.0.0')) && (
               <div className="mb-3 p-3 rounded-lg bg-green-50 border border-green-200">
@@ -316,13 +316,13 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && handleScan()}
                 placeholder="https://example.com or localhost:3000"
-                className="flex-1 px-4 py-2 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"
+                className="flex-1 px-4 py-2 border-2 border-gray-400 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"
                 disabled={isScanning}
               />
               <button
                 onClick={handleScan}
                 disabled={isScanning || !url.trim()}
-                className="px-6 py-2 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-6 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 border-2 border-gray-400"
               >
                 {isScanning ? (
                   <>
@@ -339,7 +339,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
 
           {/* Scan History */}
           {scanHistory.length > 0 && !scanResult && (
-            <div className="bg-white rounded-2xl shadow-md border border-gray-200/50 p-6 mb-6">
+            <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6 mb-6">
               <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2"><Clock className="w-5 h-5 text-primary" />Recent Scans</h2>
               <div className="space-y-2">
                 {scanHistory.slice(0, 3).map((scan) => (
@@ -363,7 +363,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
           {scanResult && (
             <div className="space-y-6">
               {/* Summary Card */}
-              <div className="bg-white rounded-2xl shadow-md border border-gray-200/50 p-6">
+              <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6">
                 <div className="flex items-center justify-between mb-6">
                   <div>
                     <h2 className="text-2xl font-bold text-foreground mb-2">Scan Results</h2>
@@ -403,7 +403,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
               </div>
 
               {/* Filters */}
-              <div className="bg-white rounded-2xl shadow-md border border-gray-200/50 p-4">
+              <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4">
                 <div className="flex flex-wrap gap-3 items-center">
                   <div className="flex-1 min-w-[200px]">
                     <div className="relative">
@@ -459,7 +459,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
               </div>
 
               {/* Issues List */}
-              <div className="bg-white rounded-2xl shadow-md border border-gray-200/50 p-6">
+              <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-bold text-foreground">
                     Detected Issues ({filteredIssues.length} total, {Object.keys(groupedIssues).length} unique types)
@@ -571,9 +571,9 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
           {/* Issue Detail Modal */}
           {selectedIssue && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-              <div className="absolute inset-0 bg-black/30 backdrop-blur-lg" onClick={() => setSelectedIssue(null)} />
-              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
-                <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+              <div className="absolute inset-0 bg-black/40 backdrop-blur-md" onClick={() => setSelectedIssue(null)} />
+              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden border-2 border-gray-400">
+                <div className="p-6 border-b border-gray-400 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
                   <div className="flex items-center gap-3">
                     {(() => {
                       const Icon = severityIcons[selectedIssue.severity];
@@ -587,7 +587,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                   <button onClick={() => setSelectedIssue(null)} className="p-2 rounded-lg hover:bg-gray-100 transition-colors"><X className="w-5 h-5 text-gray-500" /></button>
                 </div>
                 <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)] space-y-6">
-                  <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
+                  <div className="bg-blue-50 border-2 border-blue-400 rounded-xl p-4">
                     <div className="flex items-center gap-2 mb-2">
                       <FileText className="w-5 h-5 text-blue-600" />
                       <h3 className="font-semibold text-foreground">Issue Description</h3>
@@ -596,44 +596,60 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                   </div>
                   
                   <div className="grid md:grid-cols-2 gap-4">
-                    <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+                    <div className="bg-gray-50 rounded-xl p-4 border-2 border-gray-400">
                       <h3 className="font-semibold text-foreground mb-2 text-sm">WCAG Criteria</h3>
                       <p className="text-sm text-muted-foreground mb-1"><span className="font-semibold">Level:</span> {selectedIssue.wcagLevel}</p>
                       <p className="text-sm text-muted-foreground"><span className="font-semibold">Criteria:</span> {selectedIssue.wcagCriteria}</p>
                     </div>
-                    <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+                    <div className="bg-gray-50 rounded-xl p-4 border-2 border-gray-400">
                       <h3 className="font-semibold text-foreground mb-2 text-sm">Element Location</h3>
-                      <p className="text-xs font-mono bg-white p-2 rounded border border-gray-200 break-all mb-2">{selectedIssue.selector}</p>
+                      <p className="text-xs font-mono bg-white p-2 rounded border-2 border-gray-400 break-all mb-2">{selectedIssue.selector}</p>
                       <details className="text-xs">
-                        <summary className="cursor-pointer text-muted-foreground hover:text-foreground">View HTML</summary>
-                        <pre className="mt-2 text-xs bg-white p-2 rounded border border-gray-200 overflow-x-auto max-h-32"><code>{selectedIssue.element}</code></pre>
+                        <summary className="cursor-pointer text-muted-foreground hover:text-foreground font-semibold">View HTML</summary>
+                        <pre className="mt-2 text-xs bg-gray-900 text-gray-100 p-3 rounded-lg border-2 border-gray-700 overflow-x-auto max-h-32 font-mono"><code>{selectedIssue.element}</code></pre>
                       </details>
                     </div>
                   </div>
                   
                   {selectedIssue.beforeCode && selectedIssue.afterCode && (
                     <div>
-                      <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2"><Code className="w-5 h-5 text-primary" />Code Fix Example</h3>
+                      <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2"><Code className="w-5 h-5 text-primary" />Code Fix Example</h3>
                       <div className="grid md:grid-cols-2 gap-4">
                         <div>
-                          <div className="flex items-center gap-2 mb-2">
-                            <X className="w-4 h-4 text-red-600" />
-                            <span className="text-sm font-semibold text-red-600">Before (Inaccessible)</span>
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-2">
+                              <X className="w-4 h-4 text-red-600" />
+                              <span className="text-sm font-semibold text-red-600">Before (Inaccessible)</span>
+                            </div>
+                            <button
+                              onClick={() => navigator.clipboard.writeText(selectedIssue.beforeCode || '')}
+                              className="px-2 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors border border-red-300"
+                            >
+                              Copy
+                            </button>
                           </div>
-                          <pre className="text-xs bg-red-50 border-2 border-red-200 rounded-lg p-3 overflow-x-auto"><code>{selectedIssue.beforeCode}</code></pre>
+                          <pre className="text-sm bg-gray-900 text-gray-100 border-2 border-red-500/30 rounded-lg p-4 overflow-x-auto font-mono shadow-lg"><code>{selectedIssue.beforeCode}</code></pre>
                         </div>
                         <div>
-                          <div className="flex items-center gap-2 mb-2">
-                            <CheckCircle2 className="w-4 h-4 text-green-600" />
-                            <span className="text-sm font-semibold text-green-600">After (Accessible)</span>
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-2">
+                              <CheckCircle2 className="w-4 h-4 text-green-600" />
+                              <span className="text-sm font-semibold text-green-600">After (Accessible)</span>
+                            </div>
+                            <button
+                              onClick={() => navigator.clipboard.writeText(selectedIssue.afterCode || '')}
+                              className="px-2 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors border border-green-300"
+                            >
+                              Copy
+                            </button>
                           </div>
-                          <pre className="text-xs bg-green-50 border-2 border-green-200 rounded-lg p-3 overflow-x-auto"><code>{selectedIssue.afterCode}</code></pre>
+                          <pre className="text-sm bg-gray-900 text-gray-100 border-2 border-green-500/30 rounded-lg p-4 overflow-x-auto font-mono shadow-lg"><code>{selectedIssue.afterCode}</code></pre>
                         </div>
                       </div>
                     </div>
                   )}
                   
-                  <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
+                  <div className="bg-blue-50 border-2 border-blue-400 rounded-xl p-4">
                     <div className="flex items-center gap-2 mb-2">
                       <AlertCircle className="w-5 h-5 text-blue-600" />
                       <h3 className="font-semibold text-foreground">Recommendation</h3>

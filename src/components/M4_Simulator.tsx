@@ -495,7 +495,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
           </div>
 
           {/* URL Input */}
-          <div className="bg-white rounded-2xl shadow-md border border-gray-200/50 p-6 mb-6">
+          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6 mb-6">
             <label className="block text-sm font-medium text-foreground mb-2">Website URL</label>
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex-1 min-w-[300px]">
@@ -505,7 +505,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
                     placeholder="https://example.com"
-                    className="flex-1 px-4 py-2 border-2 border-gray-200 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"
+                    className="flex-1 px-4 py-2 border-2 border-gray-400 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"
                   />
                   <button
                     onClick={() => {
@@ -547,7 +547,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
           </div>
 
           {/* Conditions - 2 Rows Layout */}
-          <div className="bg-white rounded-2xl shadow-md border border-gray-200/50 p-4 mb-6">
+          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4 mb-6">
             <div className="flex flex-col gap-4">
               {/* First Row */}
               <div className="flex items-center gap-4 flex-wrap">
@@ -573,32 +573,41 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                             isActive
                               ? 'border-primary bg-primary/5'
                               : isDisabled
-                              ? 'border-gray-200 bg-gray-50 opacity-60'
-                              : 'border-gray-200 hover:border-gray-300'
+                              ? 'border-gray-400 bg-gray-50 opacity-60'
+                              : 'border-gray-400 hover:border-gray-500'
                           }`}
                         >
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleCondition(condition.id);
-                            }}
-                            disabled={isDisabled}
-                            className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 ${
-                              isActive 
-                                ? 'bg-primary border-primary focus:ring-primary' 
-                                : isDisabled
-                                ? 'bg-gray-200 border-gray-300 cursor-not-allowed opacity-50'
-                                : 'bg-gray-200 border-gray-300 focus:ring-gray-400'
-                            }`}
-                            aria-label={`Toggle ${condition.name}`}
-                            title={isDisabled ? 'Only one color blindness condition can be active at a time' : undefined}
-                          >
-                            <span
-                              className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                                isActive ? 'translate-x-4' : 'translate-x-0'
-                              }`}
-                            />
-                          </button>
+                          <div className="flex flex-col items-center gap-1" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleCondition(condition.id);
+                              }}
+                              disabled={isDisabled}
+                              className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2`}
+                              style={{
+                                filter: 'none !important',
+                                backgroundColor: isActive ? '#4f46e5' : isDisabled ? '#e5e7eb' : '#9ca3af',
+                                border: isActive ? '1px solid #4338ca' : isDisabled ? '1px solid #d1d5db' : '1px solid #6b7280',
+                                position: 'relative',
+                                isolation: 'isolate',
+                                opacity: isDisabled ? 0.5 : 1,
+                                cursor: isDisabled ? 'not-allowed' : 'pointer'
+                              }}
+                              aria-label={`Toggle ${condition.name}`}
+                              title={isDisabled ? 'Only one color blindness condition can be active at a time' : undefined}
+                            >
+                              <span
+                                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`}
+                                style={{
+                                  filter: 'none !important',
+                                  transform: isActive ? 'translateX(16px)' : 'translateX(2px)',
+                                  border: '1px solid #9ca3af',
+                                  isolation: 'isolate'
+                                }}
+                              />
+                            </button>
+                          </div>
                           <span className={`text-sm font-medium ${
                             isDisabled ? 'text-muted-foreground' : 'text-foreground'
                           }`}>
@@ -647,32 +656,41 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                               isActive
                                 ? 'border-primary bg-primary/5'
                                 : isDisabled
-                                ? 'border-gray-200 bg-gray-50 opacity-60'
-                                : 'border-gray-200 hover:border-gray-300'
+                                ? 'border-gray-400 bg-gray-50 opacity-60'
+                                : 'border-gray-400 hover:border-gray-500'
                             }`}
                           >
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleCondition(condition.id);
-                              }}
-                              disabled={isDisabled}
-                              className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 ${
-                                isActive 
-                                  ? 'bg-primary border-primary focus:ring-primary' 
-                                  : isDisabled
-                                  ? 'bg-gray-200 border-gray-300 cursor-not-allowed opacity-50'
-                                  : 'bg-gray-200 border-gray-300 focus:ring-gray-400'
-                              }`}
-                              aria-label={`Toggle ${condition.name}`}
-                              title={isDisabled ? 'Only one color blindness condition can be active at a time' : undefined}
-                            >
-                              <span
-                                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                                  isActive ? 'translate-x-4' : 'translate-x-0'
-                                }`}
-                              />
-                            </button>
+                            <div className="flex flex-col items-center gap-1" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleCondition(condition.id);
+                                }}
+                                disabled={isDisabled}
+                                className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2`}
+                                style={{
+                                  filter: 'none !important',
+                                  backgroundColor: isActive ? '#4f46e5' : isDisabled ? '#e5e7eb' : '#9ca3af',
+                                  border: isActive ? '1px solid #4338ca' : isDisabled ? '1px solid #d1d5db' : '1px solid #6b7280',
+                                  position: 'relative',
+                                  isolation: 'isolate',
+                                  opacity: isDisabled ? 0.5 : 1,
+                                  cursor: isDisabled ? 'not-allowed' : 'pointer'
+                                }}
+                                aria-label={`Toggle ${condition.name}`}
+                                title={isDisabled ? 'Only one color blindness condition can be active at a time' : undefined}
+                              >
+                                <span
+                                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`}
+                                  style={{
+                                    filter: 'none !important',
+                                    transform: isActive ? 'translateX(16px)' : 'translateX(2px)',
+                                    border: '1px solid #9ca3af',
+                                    isolation: 'isolate'
+                                  }}
+                                />
+                              </button>
+                            </div>
                             <span className={`text-sm font-medium ${
                               isDisabled ? 'text-muted-foreground' : 'text-foreground'
                             }`}>
@@ -701,7 +719,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
 
           {/* Preview Area - Full Width */}
           <div className="w-full">
-              <div className="bg-white rounded-2xl shadow-md border border-gray-200/50 overflow-hidden relative">
+              <div className="bg-white rounded-2xl shadow-md border border-gray-400 overflow-hidden relative">
                 {/* SVG Filters for Color Blindness - Research-based approximations */}
                 <svg style={{ position: 'absolute', width: 0, height: 0, pointerEvents: 'none' }}>
                   <defs>
@@ -719,10 +737,10 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
 
                 {loadedUrl ? (
                   comparisonMode === 'side-by-side' ? (
-                    <div className="grid grid-cols-2 gap-0 border border-gray-300 rounded-lg overflow-hidden">
+                    <div className="grid grid-cols-2 gap-0 border border-gray-400 rounded-lg overflow-hidden">
                       {/* Normal View */}
                       <div className="relative bg-gray-100">
-                        <div className="bg-gray-50 px-3 py-1.5 text-xs text-gray-600 border-b border-gray-300">
+                        <div className="bg-gray-50 px-3 py-1.5 text-xs text-gray-600 border-b border-gray-400">
                           Normal View
                         </div>
                         <iframe
@@ -732,8 +750,8 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                           title="Normal View" />
                       </div>
                       {/* Simulated View */}
-                      <div className="relative bg-gray-100 border-l border-gray-300">
-                        <div className="bg-indigo-50 px-3 py-1.5 text-xs text-indigo-700 border-b border-gray-300 flex items-center justify-between">
+                      <div className="relative bg-gray-100 border-l border-gray-400">
+                        <div className="bg-indigo-50 px-3 py-1.5 text-xs text-indigo-700 border-b border-gray-400 flex items-center justify-between">
                           <span>Simulated View</span>
                           <div className="flex items-center gap-2">
                             {isCrossOrigin ? (
@@ -816,9 +834,9 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
           {/* Disclaimer Modal */}
           {showDisclaimerModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-              <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setShowDisclaimerModal(false)} />
-              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden animate-slide-up border border-border">
-                <div className="p-6 border-b border-border">
+              <div className="absolute inset-0 bg-black/40 backdrop-blur-md animate-fade-in" onClick={() => setShowDisclaimerModal(false)} />
+              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden animate-slide-up border-2 border-gray-400">
+                <div className="p-6 border-b border-gray-400 bg-gradient-to-r from-blue-50 to-white">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
@@ -834,7 +852,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                   </div>
                 </div>
                 <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
-                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+                  <div className="bg-blue-50 border-2 border-blue-400 rounded-xl p-4 mb-4 shadow-sm">
                     <ul className="text-sm text-blue-800 space-y-3">
                       <li>
                         <strong>Color Blindness Simulations:</strong> Use RGB-based approximation matrices. These provide reasonable visual approximations but may not perfectly match individual experiences. True color blindness simulation requires LMS color space conversion (Brettel et al. 1997, Machado et al. 2009).
@@ -863,9 +881,9 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
           {/* CORS Modal */}
           {showCorsModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-              <div className="absolute inset-0 bg-black/50 backdrop-blur-sm animate-fade-in" onClick={() => setShowCorsModal(false)} />
-              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-slide-up border border-border">
-                <div className="p-6 border-b border-border">
+              <div className="absolute inset-0 bg-black/40 backdrop-blur-md animate-fade-in" onClick={() => setShowCorsModal(false)} />
+              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-slide-up border-2 border-gray-400">
+                <div className="p-6 border-b border-gray-400 bg-gradient-to-r from-yellow-50 to-white">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-12 rounded-xl bg-yellow-100 flex items-center justify-center">
@@ -887,7 +905,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                   <p className="text-sm text-foreground mb-4">
                     The condition you selected requires CSS injection to work properly, which is not possible on cross-origin websites.
                   </p>
-                  <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4">
+                  <div className="bg-blue-50 border-2 border-blue-400 rounded-xl p-4 mb-4 shadow-sm">
                     <p className="text-sm text-blue-800 font-semibold mb-2">Recommended Solution:</p>
                     <p className="text-sm text-blue-700">
                       Use the <strong>"Load Demo Page"</strong> button to test this condition on a same-origin page. 
@@ -920,9 +938,9 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
           {/* Learn Panel */}
           {showLearn && selectedCondition && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-              <div className="absolute inset-0 bg-black/30 backdrop-blur-lg" onClick={() => setShowLearn(false)} />
-              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden">
-                <div className="p-6 border-b border-gray-200 flex items-center justify-between">
+              <div className="absolute inset-0 bg-black/40 backdrop-blur-md" onClick={() => setShowLearn(false)} />
+              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden border-2 border-gray-400">
+                <div className="p-6 border-b border-gray-400 flex items-center justify-between bg-gradient-to-r from-primary/5 to-white">
                   <div>
                     <h2 className="text-2xl font-bold text-foreground">{selectedCondition.name}</h2>
                     <p className="text-sm text-muted-foreground mt-1">{selectedCondition.description}</p>
@@ -943,7 +961,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                       {selectedCondition.learnContent.explainer}
                     </p>
                   </div>
-                  <div className="pt-4 border-t border-gray-200 flex justify-end">
+                  <div className="pt-4 border-t border-gray-400 flex justify-end">
                     <button
                       onClick={() => {
                         setShowLearn(false);
