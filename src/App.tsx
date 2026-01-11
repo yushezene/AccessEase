@@ -25,8 +25,7 @@ function App() {
         console.error('Failed to load user from localStorage', e)
       }
     }
-    
-    // Check for hash-based routing first (e.g., #preferences)
+    // Check for hash-based routing 
     const hash = window.location.hash.slice(1) // Remove the '#'
     if (hash && (hash === 'dashboard' || hash === 'scanner' || hash === 'reports' || hash === 'simulator' || hash === 'learning' || hash === 'preferences')) {
       setView(hash as View)

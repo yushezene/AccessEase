@@ -75,8 +75,27 @@ function applyPreferences(prefs) {
   if (preset !== 'none') {
     body.classList.add(`a11y-preset-${preset}`);
     html.classList.add(`a11y-preset-${preset}`);
+    
+    // Apply individual mode classes for presets so they can work together
+    if (preset === 'low-vision' || preset === 'enhanced_visibility') {
+      body.classList.add('a11y-high-contrast', 'a11y-high-luminance-boost');
+      html.classList.add('a11y-high-contrast', 'a11y-high-luminance-boost');
+    } else if (preset === 'dyslexia') {
+      body.classList.add('a11y-opendyslexic-font', 'a11y-text-spacing');
+      html.classList.add('a11y-opendyslexic-font', 'a11y-text-spacing');
+    } else if (preset === 'adhd_cognitive' || preset === 'focus_mode') {
+      body.classList.add('a11y-reduced-motion', 'a11y-cognitive-focus');
+      html.classList.add('a11y-reduced-motion', 'a11y-cognitive-focus');
+    } else if (preset === 'reading_comfort') {
+      body.classList.add('a11y-reading-contrast-sepia', 'a11y-text-spacing');
+      html.classList.add('a11y-reading-contrast-sepia', 'a11y-text-spacing');
+    } else if (preset === 'colorblind') {
+      body.classList.add('a11y-color-clarity');
+      html.classList.add('a11y-color-clarity');
+    }
   }
   
+  // Apply individual modes (these work together and with presets)
   if (prefs.high_contrast) {
     body.classList.add('a11y-high-contrast');
     html.classList.add('a11y-high-contrast');
