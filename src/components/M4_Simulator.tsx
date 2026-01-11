@@ -20,7 +20,6 @@ if (typeof document !== 'undefined') {
     document.head.appendChild(style);
   }
 }
-
 type ConditionCategory = 'color' | 'clarity' | 'reading' | 'motion';
 
 interface Condition {
@@ -425,10 +424,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
             <span className="text-xl font-bold text-foreground">AccessEase</span>
           </div>
           {onBack && (
-            <button
-              onClick={onBack}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-foreground hover:text-primary transition-colors"
-            >
+            <button onClick={onBack} className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-foreground hover:text-primary transition-colors" >
               <ArrowLeft className="w-4 h-4" />
               Back to Dashboard
             </button>
@@ -449,10 +445,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                   Preview websites under real-world usability conditions to understand accessibility challenges
                 </p>
               </div>
-              <button
-                onClick={() => setShowDisclaimerModal(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl text-sm font-medium text-blue-800 transition-colors whitespace-nowrap flex-shrink-0"
-              >
+              <button  onClick={() => setShowDisclaimerModal(true)}  className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl text-sm font-medium text-blue-800 transition-colors whitespace-nowrap flex-shrink-0"  >
                 <Info className="w-4 h-4" />
                 Educational Tool - Important Disclaimers
               </button>
@@ -500,13 +493,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex-1 min-w-[300px]">
                 <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={url}
-                    onChange={(e) => setUrl(e.target.value)}
-                    placeholder="https://example.com"
-                    className="flex-1 px-4 py-2 border-2 border-gray-400 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"
-                  />
+                  <input type="text"  value={url}  onChange={(e) => setUrl(e.target.value)}  placeholder="https://example.com"  className="flex-1 px-4 py-2 border-2 border-gray-400 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"  />
                   <button
                     onClick={() => {
                       if (url) {
@@ -545,7 +532,6 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
               </button>
             </div>
           </div>
-
           {/* Conditions - 2 Rows Layout */}
           <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4 mb-6">
             <div className="flex flex-col gap-4">
@@ -570,13 +556,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                         <div
                           key={condition.id}
                           className={`flex items-center gap-2 px-3 py-2 rounded-lg border-2 transition-all whitespace-nowrap ${
-                            isActive
-                              ? 'border-primary bg-primary/5'
-                              : isDisabled
-                              ? 'border-gray-400 bg-gray-50 opacity-60'
-                              : 'border-gray-400 hover:border-gray-500'
-                          }`}
-                        >
+                            isActive  ? 'border-primary bg-primary/5' : isDisabled ? 'border-gray-400 bg-gray-50 opacity-60'  : 'border-gray-400 hover:border-gray-500'   }`}  >
                           <div className="flex flex-col items-center gap-1" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
                             <button
                               onClick={(e) => {
@@ -595,8 +575,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                                 cursor: isDisabled ? 'not-allowed' : 'pointer'
                               }}
                               aria-label={`Toggle ${condition.name}`}
-                              title={isDisabled ? 'Only one color blindness condition can be active at a time' : undefined}
-                            >
+                              title={isDisabled ? 'Only one color blindness condition can be active at a time' : undefined} >
                               <span
                                 className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`}
                                 style={{
@@ -604,8 +583,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                                   transform: isActive ? 'translateX(16px)' : 'translateX(2px)',
                                   border: '1px solid #9ca3af',
                                   isolation: 'isolate'
-                                }}
-                              />
+                                }}  />
                             </button>
                           </div>
                           <span className={`text-sm font-medium ${
@@ -613,18 +591,12 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                           }`}>
                             {condition.name}
                           </span>
-                          <button
-                            onClick={(e) => {
+                          <button onClick={(e) => {
                               e.stopPropagation();
                               setSelectedCondition(condition);
-                              setShowLearn(true);
-                            }}
+                              setShowLearn(true);   }}
                             className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors"
-                            aria-label={`Learn about ${condition.name}`}
-                            title="Learn more"
-                          >
-                            <Info className="w-4 h-4" />
-                          </button>
+                            aria-label={`Learn about ${condition.name}`}  title="Learn more">  <Info className="w-4 h-4" />  </button>
                         </div>
                       );
                     })}
@@ -653,13 +625,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                           <div
                             key={condition.id}
                             className={`flex items-center gap-2 px-3 py-2 rounded-lg border-2 transition-all whitespace-nowrap ${
-                              isActive
-                                ? 'border-primary bg-primary/5'
-                                : isDisabled
-                                ? 'border-gray-400 bg-gray-50 opacity-60'
-                                : 'border-gray-400 hover:border-gray-500'
-                            }`}
-                          >
+                              isActive  ? 'border-primary bg-primary/5'  : isDisabled  ? 'border-gray-400 bg-gray-50 opacity-60'  : 'border-gray-400 hover:border-gray-500' }`} >
                             <div className="flex flex-col items-center gap-1" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
                               <button
                                 onClick={(e) => {
@@ -678,24 +644,18 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                                   cursor: isDisabled ? 'not-allowed' : 'pointer'
                                 }}
                                 aria-label={`Toggle ${condition.name}`}
-                                title={isDisabled ? 'Only one color blindness condition can be active at a time' : undefined}
-                              >
-                                <span
-                                  className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`}
+                                title={isDisabled ? 'Only one color blindness condition can be active at a time' : undefined}>
+                                <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`}
                                   style={{
                                     filter: 'none !important',
                                     transform: isActive ? 'translateX(16px)' : 'translateX(2px)',
                                     border: '1px solid #9ca3af',
-                                    isolation: 'isolate'
-                                  }}
-                                />
+                                    isolation: 'isolate'}} />
                               </button>
                             </div>
                             <span className={`text-sm font-medium ${
-                              isDisabled ? 'text-muted-foreground' : 'text-foreground'
-                            }`}>
-                              {condition.name}
-                            </span>
+                              isDisabled ? 'text-muted-foreground' : 'text-foreground' }`}>
+                              {condition.name} </span>
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();

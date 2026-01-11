@@ -1,7 +1,4 @@
-"""
-M3: Scanner & Reports Module
-Combines WCAG scanning functionality with report generation and history
-"""
+"""M3: Scanner & Reports Module Combines WCAG scanning functionality with report generation and history"""
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from pymongo import MongoClient

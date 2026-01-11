@@ -1,7 +1,4 @@
-"""
-M6: Preferences & Profiles Module
-Handles user preferences, preference profiles, and usage analytics
-"""
+"""M6: Preferences & Profiles Module Handles user preferences, preference profiles, and usage analytics """
 from fastapi import APIRouter, HTTPException
 from pymongo import MongoClient
 from bson import ObjectId

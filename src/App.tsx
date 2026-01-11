@@ -26,16 +26,28 @@ function App() {
       }
     }
     
-    // Load saved view
-    const savedView = localStorage.getItem('currentView') as View | null
-    if (savedView && (savedView === 'dashboard' || savedView === 'scanner' || savedView === 'reports' || savedView === 'simulator' || savedView === 'learning' || savedView === 'preferences')) {
-      setView(savedView)
+    // Check for hash-based routing first (e.g., #preferences)
+    const hash = window.location.hash.slice(1) // Remove the '#'
+    if (hash && (hash === 'dashboard' || hash === 'scanner' || hash === 'reports' || hash === 'simulator' || hash === 'learning' || hash === 'preferences')) {
+      setView(hash as View)
+      localStorage.setItem('currentView', hash)
+      // Clear the hash after reading it
+      window.history.replaceState(null, '', window.location.pathname)
+    } else {
+      // Load saved view from localStorage if no hash
+      const savedView = localStorage.getItem('currentView') as View | null
+      if (savedView && (savedView === 'dashboard' || savedView === 'scanner' || savedView === 'reports' || savedView === 'simulator' || savedView === 'learning' || savedView === 'preferences')) {
+        setView(savedView)
+      }
     }
   }, [])
 
   const handleAuthSuccess = (userData: User) => {
     setUser(userData)
+    setView('dashboard')
+    setLearningConditionId(undefined)
     localStorage.setItem('user', JSON.stringify(userData))
+    localStorage.setItem('currentView', 'dashboard')
   }
 
   const handleLogout = () => {

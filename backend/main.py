@@ -1,7 +1,4 @@
-"""
-M1: Authentication & Core API
-Main FastAPI application with authentication endpoints
-"""
+""" M1: Authentication & Core API (FastAPI application)"""
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr
@@ -9,7 +6,6 @@ from pymongo import MongoClient
 from bson import ObjectId
 from typing import Optional, Dict, Any
 import os
-
 # Import modules
 from m3_scanner import router as scanner_router, init_scanner_module
 from m4_learning import router as learning_router, init_learning_module

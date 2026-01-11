@@ -4,10 +4,8 @@ const STORAGE_KEYS = {
   USER_DATA: 'userData',
   PREFERENCES: 'preferences'
 };
-
 let injectedStyles = {};
 let currentPreferences = {};
-
 // Check if current page is AccessEase website (exclude from accessibility modes)
 function isAccessEaseDomain() {
   const hostname = window.location.hostname.toLowerCase();
@@ -15,13 +13,10 @@ function isAccessEaseDomain() {
     'localhost',
     '127.0.0.1',
     'accessease.com',
-    'www.accessease.com',
-    'accessease.app',
-    'www.accessease.app'
+    // other domains
   ];
   return accesseaseDomains.some(domain => hostname === domain || hostname.endsWith('.' + domain));
 }
-
 async function loadPreferences() {
   // Don't apply accessibility modes to AccessEase's own website
   if (isAccessEaseDomain()) {

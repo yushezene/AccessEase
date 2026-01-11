@@ -727,8 +727,7 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
       if (!newCompletedSections[conditionId]) {
         newCompletedSections[conditionId] = new Set();
       }
-      newCompletedSections[conditionId] = new Set([...newCompletedSections[conditionId], section]);
-      
+      newCompletedSections[conditionId] = new Set([...newCompletedSections[conditionId], section]);     
       // Check if all required sections are completed (learn, quiz if exists, checklist)
       const condition = conditions.find(c => c.id === conditionId);
       const hasQuiz = condition && (quizQuestions[conditionId] || []).length > 0;

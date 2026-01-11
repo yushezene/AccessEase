@@ -1,7 +1,4 @@
-"""
-M4: Learning & Simulator Module
-Handles learning progress tracking for accessibility education
-"""
+"""M4: Learning & Simulator ModuleHandles learning progress tracking for accessibility education"""
 from fastapi import APIRouter, HTTPException
 from pymongo import MongoClient
 from bson import ObjectId
