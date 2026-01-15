@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { M1_Auth } from './components/M1_Auth'
 import { Dashboard } from './components/Dashboard'
+import { M2_AIAssistant } from './components/M2_AIAssistant'
 import { M3_Scanner } from './components/M3_Scanner'
 import { M3_Reports } from './components/M3_Reports'
 import { M4_Simulator } from './components/M4_Simulator'
@@ -8,7 +9,7 @@ import { M4_Learning } from './components/M4_Learning'
 import { M6_Preferences } from './components/M6_Preferences'
 import { User } from './services/api'
 
-type View = 'dashboard' | 'scanner' | 'reports' | 'simulator' | 'learning' | 'preferences';
+type View = 'dashboard' | 'ai_assistant' | 'scanner' | 'reports' | 'simulator' | 'learning' | 'preferences';
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -27,7 +28,7 @@ function App() {
     }
     // Check for hash-based routing 
     const hash = window.location.hash.slice(1) // Remove the '#'
-    if (hash && (hash === 'dashboard' || hash === 'scanner' || hash === 'reports' || hash === 'simulator' || hash === 'learning' || hash === 'preferences')) {
+    if (hash && (hash === 'dashboard' || hash === 'ai_assistant' || hash === 'scanner' || hash === 'reports' || hash === 'simulator' || hash === 'learning' || hash === 'preferences')) {
       setView(hash as View)
       localStorage.setItem('currentView', hash)
       // Clear the hash after reading it
@@ -35,7 +36,7 @@ function App() {
     } else {
       // Load saved view from localStorage if no hash
       const savedView = localStorage.getItem('currentView') as View | null
-      if (savedView && (savedView === 'dashboard' || savedView === 'scanner' || savedView === 'reports' || savedView === 'simulator' || savedView === 'learning' || savedView === 'preferences')) {
+      if (savedView && (savedView === 'dashboard' || savedView === 'ai_assistant' || savedView === 'scanner' || savedView === 'reports' || savedView === 'simulator' || savedView === 'learning' || savedView === 'preferences')) {
         setView(savedView)
       }
     }
@@ -71,6 +72,10 @@ function App() {
 
   if (!user) {
     return <M1_Auth onAuthSuccess={handleAuthSuccess} />
+  }
+
+  if (view === 'ai_assistant') {
+    return <M2_AIAssistant onBack={handleBackToDashboard} user={user} />
   }
 
   if (view === 'scanner') {

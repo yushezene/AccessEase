@@ -6,10 +6,14 @@ from pymongo import MongoClient
 from bson import ObjectId
 from typing import Optional, Dict, Any
 import os
+from dotenv import load_dotenv
 # Import modules
+from m2_aiassistant import router as ai_router, init_aiassistant_module
 from m3_scanner import router as scanner_router, init_scanner_module
 from m4_learning import router as learning_router, init_learning_module
 from m6_preferences import router as preferences_router, init_preferences_module
+
+load_dotenv()
 
 # MongoDB connection
 mongo_uri = os.getenv("MONGODB_URI", "mongodb://localhost:27017/")
@@ -71,12 +75,14 @@ def get_user_response(user):
     }
 
 # Initialize modules with database
+init_aiassistant_module(db)
 init_scanner_module(db)
 init_learning_module(db)
 init_preferences_module(db, get_default_preferences)
 
 # Include routers
 app.include_router(scanner_router)
+app.include_router(ai_router)
 app.include_router(learning_router)
 app.include_router(preferences_router)
 

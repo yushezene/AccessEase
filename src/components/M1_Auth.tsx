@@ -4,7 +4,7 @@ import { api, User } from '../services/api';
 
 const modules = [
   { icon: Shield, title: "Authentication & Role Management", desc: "Secure session management with role-based permissions for developers and general users." },
-  { icon: Brain, title: "AI Accessibility Assistant", desc: "AI-powered text rewriting with Enhanced Readability, Focus Mode, and Cognitive Load Reduction." },
+  { icon: Brain, title: "AI Accessibility Assistant", desc: "AI-powered text rewriting with readability, focus, cognitive load, and visual comfort modes." },
   { icon: ScanSearch, title: "Rule-Based Scanner", desc: "Automated WCAG 2.1 compliance auditing with severity-ranked issues and exportable reports." },
   { icon: Eye, title: "Usability Simulator", desc: "Preview websites under real-world conditions including color blindness and motion sensitivity." },
   { icon: Puzzle, title: "Browser Extension", desc: "Manifest V3 extension for usability overlays, AI text rewriting, and visual enhancements." },

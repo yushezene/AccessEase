@@ -1,0 +1,343 @@
+"""M2: AI Website Accessibility Assistant (Gemini-powered text rewriting)."""
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
+from typing import Optional, Dict, Any
+from datetime import datetime
+import os
+import re
+from bson import ObjectId
+
+try:
+    import google.generativeai as genai
+except ImportError:  # pragma: no cover - handled at runtime
+    genai = None
+
+try:
+    from openpyxl import load_workbook
+except ImportError:  # pragma: no cover - handled at runtime
+    load_workbook = None
+
+# This will be injected from main.py
+db = None
+
+router = APIRouter(prefix="/ai", tags=["AI Accessibility Assistant"])
+
+class RewriteRequest(BaseModel):
+    text: str = Field(..., min_length=10, description="Text to rewrite")
+    mode: str
+    user_id: Optional[str] = None
+
+class RewriteResponse(BaseModel):
+    rewritten: str
+    original: str
+    mode: str
+    timestamp: str
+    insights_used: Optional[str] = None
+
+MODE_PROFILES: Dict[str, Dict[str, str]] = {
+    "simplified_language": {
+        "label": "Simplified Language Mode",
+        "goal": "Replace difficult vocabulary or jargon with simpler wording.",
+        "rules": (
+            "Use simple, familiar words. Avoid jargon and define necessary acronyms. "
+            "Keep sentences short and concrete. Maintain the original meaning."
+        )
+    },
+    "enhanced_readability": {
+        "label": "Enhanced Readability Mode",
+        "goal": "Shorten long or complex sentences for easy reading.",
+        "rules": (
+            "Limit sentences to 10-15 words when possible. Use active voice. "
+            "Break long paragraphs into shorter ones. Keep punctuation simple."
+        )
+    },
+    "cognitive_load_reduction": {
+        "label": "Cognitive Load Reduction Mode",
+        "goal": "Remove unnecessary details and focus on key ideas.",
+        "rules": (
+            "Keep only essential information. Use one idea per sentence. "
+            "Remove tangents and extra qualifiers. Use short paragraphs."
+        )
+    },
+    "distraction_reduced_focus": {
+        "label": "Distraction-Reduced Focus Mode",
+        "goal": "Improve structure and formatting for calm scanning.",
+        "rules": (
+            "Use clear headings, bullet points, and short paragraphs. "
+            "Make key information stand out. Be direct and concise."
+        )
+    },
+    "visual_comfort_clarity": {
+        "label": "Visual Comfort & Clarity Mode",
+        "goal": "Improve visual readability with spacing and layout cues.",
+        "rules": (
+            "Use short lines, consistent spacing, and clean formatting. "
+            "Prefer lists where helpful. Keep the layout easy to scan."
+        )
+    }
+}
+
+def init_aiassistant_module(database):
+    """Initialize the AI assistant module with database connection."""
+    global db
+    db = database
+
+def _sanitize_snippet(text: str) -> str:
+    cleaned = re.sub(r"\b[\w\.-]+@[\w\.-]+\.\w+\b", "[redacted]", text)
+    cleaned = re.sub(r"\b\d{7,}\b", "[redacted]", cleaned)
+    return cleaned.strip()
+
+def _get_mode_specific_examples(mode_key: str) -> Optional[Dict[str, Any]]:
+    """Extract before/after examples and insights for a specific mode from survey data."""
+    if load_workbook is None:
+        return None
+
+    custom_path = os.getenv("ACCESSEASE_SURVEY_PATH")
+    default_path = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "AccessEase  (Responses).xlsx")
+    )
+    file_path = custom_path or default_path
+
+    if not os.path.exists(file_path):
+        return None
+
+    try:
+        workbook = load_workbook(file_path, data_only=True)
+        sheet = workbook.active
+        rows = list(sheet.iter_rows(values_only=True))
+        if not rows or len(rows) < 2:
+            return None
+
+        headers = [str(h).strip() if h else "" for h in rows[0]]
+        data_rows = rows[1:]
+        
+        # Find column indices
+        before_col_idx = None
+        after_col_idx = None
+        issues_col_idx = None
+        mode_col_idx = None
+        
+        for idx, header in enumerate(headers):
+            header_lower = str(header).lower().replace('\n', ' ').replace('\r', ' ')
+            if "paste a short piece" in header_lower or "difficult to read" in header_lower:
+                before_col_idx = idx
+            elif "how would you rewrite" in header_lower or "easier to read" in header_lower:
+                after_col_idx = idx
+            elif "what issues did you notice" in header_lower:
+                issues_col_idx = idx
+            elif header == "Mode" or (header and "mode" in header_lower and len(header_lower) < 10):
+                mode_col_idx = idx
+        
+        if before_col_idx is None or after_col_idx is None or mode_col_idx is None:
+            return None
+        
+        # Filter rows for this mode
+        mode_examples = []
+        mode_issues = []
+        
+        for row in data_rows:
+            if len(row) <= max(before_col_idx, after_col_idx, mode_col_idx):
+                continue
+            
+            # Get mode from Mode column
+            row_mode = str(row[mode_col_idx]).strip() if row[mode_col_idx] else ""
+            
+            if row_mode != mode_key:
+                continue
+            
+            # Collect examples
+            if len(mode_examples) < 2:
+                before_text = str(row[before_col_idx]).strip() if row[before_col_idx] else ""
+                after_text = str(row[after_col_idx]).strip() if row[after_col_idx] else ""
+                
+                if before_text and after_text and len(before_text) > 20 and len(after_text) > 20:
+                    before_clean = _sanitize_snippet(before_text)
+                    after_clean = _sanitize_snippet(after_text)
+                    if before_clean and after_clean:
+                        mode_examples.append({
+                            "before": before_clean[:300],  # Limit length
+                            "after": after_clean[:300]
+                        })
+            
+            # Collect issues
+            if issues_col_idx is not None and len(mode_issues) < 3 and row[issues_col_idx]:
+                issue_text = str(row[issues_col_idx]).strip()
+                if issue_text and issue_text not in mode_issues:
+                    mode_issues.append(issue_text[:150])
+            
+            # Stop if we have enough examples and issues
+            if len(mode_examples) >= 2 and len(mode_issues) >= 3:
+                break
+        
+        if not mode_examples:
+            return None
+        
+        return {
+            "examples": mode_examples,
+            "common_issues": mode_issues[:3] if mode_issues else []
+        }
+    except Exception as e:
+        print(f"Error loading survey data: {e}")
+        return None
+
+def _summarize_survey_data() -> Optional[str]:
+    """Get general survey insights (legacy function for backward compatibility)."""
+    if load_workbook is None:
+        return None
+
+    custom_path = os.getenv("ACCESSEASE_SURVEY_PATH")
+    default_path = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "AccessEase  (Responses).xlsx")
+    )
+    file_path = custom_path or default_path
+
+    if not os.path.exists(file_path):
+        return None
+
+    try:
+        workbook = load_workbook(file_path, data_only=True)
+        sheet = workbook.active
+        rows = list(sheet.iter_rows(values_only=True))
+        if not rows or len(rows) < 2:
+            return None
+
+        data_rows = rows[1:]
+        response_count = len(data_rows)
+        
+        # Find Mode column
+        headers = [str(h).strip() if h else "" for h in rows[0]]
+        mode_col_idx = None
+        for idx, header in enumerate(headers):
+            if header == "Mode" or (header and "mode" in str(header).lower() and len(str(header).lower()) < 10):
+                mode_col_idx = idx
+                break
+        
+        mode_counts = {}
+        if mode_col_idx is not None:
+            for row in data_rows:
+                if len(row) > mode_col_idx and row[mode_col_idx]:
+                    mode = str(row[mode_col_idx]).strip()
+                    if mode:
+                        mode_counts[mode] = mode_counts.get(mode, 0) + 1
+        
+        if mode_counts:
+            mode_summary = ", ".join([f"{k}: {v}" for k, v in sorted(mode_counts.items())])
+            return f"Based on {response_count} real user responses. Mode distribution: {mode_summary}."
+        
+        return f"Based on {response_count} real user responses from accessibility research."
+    except Exception:
+        return None
+
+SURVEY_INSIGHTS = _summarize_survey_data()
+
+def _build_prompt(text: str, mode_key: str) -> str:
+    mode = MODE_PROFILES[mode_key]
+    
+    # Get mode-specific examples from survey data
+    mode_data = _get_mode_specific_examples(mode_key)
+    
+    # Build examples section
+    examples_block = ""
+    if mode_data and mode_data.get("examples"):
+        examples_block = "\n\nReal user examples from research:\n"
+        for i, ex in enumerate(mode_data["examples"][:2], 1):
+            examples_block += f"\nExample {i}:\n"
+            examples_block += f"Before: {ex['before']}\n"
+            examples_block += f"After: {ex['after']}\n"
+    
+    # Build common issues section
+    issues_block = ""
+    if mode_data and mode_data.get("common_issues"):
+        issues_block = "\n\nCommon issues users reported for this mode:\n"
+        for issue in mode_data["common_issues"]:
+            issues_block += f"- {issue}\n"
+    
+    # General insights
+    insights_block = f"\n\nResearch context: {SURVEY_INSIGHTS}\n" if SURVEY_INSIGHTS else ""
+    
+    return (
+        "You are the AccessEase2 AI Website Accessibility Assistant.\n"
+        "Rewrite the provided text for usability and accessibility improvements.\n"
+        "Do not make medical or diagnostic assumptions. Preserve the original meaning.\n"
+        "Avoid adding new facts. Use clear, supportive language.\n"
+        "Make the selected mode's style distinct and consistent.\n"
+        "Return only the rewritten text.\n\n"
+        f"Mode: {mode['label']}\n"
+        f"Goal: {mode['goal']}\n"
+        f"Rules: {mode['rules']}\n"
+        f"{examples_block}"
+        f"{issues_block}"
+        f"{insights_block}\n"
+        "Text to rewrite:\n"
+        f"{text}"
+    )
+
+@router.post("/rewrite", response_model=RewriteResponse)
+async def rewrite_text(payload: RewriteRequest):
+    if genai is None:
+        raise HTTPException(500, "Gemini SDK not installed. Add google-generativeai to requirements.")
+
+    if payload.mode not in MODE_PROFILES:
+        raise HTTPException(400, "Unsupported mode.")
+
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise HTTPException(500, "GEMINI_API_KEY is not configured.")
+
+    genai.configure(api_key=api_key)
+    model_name = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+    model = genai.GenerativeModel(model_name)
+
+    prompt = _build_prompt(payload.text, payload.mode)
+
+    try:
+        # Calculate max tokens based on input length (allow up to 3x input length for rewritten text)
+        input_tokens_estimate = len(payload.text.split()) * 1.3  # Rough estimate
+        max_tokens = max(2000, int(input_tokens_estimate * 3))  # At least 2000, or 3x input
+        
+        result = model.generate_content(
+            prompt,
+            generation_config={
+                "temperature": 0.4,
+                "top_p": 0.9,
+                "max_output_tokens": min(max_tokens, 8000)  # Cap at 8000 tokens
+            }
+        )
+    except Exception as exc:
+        raise HTTPException(500, f"Gemini request failed: {exc}") from exc
+
+    rewritten = ""
+    if hasattr(result, "text") and result.text:
+        rewritten = result.text.strip()
+
+    if not rewritten:
+        raise HTTPException(500, "Empty response from Gemini.")
+
+    if db is not None and payload.user_id:
+        try:
+            try:
+                user_object_id = ObjectId(payload.user_id)
+            except Exception:
+                user_object_id = payload.user_id
+            db.ai_rewrites.insert_one({
+                "user_id": user_object_id,
+                "mode": payload.mode,
+                "created_at": datetime.utcnow().isoformat(),
+                "input_length": len(payload.text),
+                "output_length": len(rewritten)
+            })
+            db.users.update_one(
+                {"_id": user_object_id},
+                {"$inc": {"usage_analytics.aiRewriteCount": 1}},
+                upsert=False
+            )
+        except Exception:
+            pass
+
+    return RewriteResponse(
+        rewritten=rewritten,
+        original=payload.text,
+        mode=payload.mode,
+        timestamp=datetime.utcnow().isoformat(),
+        insights_used=SURVEY_INSIGHTS
+    )

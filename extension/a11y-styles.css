@@ -105,7 +105,7 @@ body[class*="a11y-"] * img {
     filter: none !important;
     isolation: isolate !important;
 }
-/* --- 1. CORE UTILITIES (NON-DISABILITY SPECIFIC) --- */
+/* --- 1. CORE UTILITIES --- */
 /* Styles for text elements that need typographic adjustments */
 .a11y-text-styles * {
     /* Apply common best practices to ALL text modes */
@@ -116,8 +116,7 @@ body[class*="a11y-"] * img {
 
 /* --- 2. TEXT REFORMATTING MODES --- */
 /* Presets work by combining individual mode classes */
-
-/* --- Text Spacing Only (without font changes) --- */
+/* --- Text Spacing Only --- */
 .a11y-text-spacing * {
     line-height: 1.4 !important;            
     letter-spacing: 0.08em !important;      

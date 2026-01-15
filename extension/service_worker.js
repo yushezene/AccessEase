@@ -29,10 +29,23 @@ async function handleSimplifyText(text, userId, aiMode = 'enhanced_readability')
       return { success: false, error: 'User not logged in' };
     }
 
-    return {
-      success: false,
-      error: 'AI rewrite feature coming soon. Endpoint: /ai/rewrite'
-    };
+    const response = await fetch(`${API_BASE}/ai/rewrite`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text,
+        mode: aiMode,
+        user_id: userId
+      })
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.detail || 'Failed to rewrite text');
+    }
+
+    const data = await response.json();
+    return { success: true, rewritten: data.rewritten };
   } catch (error) {
     return { success: false, error: error.message || 'Network error' };
   }

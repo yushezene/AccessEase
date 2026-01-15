@@ -190,6 +190,7 @@ function showSimplifyButton(selection) {
   const range = selection.getRangeAt(0);
   const rect = range.getBoundingClientRect();
   const selectedText = selection.toString().trim();
+  const storedRange = range.cloneRange();
   
   const button = document.createElement('button');
   button.id = 'accessease2-simplify-btn';
@@ -228,10 +229,16 @@ function showSimplifyButton(selection) {
       });
       
       if (response && response.success && response.rewritten) {
-        selection.deleteContents();
-        const textNode = document.createTextNode(response.rewritten);
-        range.insertNode(textNode);
-        showNotification('Text simplified successfully!', 'success');
+        showRewriteOverlay({
+          original: selectedText,
+          rewritten: response.rewritten,
+          onApply: () => {
+            storedRange.deleteContents();
+            const textNode = document.createTextNode(response.rewritten);
+            storedRange.insertNode(textNode);
+            showNotification('Text updated successfully!', 'success');
+          }
+        });
       } else {
         showNotification(response?.error || 'Failed to simplify text', 'error');
       }
@@ -251,6 +258,166 @@ function showSimplifyButton(selection) {
       button.remove();
     }
   }, { once: true });
+}
+
+function showRewriteOverlay({ original, rewritten, onApply }) {
+  const existingOverlay = document.getElementById('accessease2-rewrite-overlay');
+  if (existingOverlay) existingOverlay.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'accessease2-rewrite-overlay';
+  overlay.style.cssText = `
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px);
+    z-index: 10002;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  `;
+
+  const panel = document.createElement('div');
+  panel.style.cssText = `
+    max-width: 1200px;
+    width: 100%;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    overflow: hidden;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  `;
+
+  panel.innerHTML = `
+    <div style="padding: 20px 24px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between;">
+      <div>
+        <div style="font-size: 16px; font-weight: 700; color: #0f172a;">Accessibility Rewrite Preview</div>
+        <div style="font-size: 12px; color: #64748b;">Review the rewritten version before applying.</div>
+      </div>
+      <button id="accessease2-overlay-close" style="border: none; background: #f1f5f9; color: #0f172a; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-weight: 600;">Close</button>
+    </div>
+    <div style="padding: 20px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-height: calc(90vh - 140px); overflow-y: auto;">
+      <div>
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #94a3b8; margin-bottom: 6px;">Original</div>
+        <div style="padding: 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; color: #0f172a; font-size: 14px; white-space: pre-wrap; max-height: calc(90vh - 200px); overflow-y: auto; word-wrap: break-word;">${escapeHtml(original)}</div>
+      </div>
+      <div>
+        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: #94a3b8; margin-bottom: 6px;">Rewritten</div>
+        <div id="accessease2-overlay-rewrite" style="padding: 12px; border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #0f172a; font-size: 14px; max-height: calc(90vh - 200px); overflow-y: auto; word-wrap: break-word; line-height: 1.6;">${renderMarkdown(rewritten)}</div>
+      </div>
+    </div>
+    <div style="padding: 16px 24px; border-top: 1px solid #e2e8f0; display: flex; gap: 8px; justify-content: flex-end;">
+      <button id="accessease2-overlay-copy" style="border: 1px solid #cbd5f5; background: #eef2ff; color: #3730a3; padding: 8px 14px; border-radius: 10px; font-weight: 600; cursor: pointer;">Copy</button>
+      <button id="accessease2-overlay-apply" style="border: none; background: #4f46e5; color: #ffffff; padding: 8px 18px; border-radius: 10px; font-weight: 700; cursor: pointer;">Apply</button>
+    </div>
+  `;
+
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) overlay.remove();
+  });
+
+  panel.querySelector('#accessease2-overlay-close').addEventListener('click', () => overlay.remove());
+  panel.querySelector('#accessease2-overlay-copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(rewritten);
+      showNotification('Copied rewritten text.', 'success');
+    } catch (error) {
+      showNotification('Unable to copy text.', 'error');
+    }
+  });
+  panel.querySelector('#accessease2-overlay-apply').addEventListener('click', () => {
+    if (typeof onApply === 'function') {
+      onApply();
+    }
+    overlay.remove();
+  });
+}
+
+function escapeHtml(text) {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function renderMarkdown(text) {
+  if (!text) return '';
+  
+  // Split into lines for processing
+  const lines = text.split('\n');
+  let html = '';
+  let inList = false;
+  let listType = '';
+  
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i].trim();
+    if (!line) {
+      if (inList) {
+        html += `</${listType}>\n`;
+        inList = false;
+      }
+      html += '<br>';
+      continue;
+    }
+    
+    // Escape HTML
+    line = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    
+    // Headings
+    if (line.match(/^### /)) {
+      if (inList) { html += `</${listType}>\n`; inList = false; }
+      html += `<h3 style="font-size: 16px; font-weight: 700; margin-top: 12px; margin-bottom: 8px; color: #0f172a;">${line.substring(4)}</h3>\n`;
+    } else if (line.match(/^## /)) {
+      if (inList) { html += `</${listType}>\n`; inList = false; }
+      html += `<h2 style="font-size: 18px; font-weight: 700; margin-top: 16px; margin-bottom: 10px; color: #0f172a;">${line.substring(3)}</h2>\n`;
+    } else if (line.match(/^# /)) {
+      if (inList) { html += `</${listType}>\n`; inList = false; }
+      html += `<h1 style="font-size: 20px; font-weight: 700; margin-top: 20px; margin-bottom: 12px; color: #0f172a;">${line.substring(2)}</h1>\n`;
+    }
+    // Unordered lists
+    else if (line.match(/^[\*\-\+] /)) {
+      if (!inList || listType !== 'ul') {
+        if (inList) html += `</${listType}>\n`;
+        html += '<ul style="margin-left: 20px; margin-top: 8px; margin-bottom: 8px; list-style-type: disc;">\n';
+        inList = true;
+        listType = 'ul';
+      }
+      const content = line.replace(/^[\*\-\+] /, '');
+      html += `<li style="margin-bottom: 4px;">${content}</li>\n`;
+    }
+    // Ordered lists
+    else if (line.match(/^\d+\. /)) {
+      if (!inList || listType !== 'ol') {
+        if (inList) html += `</${listType}>\n`;
+        html += '<ol style="margin-left: 20px; margin-top: 8px; margin-bottom: 8px; list-style-type: decimal;">\n';
+        inList = true;
+        listType = 'ol';
+      }
+      const content = line.replace(/^\d+\. /, '');
+      html += `<li style="margin-bottom: 4px;">${content}</li>\n`;
+    }
+    // Regular paragraph
+    else {
+      if (inList) {
+        html += `</${listType}>\n`;
+        inList = false;
+      }
+      html += `<p style="margin-bottom: 8px;">${line}</p>\n`;
+    }
+  }
+  
+  if (inList) html += `</${listType}>\n`;
+  
+  // Process bold and italic in the final HTML
+  html = html.replace(/\*\*([^*]+?)\*\*/g, '<strong style="font-weight: 600;">$1</strong>');
+  html = html.replace(/(?<!\*)\*([^*\n]+?)\*(?!\*)/g, '<em>$1</em>');
+  
+  return html;
 }
 
 function showNotification(message, type) {

@@ -14,6 +14,7 @@ const errorMessage = document.getElementById('errorMessage');
 const successMessage = document.getElementById('successMessage');
 const userEmail = document.getElementById('userEmail');
 const userRole = document.getElementById('userRole');
+const userAiMode = document.getElementById('userAiMode');
 // Initialize popup
 async function init() {
   try {
@@ -43,6 +44,9 @@ function showUserSection(userData) {
   userSection.classList.remove('hidden');
   userEmail.textContent = userData.email || 'User';
   userRole.textContent = userData.role || 'user';
+  const fallbackMode = formatModeLabel(userData.ai_mode);
+  userAiMode.textContent = `AI Mode: ${fallbackMode}`;
+  loadUserPreferences(userData.user_id);
   hideMessages();
 }
 
@@ -129,6 +133,36 @@ async function logout() {
 function openPreferences() {
   chrome.tabs.create({ url: `${DASHBOARD_URL}#preferences` });
   window.close();
+}
+
+function formatModeLabel(mode) {
+  const labels = {
+    simplified_language: 'Simplified Language',
+    enhanced_readability: 'Enhanced Readability',
+    cognitive_load_reduction: 'Cognitive Load Reduction',
+    distraction_reduced_focus: 'Distraction-Reduced Focus',
+    visual_comfort_clarity: 'Visual Comfort & Clarity'
+  };
+  if (!mode) return 'Enhanced Readability';
+  return labels[mode] || mode.replace(/_/g, ' ');
+}
+
+async function loadUserPreferences(userId) {
+  if (!userId) return;
+  try {
+    const response = await fetch(`${API_BASE}/user/${userId}/preferences`);
+    if (!response.ok) {
+      return;
+    }
+    const data = await response.json();
+    const mode = data?.preferences?.ai_mode;
+    if (mode) {
+      userAiMode.textContent = `AI Mode: ${formatModeLabel(mode)}`;
+      await chrome.storage.local.set({ preferences: data.preferences || {} });
+    }
+  } catch (error) {
+    console.error('Error loading preferences:', error);
+  }
 }
 
 // Event listeners

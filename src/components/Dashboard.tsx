@@ -13,14 +13,14 @@ export function Dashboard({ user, onLogout, onNavigate }: DashboardProps) {
   const developerTools = [
     { icon: ScanSearch, title: 'Scanner', desc: 'WCAG 2.1 compliance auditing', color: 'from-blue-500 to-blue-600' },
     { icon: Eye, title: 'Simulator', desc: 'Preview accessibility conditions', color: 'from-purple-500 to-purple-600' },
-    { icon: Brain, title: 'AI Assistant', desc: 'Text simplification tools', color: 'from-teal-500 to-teal-600' },
+    { icon: Brain, title: 'AI Assistant', desc: 'Usability-focused text transformation', color: 'from-teal-500 to-teal-600' },
     { icon: FileText, title: 'Reports', desc: 'View and export scan reports', color: 'from-green-500 to-green-600' },
     { icon: BookOpen, title: 'Learning', desc: 'Accessibility guides and resources', color: 'from-indigo-500 to-indigo-600' },
     { icon: Settings, title: 'Preferences', desc: 'Accessibility settings', color: 'from-orange-500 to-orange-600' },
   ];
 
   const userTools = [
-    { icon: Brain, title: 'AI Assistant', desc: 'Text simplification tools', color: 'from-teal-500 to-teal-600' },
+    { icon: Brain, title: 'AI Assistant', desc: 'Usability-focused text transformation', color: 'from-teal-500 to-teal-600' },
     { icon: Settings, title: 'Preferences', desc: 'Personalized settings', color: 'from-orange-500 to-orange-600' },
   ];
 
@@ -70,7 +70,9 @@ export function Dashboard({ user, onLogout, onNavigate }: DashboardProps) {
               <div
                 key={i}
                 onClick={() => {
-                  if (tool.title === 'Scanner' && onNavigate) {
+                  if (tool.title === 'AI Assistant' && onNavigate) {
+                    onNavigate('ai_assistant');
+                  } else if (tool.title === 'Scanner' && onNavigate) {
                     onNavigate('scanner');
                   } else if (tool.title === 'Reports' && onNavigate) {
                     onNavigate('reports');
