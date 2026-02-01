@@ -67,6 +67,19 @@ export const api = {
     }
     const result = await res.json();
     return result.learning_progress;
+  },
+
+  searchTopics: async (query: string): Promise<{ answer: string; resources?: Array<{ title: string; url: string; type: string }> }> => {
+    const res = await fetch(`${API_BASE}/ai/search-topics`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: query.trim() })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || 'Search failed');
+    }
+    return res.json();
   }
 };
 

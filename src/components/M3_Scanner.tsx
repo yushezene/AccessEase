@@ -50,7 +50,7 @@ const severityColors: Record<Severity, string> = {
 };
 
 const severityIcons: Record<Severity, React.ElementType> = {
-  critical: AlertCircle,
+  critical: AlertTriangle,
   high: AlertTriangle,
   medium: Info,
   low: Info
@@ -267,7 +267,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
   return (
     <div className="min-h-screen gradient-hero">
       <header className="fixed top-0 left-0 right-0 z-40 glass">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="container mx-auto max-w-[1360px] px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-md">
               <ScanSearch className="w-5 h-5 text-primary-foreground" />
@@ -282,55 +282,55 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
         </div>
       </header>
 
-      <section className="pt-32 pb-20 px-4">
-        <div className="container mx-auto max-w-7xl">
-          <div className="mb-8">
-            <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-4">WCAG 2.1 Compliance Scanner</h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mb-4">Automatically audit websites against WCAG 2.1 standards with actionable fixes</p>
-            <div className="flex flex-wrap gap-2 text-sm">
-              <span className="px-3 py-1 bg-primary/10 rounded-full text-foreground font-medium">✓ 18+ Technical Checks</span>
-              <span className="px-3 py-1 bg-primary/10 rounded-full text-foreground font-medium">✓ Structural Analysis</span>
-              <span className="px-3 py-1 bg-primary/10 rounded-full text-foreground font-medium">✓ Code Examples</span>
-              <span className="px-3 py-1 bg-primary/10 rounded-full text-foreground font-medium">✓ PDF Reports</span>
+      <section className="pt-20 pb-16 px-4">
+        <div className="container mx-auto max-w-[1360px]">
+          <div className="mb-6">
+            <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-3">WCAG 2.1 Compliance Scanner</h1>
+            <p className="text-base text-muted-foreground max-w-3xl mb-3">Automatically audit websites against WCAG 2.1 standards with actionable fixes</p>
+            <div className="flex flex-wrap gap-2 text-xs">
+              <span className="px-2.5 py-0.5 bg-primary/10 rounded-full text-foreground font-medium">✓ 18+ Technical Checks</span>
+              <span className="px-2.5 py-0.5 bg-primary/10 rounded-full text-foreground font-medium">✓ Structural Analysis</span>
+              <span className="px-2.5 py-0.5 bg-primary/10 rounded-full text-foreground font-medium">✓ Code Examples</span>
+              <span className="px-2.5 py-0.5 bg-primary/10 rounded-full text-foreground font-medium">✓ PDF Reports</span>
             </div>
           </div>
 
           {/* URL Input */}
-          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6 mb-6">
-            <label className="block text-sm font-medium text-foreground mb-2">Website URL</label>
+          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4 mb-4">
+            <label className="block text-sm font-medium text-foreground mb-1.5">Website URL</label>
             {(url.includes('localhost') || url.includes('127.0.0.1') || url.includes('0.0.0.0')) && (
-              <div className="mb-3 p-3 rounded-lg bg-green-50 border border-green-200">
+              <div className="mb-2 p-2.5 rounded-lg bg-green-50 border border-green-200">
                 <div className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0" />
                   <div className="text-xs text-green-800">
-                    <p className="font-semibold mb-1">Localhost Scanning Enabled:</p>
+                    <p className="font-semibold mb-0.5">Localhost Scanning Enabled:</p>
                     <p>Your browser will fetch the page content, so localhost scanning works even with deployed backends. Ensure your local dev server is running.</p>
                   </div>
                 </div>
               </div>
             )}
-            <div className="flex gap-3">
+            <div className="flex gap-2">
               <input
                 type="text"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && handleScan()}
                 placeholder="https://example.com or localhost:3000"
-                className="flex-1 px-4 py-2 border-2 border-gray-400 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"
+                className="flex-1 px-3 py-1.5 text-sm border-2 border-gray-400 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"
                 disabled={isScanning}
               />
               <button
                 onClick={handleScan}
                 disabled={isScanning || !url.trim()}
-                className="px-6 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 border-2 border-gray-400"
+                className="px-4 py-1.5 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {isScanning ? (
                   <>
-                    <Loader2 className="w-5 h-5 animate-spin" />Scanning...
+                    <Loader2 className="w-4 h-4 animate-spin" />Scanning...
                   </>
                 ) : (
                   <>
-                    <ScanSearch className="w-5 h-5" />Scan Website
+                    <ScanSearch className="w-4 h-4" />Scan Website
                   </>
                 )}
               </button>
@@ -339,11 +339,11 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
 
           {/* Scan History */}
           {scanHistory.length > 0 && !scanResult && (
-            <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6 mb-6">
-              <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2"><Clock className="w-5 h-5 text-primary" />Recent Scans</h2>
-              <div className="space-y-2">
+            <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4 mb-4">
+              <h2 className="text-base font-bold text-foreground mb-3 flex items-center gap-2"><Clock className="w-4 h-4 text-primary" />Recent Scans</h2>
+              <div className="space-y-1.5">
                 {scanHistory.slice(0, 3).map((scan) => (
-                  <div key={scan.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                  <div key={scan.id} className="flex items-center justify-between p-2.5 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
                     <div className="flex items-center gap-3">
                       <div className={`w-3 h-3 rounded-full ${scan.score >= 90 ? 'bg-green-500' : scan.score >= 70 ? 'bg-yellow-500' : 'bg-red-500'}`} />
                       <span className="text-sm font-medium text-foreground">{scan.url}</span>
@@ -361,33 +361,33 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
 
           {/* Scan Results */}
           {scanResult && (
-            <div className="space-y-6">
+            <div className="space-y-4">
               {/* Summary Card */}
-              <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6">
-                <div className="flex items-center justify-between mb-6">
+              <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4">
+                <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h2 className="text-2xl font-bold text-foreground mb-2">Scan Results</h2>
+                    <h2 className="text-lg font-bold text-foreground mb-1.5">Scan Results</h2>
                     <p className="text-sm text-muted-foreground break-all">{scanResult.url}</p>
-                    <p className="text-xs text-muted-foreground mt-1">{new Date(scanResult.timestamp).toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{new Date(scanResult.timestamp).toLocaleString()}</p>
                   </div>
                   <div className="text-right">
-                    <div className={`text-5xl font-bold ${getScoreColor(scanResult.score)} mb-1`}>{scanResult.score}%</div>
-                    <p className="text-sm text-muted-foreground">Compliance Score</p>
-                    <p className="text-xs text-muted-foreground mt-1">{scanResult.totalIssues} issue{scanResult.totalIssues !== 1 ? 's' : ''} found</p>
+                    <div className={`text-3xl font-bold ${getScoreColor(scanResult.score)} mb-0.5`}>{scanResult.score}%</div>
+                    <p className="text-xs text-muted-foreground">Compliance Score</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{scanResult.totalIssues} issue{scanResult.totalIssues !== 1 ? 's' : ''} found</p>
                   </div>
                 </div>
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
                   {Object.entries(scanResult.issuesBySeverity).map(([severity, count]) => {
                     const Icon = severityIcons[severity as Severity];
                     return (
-                      <div key={severity} className={`p-4 rounded-xl border-2 ${severityColors[severity as Severity]}`}>
-                        <div className="flex items-center gap-2 mb-2">
-                          <Icon className="w-5 h-5" />
-                          <span className="font-semibold capitalize">{severity}</span>
+                      <div key={severity} className={`p-3 rounded-xl border-2 ${severityColors[severity as Severity]}`}>
+                        <div className="flex items-center gap-1.5 mb-1.5">
+                          <Icon className="w-4 h-4" />
+                          <span className="text-sm font-semibold capitalize">{severity}</span>
                         </div>
-                        <div className="text-2xl font-bold">{count}</div>
-                        <div className="text-xs mt-1 opacity-75">
+                        <div className="text-xl font-bold">{count}</div>
+                        <div className="text-xs mt-0.5 opacity-75">
                           {count > 0 ? `${Math.round((count / scanResult.totalIssues) * 100)}% of issues` : 'No issues'}
                         </div>
                       </div>
@@ -395,25 +395,25 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                   })}
                 </div>
 
-                <div className="flex gap-3">
-                  <button onClick={handleExportPDF} className="px-4 py-2 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+                <div className="flex gap-2">
+                  <button onClick={handleExportPDF} className="px-3 py-1.5 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2">
                     <Download className="w-4 h-4" />Export PDF Report
                   </button>
                 </div>
               </div>
 
               {/* Filters */}
-              <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4">
-                <div className="flex flex-wrap gap-3 items-center">
+              <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-3">
+                <div className="flex flex-wrap gap-2 items-center">
                   <div className="flex-1 min-w-[200px]">
                     <div className="relative">
-                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <input
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search issues by type, message, or WCAG criteria..."
-                        className="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
+                        className="w-full pl-9 pr-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
                       />
                     </div>
                   </div>
@@ -459,20 +459,20 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
               </div>
 
               {/* Issues List */}
-              <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-bold text-foreground">
+              <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-base font-bold text-foreground">
                     Detected Issues ({filteredIssues.length} total, {Object.keys(groupedIssues).length} unique types)
                   </h3>
                   {filteredIssues.length === 0 && (
-                    <div className="flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-lg text-green-700">
+                    <div className="flex items-center gap-2 px-3 py-1.5 bg-green-50 border border-green-200 rounded-lg text-green-700">
                       <CheckCircle2 className="w-4 h-4" />
                       <span className="text-sm font-semibold">No issues found in this filter</span>
                     </div>
                   )}
                 </div>
                 {filteredIssues.length > 0 ? (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {Object.entries(groupedIssues).map(([groupKey, group]) => {
                       const Icon = severityIcons[group.severity];
                       const isExpanded = expandedGroups.has(groupKey);
@@ -487,12 +487,12 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                           className={`rounded-xl border-2 overflow-hidden ${severityColors[group.severity]}`}
                         >
                           {/* Group Header */}
-                          <div className="p-4">
-                            <div className="flex items-start gap-3 mb-3">
-                              <Icon className="w-5 h-5 mt-0.5 flex-shrink-0" />
+                          <div className="p-3">
+                            <div className="flex items-start gap-2 mb-2">
+                              <Icon className="w-4 h-4 mt-0.5 flex-shrink-0" />
                               <div className="flex-1">
-                                <div className="flex items-center gap-2 mb-2 flex-wrap">
-                                  <span className="font-semibold text-foreground">{group.type}</span>
+                                <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                                  <span className="text-sm font-semibold text-foreground">{group.type}</span>
                                   <span className="text-xs px-2 py-0.5 rounded-full bg-white/70 font-medium">{categoryLabels[group.category]}</span>
                                   <span className="text-xs px-2 py-0.5 rounded-full bg-white/70 font-medium">{group.wcagLevel}</span>
                                   <span className="text-xs px-2 py-0.5 rounded-full bg-white/70 font-medium">{group.wcagCriteria}</span>
@@ -500,17 +500,17 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                                     {group.issues.length} {group.issues.length === 1 ? 'instance' : 'instances'}
                                   </span>
                                 </div>
-                                <p className="text-sm text-muted-foreground leading-relaxed">{group.issues[0].message}</p>
+                                <p className="text-xs text-muted-foreground leading-relaxed">{group.issues[0].message}</p>
                               </div>
                             </div>
                             
                             {/* Show instances (collapsed: first 2, expanded: all) */}
-                            <div className="space-y-2 mb-3">
+                            <div className="space-y-1.5 mb-2">
                               {displayIssues.map((issue, idx) => (
                                 <div
                                   key={issue.id}
                                   onClick={() => setSelectedIssue(issue)}
-                                  className="p-2.5 bg-white/40 rounded-lg cursor-pointer hover:bg-white/60 transition-colors border border-white/30"
+                                  className="p-2 bg-white/40 rounded-lg cursor-pointer hover:bg-white/60 transition-colors border border-white/30"
                                 >
                                   <div className="flex items-start justify-between">
                                     <div className="flex-1 min-w-0">
@@ -532,7 +532,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                             </div>
                             
                             {/* Expand/Collapse and View Details */}
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2">
                               {hasMore && (
                                 <button
                                   onClick={() => toggleGroup(groupKey)}
@@ -558,10 +558,10 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                     })}
                   </div>
                 ) : (
-                  <div className="text-center py-12 text-muted-foreground">
-                    <CheckCircle2 className="w-12 h-12 mx-auto mb-3 text-green-500" />
-                    <p className="font-semibold">No issues match your current filters</p>
-                    <p className="text-sm mt-1">Try adjusting the category or severity filters above</p>
+                  <div className="text-center py-8 text-muted-foreground">
+                    <CheckCircle2 className="w-10 h-10 mx-auto mb-2 text-green-500" />
+                    <p className="text-sm font-semibold">No issues match your current filters</p>
+                    <p className="text-xs mt-0.5">Try adjusting the category or severity filters above</p>
                   </div>
                 )}
               </div>
@@ -572,87 +572,71 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
           {selectedIssue && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
               <div className="absolute inset-0 bg-black/40 backdrop-blur-md" onClick={() => setSelectedIssue(null)} />
-              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden border-2 border-gray-400">
-                <div className="p-6 border-b border-gray-400 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
-                  <div className="flex items-center gap-3">
+              <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-5xl max-h-[90vh] overflow-hidden border border-gray-200">
+                <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-gray-50/80">
+                  <div className="flex items-center gap-2">
                     {(() => {
                       const Icon = severityIcons[selectedIssue.severity];
-                      return <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${severityColors[selectedIssue.severity]}`}><Icon className="w-6 h-6" /></div>;
+                      return <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${severityColors[selectedIssue.severity]}`}><Icon className="w-5 h-5" /></div>;
                     })()}
                     <div>
-                      <h2 className="text-2xl font-bold text-foreground">{selectedIssue.type}</h2>
-                      <p className="text-sm text-muted-foreground">{selectedIssue.wcagCriteria}</p>
+                      <h2 className="text-base font-bold text-foreground">{selectedIssue.type}</h2>
+                      <p className="text-sm text-muted-foreground mt-1">{selectedIssue.wcagCriteria}</p>
                     </div>
                   </div>
-                  <button onClick={() => setSelectedIssue(null)} className="p-2 rounded-lg hover:bg-gray-100 transition-colors"><X className="w-5 h-5 text-gray-500" /></button>
+                  <button onClick={() => setSelectedIssue(null)} className="p-2 rounded-lg hover:bg-gray-100 transition-colors"><X className="w-4 h-4 text-gray-500" /></button>
                 </div>
-                <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)] space-y-6">
-                  <div className="bg-blue-50 border-2 border-blue-400 rounded-xl p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <FileText className="w-5 h-5 text-blue-600" />
-                      <h3 className="font-semibold text-foreground">Issue Description</h3>
+                <div className="p-4 overflow-y-auto max-h-[calc(90vh-120px)] space-y-4">
+                  <div className="bg-white border-2 border-gray-200 rounded-xl p-3 shadow-sm">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <FileText className="w-4 h-4 text-primary" />
+                      <h3 className="text-base font-bold text-foreground">Issue Description</h3>
                     </div>
                     <p className="text-sm text-muted-foreground leading-relaxed">{selectedIssue.message}</p>
                   </div>
                   
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div className="bg-gray-50 rounded-xl p-4 border-2 border-gray-400">
-                      <h3 className="font-semibold text-foreground mb-2 text-sm">WCAG Criteria</h3>
-                      <p className="text-sm text-muted-foreground mb-1"><span className="font-semibold">Level:</span> {selectedIssue.wcagLevel}</p>
-                      <p className="text-sm text-muted-foreground"><span className="font-semibold">Criteria:</span> {selectedIssue.wcagCriteria}</p>
-                    </div>
-                    <div className="bg-gray-50 rounded-xl p-4 border-2 border-gray-400">
-                      <h3 className="font-semibold text-foreground mb-2 text-sm">Element Location</h3>
-                      <p className="text-xs font-mono bg-white p-2 rounded border-2 border-gray-400 break-all mb-2">{selectedIssue.selector}</p>
-                      <details className="text-xs">
-                        <summary className="cursor-pointer text-muted-foreground hover:text-foreground font-semibold">View HTML</summary>
-                        <pre className="mt-2 text-xs bg-gray-900 text-gray-100 p-3 rounded-lg border-2 border-gray-700 overflow-x-auto max-h-32 font-mono"><code>{selectedIssue.element}</code></pre>
-                      </details>
-                    </div>
+                  <div className="bg-white rounded-xl p-3 border-2 border-gray-200 shadow-sm">
+                    <h3 className="text-base font-bold text-foreground mb-1.5">WCAG Criteria</h3>
+                    <p className="text-sm text-muted-foreground mb-0.5"><span className="font-semibold">Level:</span> {selectedIssue.wcagLevel}</p>
+                    <p className="text-sm text-muted-foreground"><span className="font-semibold">Criteria:</span> {selectedIssue.wcagCriteria}</p>
                   </div>
                   
                   {selectedIssue.beforeCode && selectedIssue.afterCode && (
                     <div>
-                      <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2"><Code className="w-5 h-5 text-primary" />Code Fix Example</h3>
-                      <div className="grid md:grid-cols-2 gap-4">
+                      <h3 className="text-base font-bold text-foreground mb-3 flex items-center gap-2"><Code className="w-4 h-4 text-primary" />Code Fix Example</h3>
+                      <div className="grid md:grid-cols-2 gap-3">
                         <div>
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-2">
-                              <X className="w-4 h-4 text-red-600" />
-                              <span className="text-sm font-semibold text-red-600">Before (Inaccessible)</span>
-                            </div>
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-xs font-semibold text-red-600">Before</span>
                             <button
                               onClick={() => navigator.clipboard.writeText(selectedIssue.beforeCode || '')}
-                              className="px-2 py-1 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors border border-red-300"
+                              className="px-2 py-0.5 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors border border-red-300"
                             >
                               Copy
                             </button>
                           </div>
-                          <pre className="text-sm bg-gray-900 text-gray-100 border-2 border-red-500/30 rounded-lg p-4 overflow-x-auto font-mono shadow-lg"><code>{selectedIssue.beforeCode}</code></pre>
+                          <pre className="text-xs bg-gray-900 text-gray-100 border-2 border-red-500/30 rounded-lg p-3 overflow-x-auto font-mono shadow-lg"><code>{selectedIssue.beforeCode}</code></pre>
                         </div>
                         <div>
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-2">
-                              <CheckCircle2 className="w-4 h-4 text-green-600" />
-                              <span className="text-sm font-semibold text-green-600">After (Accessible)</span>
-                            </div>
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-xs font-semibold text-green-600">After</span>
                             <button
                               onClick={() => navigator.clipboard.writeText(selectedIssue.afterCode || '')}
-                              className="px-2 py-1 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors border border-green-300"
+                              className="px-2 py-0.5 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors border border-green-300"
                             >
                               Copy
                             </button>
                           </div>
-                          <pre className="text-sm bg-gray-900 text-gray-100 border-2 border-green-500/30 rounded-lg p-4 overflow-x-auto font-mono shadow-lg"><code>{selectedIssue.afterCode}</code></pre>
+                          <pre className="text-xs bg-gray-900 text-gray-100 border-2 border-green-500/30 rounded-lg p-3 overflow-x-auto font-mono shadow-lg"><code>{selectedIssue.afterCode}</code></pre>
                         </div>
                       </div>
                     </div>
                   )}
                   
-                  <div className="bg-blue-50 border-2 border-blue-400 rounded-xl p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <AlertCircle className="w-5 h-5 text-blue-600" />
-                      <h3 className="font-semibold text-foreground">Recommendation</h3>
+                  <div className="bg-white border-2 border-gray-200 rounded-xl p-3 shadow-sm">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <AlertCircle className="w-4 h-4 text-primary" />
+                      <h3 className="text-base font-bold text-foreground">Recommendation</h3>
                     </div>
                     <p className="text-sm text-muted-foreground leading-relaxed">{selectedIssue.recommendation}</p>
                   </div>

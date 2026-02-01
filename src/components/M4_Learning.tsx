@@ -45,6 +45,41 @@ const categoryIcons: Record<ConditionCategory, React.ElementType> = {
 const categoryLabels: Record<ConditionCategory, string> = {
   color: 'Color & Visibility', clarity: 'Clarity & Focus', reading: 'Reading Comfort',  motion: 'Motion & Stability'
 };
+
+/** Simple markdown for search result: headings, bold, lists, paragraphs */
+function renderSearchMarkdown(text: string): string {
+  if (!text) return '';
+  const lines = text.split('\n');
+  let html = '';
+  let inList = false;
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i].trim();
+    if (!line) {
+      if (inList) { html += '</ul>\n'; inList = false; }
+      html += '<br>';
+      continue;
+    }
+    line = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    if (line.match(/^### /)) {
+      if (inList) { html += '</ul>\n'; inList = false; }
+      html += `<h3 class="text-base font-bold mt-4 mb-2 text-foreground">${line.slice(4)}</h3>\n`;
+    } else if (line.match(/^## /)) {
+      if (inList) { html += '</ul>\n'; inList = false; }
+      html += `<h2 class="text-base font-bold mt-4 mb-2 text-foreground">${line.slice(3)}</h2>\n`;
+    } else if (line.match(/^[\-\*+] /)) {
+      if (!inList) { html += '<ul class="list-disc ml-5 my-2 space-y-1">\n'; inList = true; }
+      const content = line.replace(/^[\-\*+] /, '').replace(/\*\*([^*]+?)\*\*/g, '<strong class="font-semibold">$1</strong>');
+      html += `<li class="text-muted-foreground">${content}</li>\n`;
+    } else {
+      if (inList) { html += '</ul>\n'; inList = false; }
+      const content = line.replace(/\*\*([^*]+?)\*\*/g, '<strong class="font-semibold">$1</strong>');
+      html += `<p class="mb-3 text-muted-foreground">${content}</p>\n`;
+    }
+  }
+  if (inList) html += '</ul>\n';
+  return html;
+}
+
 //quiz questions 
 const quizQuestions: Record<string, QuizQuestion[]> = {
   'protanopia': [
@@ -147,7 +182,7 @@ const quizQuestions: Record<string, QuizQuestion[]> = {
       explanation: 'Clear, sans-serif fonts with adequate spacing improve readability for people with blurred vision.'
     }
   ],
-  'dyslexia': [
+  'reading_difficulty': [
     {
       question: 'What makes text difficult to read for people with reading difficulties?',
       options: ['Large fonts', 'Cramped spacing', 'High contrast', 'Short sentences'],
@@ -408,7 +443,7 @@ const conditions: Condition[] = [
     } 
   },
   { 
-    id: 'dyslexia', 
+    id: 'reading_difficulty', 
     name: 'Reading Difficulty', 
     category: 'reading', 
     icon: Type,
@@ -547,7 +582,7 @@ const conditions: Condition[] = [
         'Search: "screen reader compatibility"',
         'Search: "ARIA labels best practices"'
       ],
-      caseStudy: 'Developers using this search feature report finding relevant resources 3x faster than traditional web searches, with curated accessibility-focused results.',
+      caseStudy: 'Developers using this search feature report finding relevant resources  faster than traditional web searches, with curated accessibility-focused results.',
       codeExample: '// Search for any accessibility topic\n// Results include:\n// - WCAG guidelines\n// - Articles and guides\n// - Tools and checkers\n// - Best practices'
     } 
   },
@@ -567,6 +602,29 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
   });
   const [activeTab, setActiveTab] = useState<'learn' | 'quiz' | 'checklist' | 'resources'>('learn');
   const [isLoading, setIsLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchResult, setSearchResult] = useState<string | null>(null);
+  const [searchResources, setSearchResources] = useState<Array<{ title: string; url: string; type: string }> | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
+
+  const handleSearchTopics = async () => {
+    if (!searchQuery.trim()) return;
+    setSearchLoading(true);
+    setSearchError(null);
+    setSearchResult(null);
+    setSearchResources(null);
+    try {
+      const r = await api.searchTopics(searchQuery.trim());
+      setSearchResult(r.answer);
+      setSearchResources(r.resources || null);
+    } catch (err) {
+      setSearchError(err instanceof Error ? err.message : 'Search failed');
+    } finally {
+      setSearchLoading(false);
+    }
+  };
+
   // Load progress from backend on mount
   useEffect(() => {
     const loadProgress = async () => {
@@ -857,7 +915,7 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
     <div className="min-h-screen gradient-hero">
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-40 glass">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="container mx-auto max-w-[1360px] px-4 h-16 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-md"><BookOpen className="w-5 h-5 text-primary-foreground" /></div>
               <span className="text-xl font-bold text-foreground">AccessEase Learning</span>
@@ -867,41 +925,41 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
           )}
         </div>
       </header>
-      <section className="pt-32 pb-20 px-4">
-        <div className="container mx-auto max-w-7xl">
+      <section className="pt-24 pb-20 px-4">
+        <div className="container mx-auto max-w-[1360px]">
           {/* Progress Dashboard */}
-          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6 mb-8">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-foreground flex items-center gap-2"><TrendingUp className="w-5 h-5 text-primary" />Your Progress</h2>
+          <div className="bg-white rounded-2xl shadow-sm border-2 border-gray-200 p-4 mb-6">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-base font-bold text-foreground flex items-center gap-2"><TrendingUp className="w-4 h-4 text-primary" />Your Progress</h2>
               {completionPercentage === 100 && (
-                <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-100 text-yellow-800">
-                  <Trophy className="w-4 h-4" />
-                  <span className="text-sm font-semibold">Master Achieved!</span>
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-yellow-100 text-yellow-800">
+                  <Trophy className="w-3 h-3" />
+                  <span className="text-xs font-semibold">Master Achieved!</span>
                 </div>
               )}
             </div>
-            <div className="grid md:grid-cols-3 gap-6">
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Target className="w-8 h-8 text-primary" />
+            <div className="grid md:grid-cols-3 gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                  <Target className="w-5 h-5 text-primary" />
                 </div>
-                <div><p className="text-2xl font-bold text-foreground">{completedCount}/{totalConditions}</p><p className="text-sm text-muted-foreground">Topics Completed</p></div>
+                <div><p className="text-base font-bold text-foreground">{completedCount}/{totalConditions}</p><p className="text-xs text-muted-foreground">Topics Completed</p></div>
               </div>
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-xl bg-green-100 flex items-center justify-center">
-                  <Award className="w-8 h-8 text-green-600" />
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center shrink-0">
+                  <Award className="w-5 h-5 text-green-600" />
                 </div>
-                <div><p className="text-2xl font-bold text-foreground">{averageScore}%</p><p className="text-sm text-muted-foreground">Average Quiz Score</p></div>
+                <div><p className="text-base font-bold text-foreground">{averageScore}%</p><p className="text-xs text-muted-foreground">Average Quiz Score</p></div>
               </div>
-              <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-xl bg-blue-100 flex items-center justify-center">
-                  <Sparkles className="w-8 h-8 text-blue-600" />
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center shrink-0">
+                  <Sparkles className="w-5 h-5 text-blue-600" />
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between mb-1"><p className="text-sm text-muted-foreground">Overall Progress</p><p className="text-sm font-semibold text-foreground">{completionPercentage}%</p></div>
-                  <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between mb-0.5"><p className="text-xs text-muted-foreground">Overall Progress</p><p className="text-xs font-semibold text-foreground">{completionPercentage}%</p></div>
+                  <div className="w-full bg-gray-200 rounded-full h-1.5">
                     <div 
-                      className="gradient-primary h-2 rounded-full transition-all duration-500"
+                      className="gradient-primary h-1.5 rounded-full transition-all duration-500"
                       style={{ width: `${completionPercentage}%` }}
                     />
                   </div>
@@ -910,7 +968,7 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
             </div>
           </div>
           {/* Title */}
-          <div className="mb-8"><h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">Accessibility Learning Center</h1><p className="text-base text-muted-foreground max-w-2xl">Learn about accessibility challenges through empathy-driven education. Explore conditions, take quizzes, and apply best practices.</p></div>
+          <div className="mb-8"><h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">Accessibility Learning Center</h1><p className="text-base text-muted-foreground max-w-3xl">Learn about accessibility challenges through empathy-driven education. Explore conditions, take quizzes, and apply best practices.</p></div>
           {/* Category Filter */}
           <div className="mb-8 flex flex-wrap gap-3">
             <button onClick={() => setSelectedCategory('all')} className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 ${selectedCategory === 'all' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-white text-foreground hover:bg-gray-50 border border-gray-400'}`}><Globe className="w-4 h-4" />All Topics</button>
@@ -943,12 +1001,12 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                     setActiveTab('learn');
                     setProgress(prev => ({ ...prev, lastViewed: condition.id }));
                   }} >
-                  <div className="p-6">
-                    <div className="flex items-start justify-between mb-4">
-                      <div className={`w-14 h-14 rounded-xl flex items-center justify-center shadow-md ${
+                  <div className="p-3">
+                    <div className="flex items-start justify-between mb-2">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-md ${
                         isCompleted ? 'bg-green-100' : 'bg-primary/10'
                       }`}>
-                        <ConditionIcon className={`w-7 h-7 ${isCompleted ? 'text-green-600' : 'text-primary'}`} />
+                        <ConditionIcon className={`w-5 h-5 ${isCompleted ? 'text-green-600' : 'text-primary'}`} />
                       </div>
                       {isCompleted && (
                         <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-green-100">
@@ -959,21 +1017,18 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                         </div>
                       )}
                     </div>
-                    <h3 className="text-lg font-bold text-foreground mb-2">{condition.name}</h3>
-                    <p className="text-sm text-muted-foreground mb-4">{condition.description}</p>
+                    <h3 className="text-base font-bold text-foreground mb-1">{condition.name}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed mb-2">{condition.description}</p>
                     {/* Progress Indicator */}
                     {!isCompleted && completedSectionsCount > 0 && (
-                      <div className="mb-4">
-                        <div className="flex items-center justify-between text-xs mb-1"><span className="text-muted-foreground">Progress</span><span className="font-semibold text-foreground">{completedSectionsCount}/{totalRequiredSections} sections</span></div>
+                      <div className="mb-2">
+                        <div className="flex items-center justify-between text-xs mb-0.5"><span className="text-muted-foreground">Progress</span><span className="font-semibold text-foreground">{completedSectionsCount}/{totalRequiredSections} sections</span></div>
                         <div className="w-full bg-gray-200 rounded-full h-1.5">
                           <div  className="gradient-primary h-1.5 rounded-full transition-all duration-300"  style={{ width: `${(completedSectionsCount / totalRequiredSections) * 100}%` }} />
                         </div>
                       </div>
                     )}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-sm text-primary"><BookOpen className="w-4 h-4" /><span>Learn More</span><ChevronRight className="w-4 h-4" /></div>
-                      {quiz.length > 0 && <div className="flex items-center gap-1 text-xs text-muted-foreground"><HelpCircle className="w-3 h-3" /><span>{quiz.length} questions</span></div>}
-                    </div>
+                    <div className="flex items-center gap-2 text-sm font-semibold text-primary"><BookOpen className="w-4 h-4" /><span>Learn More</span><ChevronRight className="w-4 h-4" /></div>
                   </div>
                   {isCompleted && <div className="absolute top-0 right-0 w-0 h-0 border-t-[20px] border-r-[20px] border-t-green-500 border-r-transparent" />}
                 </div>
@@ -991,119 +1046,162 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
             return (
               <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                 <div className="absolute inset-0 bg-black/40 backdrop-blur-md animate-fade-in" onClick={() => setSelectedCondition(null)} />
-                <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden animate-slide-up border-2 border-gray-400">
-                  <div className="p-6 border-b border-gray-400 bg-gradient-to-r from-primary/5 to-transparent">
+                <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-6xl max-h-[90vh] overflow-hidden animate-slide-up border border-gray-200">
+                  <div className="p-4 border-b border-gray-200 bg-gray-50/80">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center">
                           <ConditionIcon className="w-7 h-7 text-primary" />
                         </div>
                         <div>
-                          <h2 className="text-lg font-bold text-foreground">{condition.name}</h2><p className="text-sm text-muted-foreground mt-1">{condition.description}</p>
+                          <h2 className="text-base font-bold text-foreground">{condition.name}</h2><p className="text-sm text-muted-foreground mt-1">{condition.description}</p>
                         </div>
                       </div>
                       <button onClick={() => setSelectedCondition(null)} className="p-2 rounded-lg hover:bg-gray-100 transition-colors"><X className="w-5 h-5 text-gray-500" /></button>
                     </div>
                     {/* Tabs */}
-                    <div className="flex gap-2 mt-4">
+                    <div className="flex gap-2 mt-3">
                       {condition.id === 'search-topics' ? (
-                        <button onClick={() => setActiveTab('learn')} className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ${activeTab === 'learn' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-white text-gray-700 hover:bg-gray-50'}`}><Search className="w-4 h-4" />Search</button>
+                        <button onClick={() => setActiveTab('learn')} className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ${activeTab === 'learn' ? 'gradient-primary text-primary-foreground shadow-sm' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300'}`}><Search className="w-4 h-4" />Search</button>
                       ) : (
                         <>
-                          <button onClick={() => setActiveTab('learn')} className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ${activeTab === 'learn' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-white text-gray-700 hover:bg-gray-50'}`}><BookOpen className="w-4 h-4" />Understanding</button>
+                          <button onClick={() => setActiveTab('learn')} className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ${activeTab === 'learn' ? 'gradient-primary text-primary-foreground shadow-sm' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300'}`}><BookOpen className="w-4 h-4" />Understanding</button>
                           {quiz.length > 0 && (
-                            <button onClick={() => setActiveTab('quiz')} className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ${activeTab === 'quiz' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-white text-gray-700 hover:bg-gray-50'}`}><HelpCircle className="w-4 h-4" />Quiz ({quiz.length}){savedScore !== undefined && <span className="px-2 py-0.5 rounded-full bg-white/50 text-xs">{savedScore}%</span>}</button>
+                            <button onClick={() => setActiveTab('quiz')} className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ${activeTab === 'quiz' ? 'gradient-primary text-primary-foreground shadow-sm' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300'}`}><HelpCircle className="w-4 h-4" />Quiz ({quiz.length}){savedScore !== undefined && <span className="px-2 py-0.5 rounded-full bg-white/50 text-xs">{savedScore}%</span>}</button>
                           )}
-                          <button onClick={() => setActiveTab('checklist')} className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ${activeTab === 'checklist' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-white text-gray-700 hover:bg-gray-50'}`}><CheckCircle2 className="w-4 h-4" />Best Practices</button>
-                          <button onClick={() => setActiveTab('resources')} className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ${activeTab === 'resources' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-white text-gray-700 hover:bg-gray-50'}`}><LinkIcon className="w-4 h-4" />Resources</button>
+                          <button onClick={() => setActiveTab('checklist')} className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ${activeTab === 'checklist' ? 'gradient-primary text-primary-foreground shadow-sm' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300'}`}><CheckCircle2 className="w-4 h-4" />Best Practices</button>
+                          <button onClick={() => setActiveTab('resources')} className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-2 ${activeTab === 'resources' ? 'gradient-primary text-primary-foreground shadow-sm' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300'}`}><LinkIcon className="w-4 h-4" />Resources</button>
                         </>
                       )}
                     </div>
                   </div>
-                  <div className="p-6 overflow-y-auto max-h-[calc(90vh-240px)]">
+                  <div className="p-4 overflow-y-auto max-h-[calc(90vh-240px)]">
                     {/* Search Topics Special UI */}
                     {condition.id === 'search-topics' && activeTab === 'learn' && (
-                      <div className="space-y-6">
-                        <div><h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2"><Search className="w-5 h-5 text-primary" />Search Accessibility Topics</h3><p className="text-sm text-muted-foreground leading-relaxed mb-6">{condition.learnContent.explainer}</p></div>
+                      <div className="space-y-4">
+                        <div><h3 className="text-base font-bold text-foreground mb-2 flex items-center gap-2"><Search className="w-5 h-5 text-primary" />Search Accessibility Topics</h3><p className="text-sm text-muted-foreground leading-relaxed mb-4">{condition.learnContent.explainer}</p></div>
 
-                        {/* Coming Soon Message */}
-                        <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-8 text-center">
-                          <div className="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-4">
-                            <Search className="w-8 h-8 text-blue-600" />
-                          </div>
-                          <h4 className="text-lg font-bold text-blue-900 mb-3">Coming Soon</h4><p className="text-sm text-blue-800 mb-4">The search functionality will be implemented soon. This feature will allow you to search for any accessibility topic and find curated resources including WCAG guidelines, articles, tools, and best practices.</p>
-                          <div className="bg-white rounded-lg p-4 border border-blue-200">
-                            <p className="text-sm text-blue-700 font-semibold mb-2">What to expect:</p>
-                            <ul className="text-sm text-blue-600 space-y-1 text-left max-w-md mx-auto">
-                              <li className="flex items-start gap-2"><ChevronRight className="w-4 h-4 mt-0.5 flex-shrink-0" /><span>Search for specific topics like "keyboard navigation" or "ARIA labels"</span></li>
-                              <li className="flex items-start gap-2"><ChevronRight className="w-4 h-4 mt-0.5 flex-shrink-0" /><span>Find WCAG guidelines and standards</span></li>
-                              <li className="flex items-start gap-2"><ChevronRight className="w-4 h-4 mt-0.5 flex-shrink-0" /><span>Discover tools and checkers</span></li>
-                              <li className="flex items-start gap-2"><ChevronRight className="w-4 h-4 mt-0.5 flex-shrink-0" /><span>Get best practices and implementation guides</span></li>
-                            </ul>
-                          </div>
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => { setSearchQuery(e.target.value); setSearchError(null); setSearchResult(null); setSearchResources(null); }}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSearchTopics()}
+                            placeholder="e.g. keyboard navigation, ARIA labels, contrast ratio"
+                            className="flex-1 px-4 py-2 rounded-xl border-2 border-gray-400 text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                            disabled={searchLoading}
+                          />
+                          <button
+                            onClick={handleSearchTopics}
+                            disabled={searchLoading || !searchQuery.trim()}
+                            className="px-4 py-2 rounded-xl font-semibold gradient-primary text-primary-foreground shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {searchLoading ? 'Searching…' : 'Search'}
+                          </button>
                         </div>
+
+                        {searchError && <div className="p-3 rounded-xl bg-red-50 border-2 border-red-200 text-red-800 text-sm">{searchError}</div>}
+                        {searchResult && (
+                          <div className="space-y-4">
+                            <div className="bg-white border-2 border-gray-200 rounded-xl p-3 shadow-sm">
+                              <div className="flex items-center gap-2 mb-2">
+                                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                                  <Lightbulb className="w-5 h-5 text-primary" />
+                                </div>
+                                <h4 className="text-base font-bold text-foreground">Core understanding</h4>
+                              </div>
+                              <div className="pl-10 text-sm leading-relaxed prose prose-sm max-w-none" dangerouslySetInnerHTML={{ __html: renderSearchMarkdown(searchResult.replace(/^###\s*CORE\s+UNDERSTANDING\s*\n?/i, '').trim()) }} />
+                            </div>
+                            {searchResources && searchResources.length > 0 && (
+                              <div className="bg-white border-2 border-gray-200 rounded-xl p-3 shadow-sm">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                                    <LinkIcon className="w-5 h-5 text-primary" />
+                                  </div>
+                                  <h4 className="text-base font-bold text-foreground">Suggested resources</h4>
+                                </div>
+                                <ul className="space-y-2">
+                                  {searchResources.map((item, i) => (
+                                    <li key={i} className="bg-gray-50 rounded-lg p-2.5 border border-gray-200 hover:border-gray-300 transition-colors">
+                                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group">
+                                        <div className="flex-1">
+                                          <h5 className="text-sm font-semibold text-foreground group-hover:text-primary mb-1 flex items-center gap-2">
+                                            {item.title}
+                                            <ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                          </h5>
+                                          <p className="text-xs text-muted-foreground">{item.type === 'wcag' ? 'WCAG / W3C' : item.type === 'tool' ? 'Tool' : 'Article'}</p>
+                                        </div>
+                                        <ExternalLink className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )}
 
-                    {/* Understanding Tab */}
-                    {activeTab === 'learn' && (
-                      <div className="space-y-8">
+                    {/* Understanding Tab (skip for search-topics; that panel has its own content above) */}
+                    {activeTab === 'learn' && condition.id !== 'search-topics' && (
+                      <div className="space-y-3">
                         {/* Section 1: Core Understanding */}
-                        <div className="bg-white border-2 border-gray-400 rounded-xl p-6 shadow-sm">
-                          <div className="flex items-center gap-2 mb-4"><div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center"><Lightbulb className="w-5 h-5 text-primary" /></div><h3 className="text-lg font-bold text-foreground">Core Understanding</h3></div>
-                          <div className="pl-12"><p className="text-sm text-muted-foreground leading-relaxed">{condition.learnContent.explainer}</p></div>
+                        <div className="bg-white border-2 border-gray-200 rounded-xl p-2.5 shadow-sm">
+                          <div className="flex items-center gap-2 mb-1.5"><div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center"><Lightbulb className="w-5 h-5 text-primary" /></div><h3 className="text-base font-bold text-foreground">Core Understanding</h3></div>
+                          <div className="pl-10"><p className="text-sm text-muted-foreground leading-relaxed">{condition.learnContent.explainer}</p></div>
                         </div>
                         {/* Section 2: Real-World Impact */}
                         {condition.learnContent.realWorldImpact && (
-                          <div className="bg-primary/10 border-2 border-primary/40 rounded-xl p-6 shadow-sm">
-                            <div className="flex items-center gap-2 mb-4">
-                              <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                          <div className="bg-white border-2 border-gray-200 rounded-xl p-2.5 shadow-sm">
+                            <div className="flex items-center gap-2 mb-1.5">
+                              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                                 <AlertCircle className="w-5 h-5 text-primary" />
                               </div>
-                              <h3 className="text-lg font-bold text-foreground">Real-World Impact</h3>
+                              <h3 className="text-base font-bold text-foreground">Real-World Impact</h3>
                             </div>
-                            <div className="pl-12"><p className="text-sm text-muted-foreground leading-relaxed">{condition.learnContent.realWorldImpact}</p></div>
+                            <div className="pl-10"><p className="text-sm text-muted-foreground leading-relaxed">{condition.learnContent.realWorldImpact}</p></div>
                           </div>
                         )}
                         {/* Section 3: User Scenario */}
                         {condition.learnContent.scenario && (
-                          <div className="bg-primary/10 border-2 border-primary/40 rounded-xl p-6 shadow-sm">
-                            <div className="flex items-center gap-2 mb-4">
-                              <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                          <div className="bg-white border-2 border-gray-200 rounded-xl p-2.5 shadow-sm">
+                            <div className="flex items-center gap-2 mb-1.5">
+                              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                                 <Users className="w-5 h-5 text-primary" />
                               </div>
-                              <h3 className="text-lg font-bold text-foreground">Real User Scenario</h3>
+                              <h3 className="text-base font-bold text-foreground">Real User Scenario</h3>
                             </div>
-                            <div className="pl-12"><div className="bg-white rounded-lg p-4 border border-primary/20"><p className="text-sm text-muted-foreground leading-relaxed italic">"{condition.learnContent.scenario}"</p></div></div>
+                            <div className="pl-10"><div className="bg-gray-50 rounded-lg p-2 border border-gray-200"><p className="text-sm text-muted-foreground leading-relaxed italic">"{condition.learnContent.scenario}"</p></div></div>
                           </div>
                         )}
                         {/* Section 4: Case Study */}
                         {condition.learnContent.caseStudy && (
-                          <div className="bg-primary/10 border-2 border-primary/40 rounded-xl p-6 shadow-sm">
-                            <div className="flex items-center gap-2 mb-4">
-                              <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                          <div className="bg-white border-2 border-gray-200 rounded-xl p-2.5 shadow-sm">
+                            <div className="flex items-center gap-2 mb-1.5">
+                              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                                 <Star className="w-5 h-5 text-primary" />
                               </div>
-                              <h3 className="text-lg font-bold text-foreground">Case Study</h3>
+                              <h3 className="text-base font-bold text-foreground">Case Study</h3>
                             </div>
-                            <div className="pl-12">
-                              <div className="bg-white rounded-lg p-4 border border-primary/20"><p className="text-sm text-muted-foreground leading-relaxed">{condition.learnContent.caseStudy}</p></div>
+                            <div className="pl-10">
+                              <div className="bg-gray-50 rounded-lg p-2 border border-gray-200"><p className="text-sm text-muted-foreground leading-relaxed">{condition.learnContent.caseStudy}</p></div>
                             </div>
                           </div>
                         )}
                         {/* Section 5: Practical Examples */}
                         {condition.learnContent.examples && condition.learnContent.examples.length > 0 && (
-                          <div className="bg-white border-2 border-gray-400 rounded-xl p-6 shadow-sm">
-                            <div className="flex items-center gap-2 mb-4">
+                          <div className="bg-white border-2 border-gray-200 rounded-xl p-2.5 shadow-sm">
+                            <div className="flex items-center gap-2 mb-1.5">
                               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                                 <Play className="w-5 h-5 text-primary" />
                               </div>
-                              <h3 className="text-lg font-bold text-foreground">Practical Examples</h3>
+                              <h3 className="text-base font-bold text-foreground">Practical Examples</h3>
                             </div>
-                            <div className="pl-12">
-                              <ul className="space-y-3">
+                            <div className="pl-10">
+                              <ul className="space-y-2">
                                 {condition.learnContent.examples.map((example, i) => (
-                                  <li key={i} className="flex items-start gap-3 bg-gray-50 rounded-lg p-4 border border-gray-400">
+                                  <li key={i} className="flex items-start gap-3 bg-gray-50 rounded-lg p-2.5 border border-gray-200">
                                     <div className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
                                       {i + 1}
                                     </div>
@@ -1116,13 +1214,13 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                         )}
                         {/* Section 6: Code Example */}
                         {condition.learnContent.codeExample && (
-                          <div className="bg-gray-900 border-2 border-gray-600 rounded-xl p-6 shadow-xl">
-                            <div className="flex items-center justify-between mb-4">
+                          <div className="bg-gray-900 border-2 border-gray-600 rounded-xl p-3 shadow-sm">
+                            <div className="flex items-center justify-between mb-1.5">
                               <div className="flex items-center gap-2">
-                                <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center border border-blue-400/30">
-                                  <Code className="w-5 h-5 text-blue-400" />
+                                <div className="w-8 h-8 rounded-lg bg-gray-700 flex items-center justify-center border border-gray-600">
+                                  <Code className="w-4 h-4 text-gray-300" />
                                 </div>
-                                <h3 className="text-lg font-bold text-gray-100">Code Example</h3>
+                                <h3 className="text-sm font-bold text-gray-100">Code Example</h3>
                               </div>
                               <button
                                 onClick={(e) => {
@@ -1131,26 +1229,26 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                                     // Show feedback
                                     const btn = e.currentTarget;
                                     const originalHTML = btn.innerHTML;
-                                    btn.innerHTML = '<span class="text-green-400">✓ Copied!</span>';
+                                    btn.innerHTML = '<span class="text-green-400 text-xs">✓ Copied!</span>';
                                     setTimeout(() => {
                                       btn.innerHTML = originalHTML;
                                     }, 2000);
                                   }
                                 }}
-                                className="px-4 py-2 text-xs bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all flex items-center gap-2 border border-gray-600 hover:border-blue-400/50 font-semibold">
+                                className="px-3 py-1.5 text-xs bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700 hover:text-white transition-all flex items-center gap-1.5 border border-gray-600 hover:border-blue-400/50 font-semibold">
                                 <Zap className="w-3 h-3" />
                                 Copy Code
                               </button>
                             </div>
-                            <div className="bg-gray-800 rounded-lg p-5 border-2 border-gray-600 shadow-inner">
-                              <pre className="text-sm text-gray-100 overflow-x-auto font-mono leading-relaxed">
+                            <div className="bg-gray-800 rounded-lg p-2.5 border border-gray-600 shadow-inner">
+                              <pre className="text-xs text-gray-100 overflow-x-auto font-mono leading-relaxed">
                                 <code className="whitespace-pre-wrap break-words">{condition.learnContent.codeExample}</code>
                               </pre>
                             </div>
                           </div>
                         )}
                         {/* Complete Button */}
-                        <div className="pt-4 border-t border-gray-400">
+                        <div className="pt-3 border-t border-gray-400">
                           {isSectionCompleted(condition.id, 'learn') ? (
                             <div className="flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-xl text-green-700">
                               <CheckCircle2 className="w-5 h-5" />
@@ -1164,32 +1262,32 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                     )}
                     {/* Quiz Tab */}
                     {activeTab === 'quiz' && quiz.length > 0 && (
-                      <div className="space-y-6">
-                        <div className="flex items-center justify-between mb-4">
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-2">
-                            <HelpCircle className="w-5 h-5 text-primary" />
-                            <h3 className="text-lg font-semibold text-foreground">Interactive Quiz</h3>
+                            <HelpCircle className="w-4 h-4 text-primary" />
+                            <h3 className="text-base font-bold text-foreground">Interactive Quiz</h3>
                           </div>
                           {savedScore !== undefined && (
-                            <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10">
-                              <Award className="w-5 h-5 text-primary" />
-                              <span className="font-semibold text-primary">Best Score: {savedScore}%</span>
+                            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10">
+                              <Award className="w-4 h-4 text-primary" />
+                              <span className="text-sm font-semibold text-primary">Best Score: {savedScore}%</span>
                             </div>
                           )}
                         </div>
-                        <div className="space-y-6">
+                        <div className="space-y-4">
                           {quiz.map((q, qIndex) => {
                             const key = `${condition.id}-${qIndex}`;
                             const selectedAnswer = quizAnswers[key];
                             const isCorrect = selectedAnswer === q.correct;
                             const showResult = showQuizResults[condition.id];
                             return (
-                              <div key={qIndex} className="bg-gray-50 rounded-xl p-5 border-2 border-gray-400 shadow-sm">
-                                <h4 className="text-base font-semibold text-foreground mb-3 flex items-center gap-2">
-                                  <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">{qIndex + 1}</span>
-                                  {q.question}
+                              <div key={qIndex} className="bg-white rounded-xl p-3 border-2 border-gray-200 shadow-sm">
+                                <h4 className="text-sm font-bold text-foreground mb-1.5 flex items-center gap-2">
+                                  <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">{qIndex + 1}</span>
+                                  <span className="text-sm">{q.question}</span>
                                 </h4>
-                                <div className="space-y-2 mb-3">
+                                <div className="space-y-2 mb-1.5">
                                   {q.options.map((option, oIndex) => {
                                     const isSelected = selectedAnswer === oIndex;
                                     let borderColor = 'border-gray-300';
@@ -1204,15 +1302,15 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                                     }
 
                                     return (
-                                      <button key={oIndex} onClick={() => !showResult && handleQuizAnswer(condition.id, qIndex, oIndex)} disabled={showResult} className={`w-full text-left p-3 rounded-lg border-2 ${borderColor} transition-all shadow-sm ${!showResult ? 'hover:border-primary/50 hover:shadow-md cursor-pointer' : 'cursor-default'}`}><div className="flex items-center gap-2"><span className="font-medium text-foreground">{option}</span>{showResult && oIndex === q.correct && <CheckCircle2 className="w-5 h-5 text-green-600 ml-auto" />}{showResult && isSelected && !isCorrect && <X className="w-5 h-5 text-red-600 ml-auto" />}</div></button>
+                                      <button key={oIndex} onClick={() => !showResult && handleQuizAnswer(condition.id, qIndex, oIndex)} disabled={showResult} className={`w-full text-left p-2 rounded-lg border-2 ${borderColor} transition-all shadow-sm text-sm ${!showResult ? 'hover:border-primary/50 hover:shadow-md cursor-pointer' : 'cursor-default'}`}><div className="flex items-center gap-2"><span className="font-medium text-foreground text-sm">{option}</span>{showResult && oIndex === q.correct && <CheckCircle2 className="w-5 h-5 text-green-600 ml-auto" />}{showResult && isSelected && !isCorrect && <X className="w-5 h-5 text-red-600 ml-auto" />}</div></button>
                                     );
                                   })}
                                 </div>
                                 {showResult && (
-                                  <div className={`p-3 rounded-lg border-2 ${
-                                    isCorrect ? 'bg-green-50 border-green-400' : 'bg-blue-50 border-blue-400'
+                                  <div className={`p-2 rounded-lg border border-gray-200 ${
+                                    isCorrect ? 'bg-green-50 border-green-200' : 'bg-blue-50 border-blue-200'
                                   }`}>
-                                    <p className="text-sm font-medium text-foreground mb-1">{isCorrect ? '✓ Correct!' : 'Explanation:'}</p><p className="text-sm text-muted-foreground">{q.explanation}</p>
+                                    <p className="text-xs font-semibold text-foreground mb-0.5">{isCorrect ? '✓ Correct!' : 'Explanation:'}</p><p className="text-xs text-muted-foreground leading-relaxed">{q.explanation}</p>
                                   </div>
                                 )}
                               </div>
@@ -1221,23 +1319,23 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                         </div>
                         <div className="flex items-center justify-between">
                           {!showQuizResults[condition.id] ? (
-                            <button onClick={() => checkQuiz(condition.id)} disabled={quiz.some((_, i) => quizAnswers[`${condition.id}-${i}`] === undefined)} className="px-6 py-2 gradient-primary text-primary-foreground rounded-xl font-semibold shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed">Check Answers</button>
+                            <button onClick={() => checkQuiz(condition.id)} disabled={quiz.some((_, i) => quizAnswers[`${condition.id}-${i}`] === undefined)} className="px-4 py-2 text-sm gradient-primary text-primary-foreground rounded-xl font-semibold shadow-sm hover:shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed">Check Answers</button>
                           ) : (
                             <div className="flex items-center gap-4">
                               <div className="flex items-center gap-2">
-                                <Award className="w-5 h-5 text-primary" />
-                                <span className="font-semibold text-foreground">Score: {score?.correct}/{score?.total} ({savedScore}%)</span>
+                                <Award className="w-4 h-4 text-primary" />
+                                <span className="text-sm font-semibold text-foreground">Score: {score?.correct}/{score?.total} ({savedScore}%)</span>
                               </div>
-                              <button onClick={() => resetQuiz(condition.id)} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition-all">Retake Quiz</button>
+                              <button onClick={() => resetQuiz(condition.id)} className="px-3 py-1.5 text-sm bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition-all">Retake Quiz</button>
                             </div>
                           )}
                         </div>
                         {/* Quiz Completion Status */}
                         {showQuizResults[condition.id] && isSectionCompleted(condition.id, 'quiz') && (
-                          <div className="pt-4 border-t border-gray-400">
-                            <div className="flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-xl text-green-700">
-                              <CheckCircle2 className="w-5 h-5" />
-                              <span className="font-semibold">Quiz Section Completed</span>
+                          <div className="pt-3 border-t border-gray-200">
+                            <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/10 border border-primary/20 rounded-xl text-primary">
+                              <CheckCircle2 className="w-4 h-4" />
+                              <span className="text-sm font-semibold">Quiz Section Completed</span>
                             </div>
                           </div>
                         )}
@@ -1246,19 +1344,19 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                     {/* Checklist Tab */}
                     {activeTab === 'checklist' && (
                       <div>
-                          <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-primary" />Best Practices Checklist</h3>
-                        <ul className="space-y-3 mb-6">
+                          <h3 className="text-base font-bold text-foreground mb-3 flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-primary" />Best Practices Checklist</h3>
+                        <ul className="space-y-2 mb-4">
                           {condition.learnContent.checklist.map((item, i) => (
-                            <li key={i} className="flex items-start gap-3 bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
+                            <li key={i} className="flex items-start gap-3 bg-white rounded-lg p-3 border border-gray-200 hover:border-gray-300 transition-colors">
                               <CheckCircle2 className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                               <span className="text-sm text-muted-foreground leading-relaxed">{item}</span>
                             </li>
                           ))}
                         </ul>
                         {/* Complete Button */}
-                        <div className="pt-4 border-t border-gray-400">
+                        <div className="pt-3 border-t border-gray-200">
                           {isSectionCompleted(condition.id, 'checklist') ? (
-                            <div className="flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-xl text-green-700">
+                            <div className="flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/20 rounded-xl text-primary font-semibold">
                               <CheckCircle2 className="w-5 h-5" />
                               <span className="font-semibold">Best Practices Completed</span>
                             </div>
@@ -1270,70 +1368,70 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
                     )}
                     {/* Resources Tab */}
                     {activeTab === 'resources' && (
-                      <div className="space-y-6">
+                      <div className="space-y-4">
                         <div>
-                          <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2"><LinkIcon className="w-5 h-5 text-primary" />Learning Resources</h3>
-                          <p className="text-sm text-muted-foreground mb-6">Explore WCAG guidelines, articles, videos, and tools to deepen your understanding of {condition.name}.</p>
+                          <h3 className="text-base font-bold text-foreground mb-3 flex items-center gap-2"><LinkIcon className="w-5 h-5 text-primary" />Learning Resources</h3>
+                          <p className="text-sm text-muted-foreground mb-4">Explore WCAG guidelines, articles, videos, and tools to deepen your understanding of {condition.name}.</p>
                         </div>
                         {/* WCAG Guidelines */}
                         {condition.learnContent.resources?.wcag && condition.learnContent.resources.wcag.length > 0 && (
-                          <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6">
-                            <div className="flex items-center gap-2 mb-4">
-                              <FileText className="w-6 h-6 text-blue-600" />
-                              <h4 className="text-base font-bold text-blue-900">WCAG Guidelines</h4>
+                          <div className="bg-white border-2 border-gray-200 rounded-xl p-3 shadow-sm">
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center"><FileText className="w-5 h-5 text-primary" /></div>
+                              <h4 className="text-base font-bold text-foreground">WCAG Guidelines</h4>
                             </div>
-                            <ul className="space-y-3">
-                              {condition.learnContent.resources.wcag.map((item, i) => (
-                                <li key={i} className="bg-white rounded-lg p-4 border border-blue-200 hover:border-blue-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="text-sm font-semibold text-blue-900 group-hover:text-blue-700 mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.description && <p className="text-sm text-blue-700">{item.description}</p>}</div><ExternalLink className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" /></a></li>
+<ul className="space-y-2">
+                            {condition.learnContent.resources.wcag.map((item, i) => (
+                                <li key={i} className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-gray-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="text-sm font-semibold text-foreground group-hover:text-primary mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.description && <p className="text-sm text-muted-foreground">{item.description}</p>}</div><ExternalLink className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" /></a></li>
                               ))}
                             </ul>
                           </div>
                         )}
                         {/* Articles */}
                         {condition.learnContent.resources?.articles && condition.learnContent.resources.articles.length > 0 && (
-                          <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6">
-                            <div className="flex items-center gap-2 mb-4">
-                              <BookOpen className="w-6 h-6 text-blue-600" />
-                              <h4 className="text-base font-bold text-blue-900">Articles & Guides</h4>
+                          <div className="bg-white border-2 border-gray-200 rounded-xl p-3 shadow-sm">
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center"><BookOpen className="w-5 h-5 text-primary" /></div>
+                              <h4 className="text-base font-bold text-foreground">Articles & Guides</h4>
                             </div>
-                            <ul className="space-y-3">
+                            <ul className="space-y-2">
                               {condition.learnContent.resources.articles.map((item, i) => (
-                                <li key={i} className="bg-white rounded-lg p-4 border border-blue-200 hover:border-blue-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="text-sm font-semibold text-blue-900 group-hover:text-blue-700 mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.source && <p className="text-sm text-blue-700">Source: {item.source}</p>}</div><ExternalLink className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" /></a></li>
+                                <li key={i} className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-gray-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="text-sm font-semibold text-foreground group-hover:text-primary mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.source && <p className="text-sm text-muted-foreground">Source: {item.source}</p>}</div><ExternalLink className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" /></a></li>
                               ))}
                             </ul>
                           </div>
                         )}
                         {/* Videos */}
                         {condition.learnContent.resources?.videos && condition.learnContent.resources.videos.length > 0 && (
-                          <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6">
-                            <div className="flex items-center gap-2 mb-4">
-                              <Video className="w-6 h-6 text-blue-600" />
-                              <h4 className="text-base font-bold text-blue-900">Videos & Tutorials</h4>
+                          <div className="bg-white border-2 border-gray-200 rounded-xl p-3 shadow-sm">
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center"><Video className="w-5 h-5 text-primary" /></div>
+                              <h4 className="text-base font-bold text-foreground">Videos & Tutorials</h4>
                             </div>
-                            <ul className="space-y-3">
+                            <ul className="space-y-2">
                               {condition.learnContent.resources.videos.map((item, i) => (
-                                <li key={i} className="bg-white rounded-lg p-4 border border-blue-200 hover:border-blue-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="text-sm font-semibold text-blue-900 group-hover:text-blue-700 mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.duration && <p className="text-sm text-blue-700">Duration: {item.duration}</p>}</div><Video className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" /></a></li>
+                                <li key={i} className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-gray-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="text-sm font-semibold text-foreground group-hover:text-primary mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.duration && <p className="text-sm text-muted-foreground">Duration: {item.duration}</p>}</div><Video className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" /></a></li>
                               ))}
                             </ul>
                           </div>
                         )}
                         {/* Tools */}
                         {condition.learnContent.resources?.tools && condition.learnContent.resources.tools.length > 0 && (
-                          <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-6">
-                            <div className="flex items-center gap-2 mb-4">
-                              <Zap className="w-6 h-6 text-blue-600" />
-                              <h4 className="text-base font-bold text-blue-900">Tools & Checkers</h4>
+                          <div className="bg-white border-2 border-gray-200 rounded-xl p-3 shadow-sm">
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center"><Zap className="w-5 h-5 text-primary" /></div>
+                              <h4 className="text-base font-bold text-foreground">Tools & Checkers</h4>
                             </div>
-                            <ul className="space-y-3">
+                            <ul className="space-y-2">
                               {condition.learnContent.resources.tools.map((item, i) => (
-                                <li key={i} className="bg-white rounded-lg p-4 border border-blue-200 hover:border-blue-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="text-sm font-semibold text-blue-900 group-hover:text-blue-700 mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.description && <p className="text-sm text-blue-700">{item.description}</p>}</div><ExternalLink className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" /></a></li>
+                                <li key={i} className="bg-gray-50 rounded-lg p-3 border border-gray-200 hover:border-gray-300 transition-colors"><a href={item.url} target="_blank" rel="noopener noreferrer" className="flex items-start justify-between gap-3 group"><div className="flex-1"><h5 className="text-sm font-semibold text-foreground group-hover:text-primary mb-1 flex items-center gap-2">{item.title}<ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" /></h5>{item.description && <p className="text-sm text-muted-foreground">{item.description}</p>}</div><ExternalLink className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" /></a></li>
                               ))}
                             </ul>
                           </div>
                         )}
                         {/* Default Resources if none specified */}
                         {!condition.learnContent.resources && (
-                          <div className="bg-gray-50 border-2 border-gray-400 rounded-xl p-6">
+                          <div className="bg-white border-2 border-gray-200 rounded-xl p-3 shadow-sm">
                             <div className="text-center py-8">
                               <LinkIcon className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                               <p className="text-gray-600 mb-4">Resources coming soon for this topic.</p>

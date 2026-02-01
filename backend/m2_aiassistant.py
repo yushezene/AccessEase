@@ -34,6 +34,15 @@ class RewriteResponse(BaseModel):
     timestamp: str
     insights_used: Optional[str] = None
 
+
+class SearchTopicsRequest(BaseModel):
+    query: str = Field(..., min_length=2, max_length=500, description="Accessibility topic to search")
+
+
+class SearchTopicsResponse(BaseModel):
+    answer: str
+    resources: Optional[list] = None  # [{ "title": str, "url": str, "type": "wcag"|"article"|"tool" }]
+
 MODE_PROFILES: Dict[str, Dict[str, str]] = {
     "simplified_language": {
         "label": "Simplified Language Mode",
@@ -341,3 +350,102 @@ async def rewrite_text(payload: RewriteRequest):
         timestamp=datetime.utcnow().isoformat(),
         insights_used=SURVEY_INSIGHTS
     )
+
+
+def _parse_search_resources(text: str) -> list:
+    """Parse ---RESOURCES--- block into list of {title, url, type}. Lines: Title | URL or Title: URL."""
+    resources = []
+    if "---RESOURCES---" not in text:
+        return resources
+    block = text.split("---RESOURCES---")[-1].strip()
+    for line in block.split("\n"):
+        line = line.strip()
+        if not line:
+            continue
+        title, url = "", ""
+        if "|" in line:
+            parts = line.split("|", 1)
+            title = (parts[0].strip().strip("- ") or "").strip()
+            url = (parts[1].strip() if len(parts) > 1 else "").strip()
+        elif ":" in line and ("http" in line or "w3.org" in line or "www." in line):
+            parts = line.split(":", 1)
+            title = (parts[0].strip().strip("- ") or "").strip()
+            url = (parts[1].strip() if len(parts) > 1 else "").strip()
+        elif line.startswith("http"):
+            url = line
+            title = line.split("/")[-1].replace("-", " ").replace(".html", "")[:80]
+        else:
+            continue
+        if not url or len(url) < 10:
+            continue
+        if not url.startswith("http"):
+            url = "https://" + url.lstrip("/")
+        if not title:
+            title = url.split("/")[-1].replace("-", " ").replace(".html", "")[:80]
+        rtype = "article"
+        if "w3.org" in url or "WCAG" in (title or "").upper():
+            rtype = "wcag"
+        elif "webaim" in url.lower() or "a11y" in url.lower() or "checker" in (title or "").lower() or "tool" in (title or "").lower():
+            rtype = "tool"
+        resources.append({"title": title[:200], "url": url[:500], "type": rtype})
+    return resources[:12]
+
+
+@router.post("/search-topics", response_model=SearchTopicsResponse)
+async def search_topics(payload: SearchTopicsRequest):
+    """Return a descriptive answer and suggested resources, like static learning cards."""
+    if genai is None:
+        raise HTTPException(500, "Gemini SDK not installed. Add google-generativeai to requirements.")
+
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise HTTPException(500, "GEMINI_API_KEY is not configured.")
+
+    genai.configure(api_key=api_key)
+    model_name = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+    model = genai.GenerativeModel(model_name)
+
+    prompt = (
+        "You are an accessibility expert. Answer the following question in a detailed, descriptive way (like a short learning article). "
+        "Use plain language. Do not make medical or diagnostic assumptions.\n\n"
+        "Use markdown in your answer:\n"
+        "- Section headings: ### CORE UNDERSTANDING and ### BEST PRACTICES (use ### exactly).\n"
+        "- Bullet list: each line starting with - (hyphen and space).\n"
+        "- Bold key terms with **text**.\n\n"
+        "Structure:\n"
+        "1) ### CORE UNDERSTANDING\n"
+        "   Then 1-2 paragraphs at most explaining the topic (what it is, why it matters).\n\n"
+        "2) ### BEST PRACTICES\n"
+        "   Then 4-8 bullet points. One line per point: each point is a single line starting with - (e.g. - **Key phrase:** short explanation). Do not wrap one point across multiple lines.\n\n"
+        "3) On a new line write exactly: ---RESOURCES---\n"
+        "4) Then list 4-8 real links that are relevant to the question asked. Each line: Resource Title | https://full-url\n"
+        "   Choose links that match the topic (e.g. for contrast use WCAG contrast + contrast checker; for ARIA use W3C ARIA + MDN ARIA; for forms use relevant WCAG + WebAIM).\n"
+        "   You must output actual URLs. Do not say 'see WCAG' or 'search for X'—always output the full https:// URL.\n"
+        "   Include at least one W3C/WCAG page, one WebAIM or A11y Project or MDN article, and one tool if relevant to the topic.\n"
+        "   Format is the same for every topic: Title | https://... (one per line, no bullets).\n\n"
+        "Total: 400-600 words for the main answer, then ---RESOURCES--- and 4-8 link lines.\n\n"
+        f"Question: {payload.query.strip()}"
+    )
+
+    try:
+        result = model.generate_content(
+            prompt,
+            generation_config={
+                "temperature": 0.3,
+                "max_output_tokens": 4096,
+            },
+        )
+    except Exception as exc:
+        raise HTTPException(500, f"Gemini request failed: {exc}") from exc
+
+    raw = ""
+    if hasattr(result, "text") and result.text:
+        raw = result.text.strip()
+
+    if not raw:
+        raise HTTPException(500, "Empty response from Gemini.")
+
+    resources = _parse_search_resources(raw)
+    answer = raw.split("---RESOURCES---")[0].strip() if "---RESOURCES---" in raw else raw
+
+    return SearchTopicsResponse(answer=answer, resources=resources if resources else None)

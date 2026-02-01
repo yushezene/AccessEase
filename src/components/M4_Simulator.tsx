@@ -92,7 +92,7 @@ const conditions: Condition[] = [
   { id: 'blur', name: 'Visual Blur', category: 'clarity', description: 'Shows how blurred vision affects readability', learnContent: { explainer: 'Blurred vision makes text and elements hard to read and recognize. This is common in various vision conditions, including myopia, hyperopia, astigmatism, and age-related vision changes. Blurred text requires extra effort to decipher, causes eye strain, and significantly slows down reading and navigation.', checklist: ['Use larger font sizes (16px+)', 'Increase spacing between elements', 'Use clear, simple fonts', 'Test readability with blur filters'] } },
   // Reading Comfort
   { 
-    id: 'dyslexia', 
+    id: 'reading_difficulty', 
     name: 'Reading Difficulty', 
     category: 'reading', 
     description: 'Simulates difficulty distinguishing letters and reading text', 
@@ -204,7 +204,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
     setColorBlindnessWarning(null);
     
     // Check if we need to show CORS modal
-    const corsRequiredConditions = ['dyslexia', 'small-text', 'reduced-motion'];
+    const corsRequiredConditions = ['reading_difficulty', 'small-text', 'reduced-motion'];
     const isCorsRequired = corsRequiredConditions.includes(id);
     if (isCorsRequired && isCrossOrigin && loadedUrl && newSet.has(id)) {
       setShowCorsModal(true);
@@ -302,7 +302,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
       }
       
       // Reading difficulty (dyslexia) 
-      if (activeConditions.has('dyslexia')) {
+      if (activeConditions.has('reading_difficulty')) {
         css += `
           body, body *, p, span, div, h1, h2, h3, h4, h5, h6, a, button, input, textarea, select, li, td, th {
             letter-spacing: -0.02em !important;  /* Reduced spacing - makes letters harder to distinguish */
@@ -416,7 +416,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
     <div className="min-h-screen gradient-hero">
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-40 glass">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="container mx-auto max-w-[1360px] px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-md">
               <Globe className="w-5 h-5 text-primary-foreground" />
@@ -432,16 +432,16 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
         </div>
       </header>
 
-      <section className="pt-32 pb-20 px-4">
-        <div className="container mx-auto max-w-7xl">
+      <section className="pt-20 pb-16 px-4">
+        <div className="container mx-auto max-w-[1360px]">
           {/* Title */}
-          <div className="mb-8">
-            <div className="flex items-start justify-between gap-4 mb-4">
+          <div className="mb-6">
+            <div className="flex items-start justify-between gap-4 mb-3">
               <div className="flex-1">
-                <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-4">
+                <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-3">
                   Usability Simulator
                 </h1>
-                <p className="text-lg text-muted-foreground max-w-2xl">
+                <p className="text-base text-muted-foreground max-w-3xl">
                   Preview websites under real-world usability conditions to understand accessibility challenges
                 </p>
               </div>
@@ -453,79 +453,67 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
             
             {/* Color Blindness Warning */}
             {colorBlindnessWarning && (
-              <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 max-w-2xl mt-4 animate-slide-up">
+              <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 max-w-3xl mt-4 animate-slide-up">
                 <p className="text-sm text-orange-800 flex items-center gap-2">
                   <strong>ℹ️ Note:</strong> {colorBlindnessWarning}
                 </p>
               </div>
             )}
-            
-            {/* CORS Warning */}
-            {loadedUrl && isCrossOrigin && (
-              (activeConditions.has('dyslexia') || activeConditions.has('small-text') || activeConditions.has('reduced-motion')) && (
-                <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 max-w-2xl mt-4">
-                  <p className="text-sm text-yellow-800">
-                    <strong>⚠️ Cross-Origin Limitation:</strong> This website is cross-origin, so CSS injection is blocked by browser security policies. 
-                    <span className="block mt-2">
-                      <strong>Conditions that won't work on cross-origin sites:</strong>
-                    </span>
-                    <ul className="list-disc list-inside mt-2 space-y-1">
-                      {activeConditions.has('dyslexia') && <li><strong>Reading Difficulty:</strong> Requires CSS injection to modify font spacing and typography</li>}
-                      {activeConditions.has('small-text') && <li><strong>Small Text:</strong> Requires CSS injection to reduce font sizes</li>}
-                      {activeConditions.has('reduced-motion') && <li><strong>Motion Sensitivity:</strong> Requires CSS injection to disable animations (unless site respects `prefers-reduced-motion`)</li>}
-                    </ul>
-                    <span className="block mt-3">
-                      <strong> Solution:</strong> Click "Load Demo Page" above to test these conditions on a same-origin page. 
-                      This demonstrates how websites appear to people with different accessibility needs.
-                    </span>
-                    <span className="block mt-2">
-                      <strong>Working conditions:</strong> Color blindness, blur, and low contrast work on all sites via CSS filters.
-                    </span>
-                  </p>
-                </div>
-              )
-            )}
           </div>
 
           {/* URL Input */}
-          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6 mb-6">
-            <label className="block text-sm font-medium text-foreground mb-2">Website URL</label>
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="flex-1 min-w-[300px]">
-                <div className="flex gap-2">
-                  <input type="text"  value={url}  onChange={(e) => setUrl(e.target.value)}  placeholder="https://example.com"  className="flex-1 px-4 py-2 border-2 border-gray-400 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"  />
-                  <button
-                    onClick={() => {
-                      if (url) {
-                        const fullUrl = url.startsWith('http') ? url : `https://${url}`;
-                        setLoadedUrl(fullUrl);
-                        try {
-                          const urlObj = new URL(fullUrl);
-                          const currentOrigin = window.location.origin;
-                          setIsCrossOrigin(urlObj.origin !== currentOrigin);
-                        } catch (e) {
-                          setIsCrossOrigin(true);
-                        }
-                      }
-                    }}
-                    className="px-4 py-2 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all whitespace-nowrap">
-                    Load
-                  </button>
-                </div>
+          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4 mb-4">
+            <label className="block text-sm font-medium text-foreground mb-1.5">Website URL</label>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex-1 min-w-[200px]">
+                <input
+                  type="text"
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter' || !url) return;
+                    const fullUrl = url.startsWith('http') ? url : `https://${url}`;
+                    setLoadedUrl(fullUrl);
+                    try {
+                      const urlObj = new URL(fullUrl);
+                      setIsCrossOrigin(urlObj.origin !== window.location.origin);
+                    } catch (err) {
+                      setIsCrossOrigin(true);
+                    }
+                  }}
+                  placeholder="https://example.com or localhost:3000"
+                  className="w-full px-3 py-1.5 text-sm border-2 border-gray-400 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"
+                />
               </div>
               <button
                 onClick={() => {
+                  if (url) {
+                    const fullUrl = url.startsWith('http') ? url : `https://${url}`;
+                    setLoadedUrl(fullUrl);
+                    try {
+                      const urlObj = new URL(fullUrl);
+                      const currentOrigin = window.location.origin;
+                      setIsCrossOrigin(urlObj.origin !== currentOrigin);
+                    } catch (e) {
+                      setIsCrossOrigin(true);
+                    }
+                  }
+                }}
+                className="px-4 py-1.5 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all whitespace-nowrap">
+                Load
+              </button>
+              <button
+                onClick={() => {
                   const demoUrl = `${window.location.origin}/demo.html`;
-                  setUrl(demoUrl);
                   setLoadedUrl(demoUrl);
                   setIsCrossOrigin(false);
                 }}
-                className="px-4 py-2 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all whitespace-nowrap">
+                className="px-4 py-1.5 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all whitespace-nowrap">
                 Load Demo Page
               </button>
               <button
                 onClick={() => setComparisonMode(comparisonMode === 'single' ? 'side-by-side' : 'single')}
-                className="px-4 py-2 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all whitespace-nowrap flex items-center gap-2"
+                className="px-4 py-1.5 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all whitespace-nowrap flex items-center gap-2"
                 title={comparisonMode === 'single' ? 'Switch to side-by-side view' : 'Switch to single view'}>
                 {comparisonMode === 'side-by-side' ? <LayoutGrid className="w-4 h-4" /> : <Split className="w-4 h-4" />}
                 {comparisonMode === 'side-by-side' ? 'Single View' : 'Side-by-Side'}
@@ -533,16 +521,16 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
             </div>
           </div>
           {/* Conditions - 2 Rows Layout */}
-          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4 mb-6">
+          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4 mb-4">
             <div className="flex flex-col gap-4">
               {/* First Row */}
-              <div className="flex items-center gap-4 flex-wrap">
+              <div className="flex items-center gap-3 flex-wrap">
                 {groupedConditions.filter(g => g.category === 'color').map((group) => (
                   <div key={group.category} className="flex items-center gap-3 flex-shrink-0">
                     <h4 className="text-xs font-semibold text-muted-foreground uppercase whitespace-nowrap">
                       {group.label}:
                     </h4>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       {group.items.map((condition) => {
                       const isColorBlindness = ['protanopia', 'deuteranopia', 'tritanopia'].includes(condition.id);
                       const hasOtherColorBlindness = isColorBlindness && 
@@ -555,7 +543,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                       return (
                         <div
                           key={condition.id}
-                          className={`flex items-center gap-2 px-3 py-2 rounded-lg border-2 transition-all whitespace-nowrap ${
+                          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 transition-all whitespace-nowrap ${
                             isActive  ? 'border-primary bg-primary/5' : isDisabled ? 'border-gray-400 bg-gray-50 opacity-60'  : 'border-gray-400 hover:border-gray-500'   }`}  >
                           <div className="flex flex-col items-center gap-1" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
                             <button
@@ -611,7 +599,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                     <h4 className="text-xs font-semibold text-muted-foreground uppercase whitespace-nowrap">
                       {group.label}:
                     </h4>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-3">
                       {group.items.map((condition) => {
                         const isColorBlindness = ['protanopia', 'deuteranopia', 'tritanopia'].includes(condition.id);
                         const hasOtherColorBlindness = isColorBlindness && 
@@ -624,7 +612,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                         return (
                           <div
                             key={condition.id}
-                            className={`flex items-center gap-2 px-3 py-2 rounded-lg border-2 transition-all whitespace-nowrap ${
+                            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border-2 transition-all whitespace-nowrap ${
                               isActive  ? 'border-primary bg-primary/5'  : isDisabled  ? 'border-gray-400 bg-gray-50 opacity-60'  : 'border-gray-400 hover:border-gray-500' }`} >
                             <div className="flex flex-col items-center gap-1" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 10 }}>
                               <button
@@ -706,7 +694,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                         <iframe
                           ref={normalIframeRef}
                           src={loadedUrl}
-                          className="w-full h-[600px] border-0"
+                          className="w-full h-[800px] border-0"
                           title="Normal View" />
                       </div>
                       {/* Simulated View */}
@@ -730,13 +718,13 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                           key={loadedUrl}
                           ref={iframeRef}
                           src={loadedUrl}
-                          className="w-full h-[600px] border-0"
+                          className="w-full h-[800px] border-0"
                           style={getFilterStyle()}
                           title="Simulated View" />
                       </div>
                     </div>
                   ) : (
-                    <div className="relative w-full h-[600px] bg-gray-100">
+                    <div className="relative w-full h-[800px] bg-gray-100">
                       {/* Status bar */}
                       <div className="absolute top-0 left-0 right-0 bg-gray-800/90 text-white px-4 py-2 text-xs flex items-center justify-between z-30">
                         <div className="flex items-center gap-3">
@@ -745,7 +733,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                             <div className="w-2.5 h-2.5 rounded-full bg-yellow-500" />
                             <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
                           </div>
-                          <span className="text-gray-300">{loadedUrl}</span>
+                          <span className="text-gray-300">{loadedUrl.endsWith('/demo.html') || loadedUrl.includes('demo.html') ? 'Demo page' : loadedUrl}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           {isCrossOrigin ? (
@@ -770,21 +758,12 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                     </div>
                   )
                 ) : (
-                  <div className="h-[600px] flex items-center justify-center text-muted-foreground">
+                  <div className="h-[800px] flex items-start justify-center pt-24 text-muted-foreground">
                     <div className="text-center max-w-md px-4">
-                      <Globe className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                      <p className="text-lg font-semibold mb-2">Enter a URL and click Load to preview</p>
-                      <p className="text-sm mb-4">
-                        Or click <strong>"Load Demo Page"</strong> above to test conditions that require same-origin access:
-                      </p>
-                      <ul className="text-sm text-left space-y-1 bg-blue-50 p-4 rounded-lg border border-blue-200">
-                        <li>• Tunnel Vision</li>
-                        <li>• Reading Difficulty</li>
-                        <li>• Small Text</li>
-                        <li>• Motion Sensitivity</li>
-                      </ul>
-                      <p className="text-xs mt-4 text-muted-foreground">
-                        These conditions show how websites appear to people with different accessibility needs
+                      <Globe className="w-14 h-14 mx-auto mb-3 opacity-50" />
+                      <p className="text-base font-semibold mb-2">Enter a URL and click Load to preview</p>
+                      <p className="text-sm">
+                        Or click <strong>Load Demo Page</strong> above to try the simulator.
                       </p>
                     </div>
                   </div>
@@ -795,40 +774,31 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
           {showDisclaimerModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
               <div className="absolute inset-0 bg-black/40 backdrop-blur-md animate-fade-in" onClick={() => setShowDisclaimerModal(false)} />
-              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden animate-slide-up border-2 border-gray-400">
-                <div className="p-6 border-b border-gray-400 bg-gradient-to-r from-blue-50 to-white">
+              <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden animate-slide-up border border-gray-200">
+                <div className="p-4 border-b border-gray-200 bg-gray-50/80">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
-                        <Info className="w-6 h-6 text-blue-600" />
+                    <div className="flex items-center gap-2">
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                        <Info className="w-5 h-5 text-primary" />
                       </div>
-                      <h2 className="text-2xl font-bold text-foreground">Educational Tool - Important Disclaimers</h2>
+                      <h2 className="text-base font-bold text-foreground">Educational Tool - Important Disclaimers</h2>
                     </div>
                     <button
                       onClick={() => setShowDisclaimerModal(false)}
                       className="p-2 rounded-lg hover:bg-gray-100 transition-colors text-muted-foreground hover:text-foreground">
-                      <X className="w-5 h-5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
-                <div className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
-                  <div className="bg-blue-50 border-2 border-blue-400 rounded-xl p-4 mb-4 shadow-sm">
-                    <ul className="text-sm text-blue-800 space-y-3">
-                      <li>
-                        <strong>Color Blindness Simulations:</strong> Use RGB-based approximation matrices. These provide reasonable visual approximations but may not perfectly match individual experiences. True color blindness simulation requires LMS color space conversion (Brettel et al. 1997, Machado et al. 2009).
+                <div className="p-4 overflow-y-auto max-h-[calc(90vh-120px)]">
+                  <div className="bg-white border-2 border-gray-200 rounded-xl p-3 mb-3 shadow-sm">
+                    <ul className="text-sm text-muted-foreground space-y-2 leading-relaxed">
+                      <li><span className="font-semibold text-foreground">Color Blindness Simulations:</span> Use RGB-based approximation matrices. These provide reasonable visual approximations but may not perfectly match individual experiences. True color blindness simulation requires LMS color space conversion (Brettel et al. 1997, Machado et al. 2009).
                       </li>
-                      <li>
-                        <strong>Visual Effects:</strong> Blur and contrast use standard CSS filters for demonstration purposes.
-                      </li>
-                      <li>
-                        <strong>Purpose:</strong> These simulations help developers understand accessibility challenges and the importance of accessible design.
-                      </li>
-                      <li>
-                        <strong>Limitations:</strong> Individual experiences vary. Monitor displays and color perception differ between people.
-                      </li>
-                      <li>
-                        <strong>Best Practice:</strong> For production accessibility testing, <strong>always validate with real users</strong> who have these conditions.
-                      </li>
+                      <li><span className="font-semibold text-foreground">Visual Effects:</span> Blur and contrast use standard CSS filters for demonstration purposes.</li>
+                      <li><span className="font-semibold text-foreground">Purpose:</span> These simulations help developers understand accessibility challenges and the importance of accessible design.</li>
+                      <li><span className="font-semibold text-foreground">Limitations:</span> Individual experiences vary. Monitor displays and color perception differ between people.</li>
+                      <li><span className="font-semibold text-foreground">Best Practice:</span> For production accessibility testing, always validate with real users who have these conditions.</li>
                     </ul>
                   </div>
                   <p className="text-xs text-muted-foreground italic">
@@ -842,51 +812,52 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
           {showCorsModal && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
               <div className="absolute inset-0 bg-black/40 backdrop-blur-md animate-fade-in" onClick={() => setShowCorsModal(false)} />
-              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-slide-up border-2 border-gray-400">
-                <div className="p-6 border-b border-gray-400 bg-gradient-to-r from-yellow-50 to-white">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-yellow-100 flex items-center justify-center">
-                        <span className="text-2xl">⚠️</span>
+              <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-slide-up border border-gray-200">
+                <div className="p-4 border-b border-gray-200 bg-gray-50/80">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-10 h-10 rounded-xl bg-yellow-100 flex items-center justify-center">
+                        <span className="text-xl">⚠️</span>
                       </div>
-                      <h2 className="text-xl font-bold text-foreground">Cross-Origin Limitation</h2>
+                      <h2 className="text-base font-bold text-foreground">Cross-Origin Limitation</h2>
                     </div>
                     <button
                       onClick={() => setShowCorsModal(false)}
                       className="p-2 rounded-lg hover:bg-gray-100 transition-colors text-muted-foreground hover:text-foreground" >
-                      <X className="w-5 h-5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                   <p className="text-sm text-muted-foreground">
                     This website is cross-origin, so CSS injection is blocked by browser security policies.
                   </p>
                 </div>
-                <div className="p-6">
-                  <p className="text-sm text-foreground mb-4">
+                <div className="p-4">
+                  <p className="text-sm text-foreground mb-3">
                     The condition you selected requires CSS injection to work properly, which is not possible on cross-origin websites.
                   </p>
-                  <div className="bg-blue-50 border-2 border-blue-400 rounded-xl p-4 mb-4 shadow-sm">
-                    <p className="text-sm text-blue-800 font-semibold mb-2">Recommended Solution:</p>
-                    <p className="text-sm text-blue-700">
+                  <div className="bg-white border-2 border-gray-200 rounded-xl p-3 mb-3 shadow-sm">
+                    <p className="text-sm font-semibold text-foreground mb-1.5">Recommended Solution:</p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
                       Use the <strong>"Load Demo Page"</strong> button to test this condition on a same-origin page. 
                       This will demonstrate how websites appear to people with different accessibility needs.
                     </p>
                   </div>
-                  <div className="flex gap-3">
-                    <button
-                      onClick={() => {
-                        const demoUrl = `${window.location.origin}/demo.html`;
-                        setUrl(demoUrl);
-                        setLoadedUrl(demoUrl);
-                        setIsCrossOrigin(false);
-                        setShowCorsModal(false);
-                      }}
-                      className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all" >
-                      Load Demo Page
-                    </button>
+                  <div className="flex gap-2">
+                    {!(loadedUrl.endsWith('/demo.html') || loadedUrl.includes('demo.html')) && (
+                      <button
+                        onClick={() => {
+                          const demoUrl = `${window.location.origin}/demo.html`;
+                          setLoadedUrl(demoUrl);
+                          setIsCrossOrigin(false);
+                          setShowCorsModal(false);
+                        }}
+                        className="flex-1 px-4 py-2 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all" >
+                        Load Demo Page
+                      </button>
+                    )}
                     <button
                       onClick={() => setShowCorsModal(false)}
-                      className="px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-semibold text-sm hover:bg-gray-200 transition-all" >
+                      className={`px-4 py-2 bg-gray-100 text-gray-700 rounded-xl font-semibold text-sm hover:bg-gray-200 transition-all ${(loadedUrl.endsWith('/demo.html') || loadedUrl.includes('demo.html')) ? 'flex-1' : ''}`} >
                       Dismiss
                     </button>
                   </div>
@@ -899,29 +870,29 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
           {showLearn && selectedCondition && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
               <div className="absolute inset-0 bg-black/40 backdrop-blur-md" onClick={() => setShowLearn(false)} />
-              <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden border-2 border-gray-400">
-                <div className="p-6 border-b border-gray-400 flex items-center justify-between bg-gradient-to-r from-primary/5 to-white">
+              <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[80vh] overflow-hidden border border-gray-200">
+                <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-gray-50/80">
                   <div>
-                    <h2 className="text-2xl font-bold text-foreground">{selectedCondition.name}</h2>
+                    <h2 className="text-base font-bold text-foreground">{selectedCondition.name}</h2>
                     <p className="text-sm text-muted-foreground mt-1">{selectedCondition.description}</p>
                   </div>
                   <button
                     onClick={() => setShowLearn(false)}
                     className="p-2 rounded-lg hover:bg-gray-100 transition-colors" >
-                    <X className="w-5 h-5 text-gray-500" />
+                    <X className="w-4 h-4 text-gray-500" />
                   </button>
                 </div>
-                <div className="p-6 overflow-y-auto max-h-[calc(80vh-120px)]">
-                  <div className="mb-6">
-                    <div className="flex items-center gap-2 mb-3">
+                <div className="p-4 overflow-y-auto max-h-[calc(80vh-120px)]">
+                  <div className="mb-4">
+                    <div className="flex items-center gap-2 mb-2">
                       <BookOpen className="w-5 h-5 text-primary" />
-                      <h3 className="text-lg font-semibold text-foreground">Understanding</h3>
+                      <h3 className="text-base font-bold text-foreground">Understanding</h3>
                     </div>
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       {selectedCondition.learnContent.explainer}
                     </p>
                   </div>
-                  <div className="pt-4 border-t border-gray-400 flex justify-end">
+                  <div className="pt-3 border-t border-gray-200 flex justify-end">
                     <button
                       onClick={() => {
                         setShowLearn(false);

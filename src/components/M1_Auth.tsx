@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Shield, Brain, ScanSearch, Eye, Puzzle, UserCog, ArrowRight, Sparkles, CheckCircle2, Globe, X, Mail, Lock, User as UserIcon, Menu } from 'lucide-react';
+import { Shield, Brain, ScanSearch, Eye, Puzzle, UserCog, Sparkles, CheckCircle2, Globe, X, Mail, Lock, User as UserIcon, Menu } from 'lucide-react';
 import { api, User } from '../services/api';
 
 const modules = [
@@ -53,19 +53,14 @@ export function M1_Auth({ onAuthSuccess }: M1_AuthProps) {
     <div className="min-h-screen gradient-hero">
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-40 glass">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="container mx-auto max-w-[1360px] px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-md">
               <Globe className="w-5 h-5 text-primary-foreground" />
             </div>
             <span className="text-xl font-bold text-foreground">AccessEase</span>
           </div>
-          <nav className="hidden md:flex items-center gap-8">
-            {['Modules', 'About'].map(item => (
-              <a key={item} href={`#${item.toLowerCase()}`} className="text-muted-foreground hover:text-foreground transition-colors text-sm font-medium">{item}</a>
-            ))}
-          </nav>
-           <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-3">
              {user ? (
                <button onClick={logout} className="px-5 py-2 text-sm font-semibold text-foreground hover:text-primary transition-colors">Logout ({user.email.split('@')[0]})</button>
              ) : (
@@ -81,36 +76,24 @@ export function M1_Auth({ onAuthSuccess }: M1_AuthProps) {
         </div>
         {mobileMenu && (
           <div className="md:hidden bg-card border-t border-border p-4 space-y-4 animate-slide-up">
-            {['Modules', 'About'].map(item => <a key={item} href={`#${item.toLowerCase()}`} className="block text-foreground font-medium py-2">{item}</a>)}
             <button onClick={() => { setAuthOpen(true); setMobileMenu(false); }} className="w-full gradient-primary text-primary-foreground font-semibold py-3 rounded-lg">Get Started</button>
           </div>
         )}
       </header>
 
       {/* Hero */}
-      <section className="pt-32 pb-20 px-4">
-        <div className="container mx-auto max-w-6xl grid lg:grid-cols-2 gap-12 items-center">
+      <section className="pt-24 pb-20 px-4">
+        <div className="container mx-auto max-w-[1360px] grid lg:grid-cols-2 gap-12 items-center">
           <div className="animate-slide-up">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
               <Sparkles className="w-4 h-4" />Context-Aware Accessibility Auditor
             </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground leading-tight mb-6">
+            <h1 className="text-3xl md:text-4xl font-extrabold text-foreground leading-tight mb-6">
               Building an <span className="text-gradient">Inclusive Web</span> for Everyone
             </h1>
             <p className="text-lg text-muted-foreground mb-8 leading-relaxed max-w-lg">
               AccessEase combines AI-powered text transformation, WCAG compliance scanning, and empathy-driven simulations to make web accessibility effortless.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 mb-10">
-              <button onClick={() => setAuthOpen(true)} className="inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold gradient-primary text-primary-foreground rounded-xl shadow-lg hover:shadow-glow transition-all">
-                Start Free Audit <ArrowRight className="w-5 h-5" />
-              </button>
-              <button className="px-8 py-4 text-lg font-semibold border-2 border-primary/20 bg-card/50 backdrop-blur-sm text-foreground rounded-xl hover:border-primary transition-all">Watch Demo</button>
-            </div>
-            <div className="flex flex-wrap gap-4">
-              {['WCAG 2.1 Compliance', 'AI Text Simplification', 'Real-time Overlays'].map((f, i) => (
-                <div key={i} className="flex items-center gap-2 text-sm text-muted-foreground"><CheckCircle2 className="w-4 h-4 text-primary" />{f}</div>
-              ))}
-            </div>
           </div>
           <div className="relative animate-slide-up" style={{ animationDelay: '200ms' }}>
             <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 p-6 relative z-10">
@@ -173,11 +156,11 @@ export function M1_Auth({ onAuthSuccess }: M1_AuthProps) {
       </section>
 
       {/* Modules */}
-      <section id="modules" className="py-20 px-4 bg-secondary/30">
-        <div className="container mx-auto max-w-6xl">
+      <section id="modules" className="pt-5 pb-20 px-4 bg-secondary/30">
+        <div className="container mx-auto max-w-[1360px]">
           <div className="text-center mb-14">
             <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Comprehensive Accessibility Toolkit</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">Six integrated modules working together to audit, simulate, and enhance web accessibility.</p>
+            <p className="text-muted-foreground max-w-3xl mx-auto">Integrated modules working together to audit, simulate, and enhance web accessibility.</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {modules.map((m, i) => (
@@ -195,32 +178,14 @@ export function M1_Auth({ onAuthSuccess }: M1_AuthProps) {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-20 px-4">
-        <div className="container mx-auto max-w-4xl">
-          <div className="relative bg-card rounded-3xl shadow-xl border border-border overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 gradient-primary opacity-10 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 gradient-accent opacity-10 rounded-full blur-3xl" />
-            <div className="relative p-10 md:p-14 text-center">
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Ready to Make Your Web Accessible?</h2>
-              <p className="text-muted-foreground mb-8 max-w-xl mx-auto">Join thousands of developers building inclusive digital experiences.</p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <button onClick={() => setAuthOpen(true)} className="inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold gradient-primary text-primary-foreground rounded-xl shadow-lg hover:shadow-glow transition-all">Get Started Free <ArrowRight className="w-5 h-5" /></button>
-                <button className="px-8 py-4 text-lg font-semibold border-2 border-primary text-primary rounded-xl hover:bg-primary hover:text-primary-foreground transition-all">View Docs</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Footer */}
       <footer className="py-10 px-4 border-t border-border">
-        <div className="container mx-auto max-w-6xl flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="container mx-auto max-w-[1360px] flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center"><Globe className="w-4 h-4 text-primary-foreground" /></div>
             <span className="font-semibold text-foreground">AccessEase</span>
           </div>
-          <p className="text-sm text-muted-foreground">© 2025 AccessEase. Building an inclusive web for everyone.</p>
+          <p className="text-sm text-muted-foreground">© 2026 AccessEase. Building an inclusive web for everyone.</p>
         </div>
       </footer>
 

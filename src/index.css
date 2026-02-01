@@ -4,7 +4,7 @@
 
 @layer utilities {
   .gradient-hero {
-    background: linear-gradient(to bottom, #f8fafc 0%, #f1f5f9 100%);
+    background: #eef2f7;
   }
   
   .gradient-primary {

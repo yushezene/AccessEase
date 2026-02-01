@@ -192,7 +192,7 @@ export function M2_AIAssistant({ onBack, user }: M2_AIAssistantProps = {}) {
   return (
     <div className="min-h-screen gradient-hero">
       <header className="fixed top-0 left-0 right-0 z-40 glass">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="container mx-auto max-w-[1360px] px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-md">
               <Wand2 className="w-5 h-5 text-primary-foreground" />
@@ -207,14 +207,14 @@ export function M2_AIAssistant({ onBack, user }: M2_AIAssistantProps = {}) {
         </div>
       </header>
 
-      <section className="pt-32 pb-20 px-4">
-        <div className="container mx-auto max-w-6xl space-y-8">
+      <section className="pt-24 pb-20 px-4">
+        <div className="container mx-auto max-w-[1360px] space-y-8">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div>
-              <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-4">
+              <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">
                 Usability-Focused AI Text Transformation
               </h1>
-              <p className="text-lg text-muted-foreground max-w-2xl">
+              <p className="text-lg text-muted-foreground max-w-3xl">
                 Automatically rewrite, reformat, or restyle text for clarity and comfort. These modes improve accessibility
                 and are optimized using WCAG writing standards and plain-language corpora along with the data collected by real users.
               </p>
@@ -232,7 +232,7 @@ export function M2_AIAssistant({ onBack, user }: M2_AIAssistantProps = {}) {
                 <Sparkles className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h2 className="text-lg font-bold text-foreground">From the extension to the overlay</h2>
+                <h2 className="text-lg font-bold text-foreground">Use via browser extension</h2>
                 <p className="text-sm text-muted-foreground">
                   Select text on any live website using the browser extension. The assistant generates a preview overlay
                   so users can review and optionally apply the rewritten version.
@@ -261,7 +261,7 @@ export function M2_AIAssistant({ onBack, user }: M2_AIAssistantProps = {}) {
                 <button
                   onClick={handleRewrite}
                   disabled={loading || !originalText.trim()}
-                  className="flex-1 px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 px-4 py-2 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? 'Rewriting...' : 'Generate Accessible Version'}
                 </button>

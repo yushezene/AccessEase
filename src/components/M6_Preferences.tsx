@@ -550,7 +550,7 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
   return (
     <div className="min-h-screen gradient-hero" style={{ isolation: 'isolate', filter: 'none', position: 'relative', zIndex: 1 }}>
       <header className="fixed top-0 left-0 right-0 z-40 glass">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="container mx-auto max-w-[1360px] px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-md"><Settings className="w-5 h-5 text-primary-foreground" /></div>
             <span className="text-xl font-bold text-foreground">Preferences</span>
@@ -567,14 +567,14 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
       </header>
 
       <section className="pt-20 pb-8 px-4">
-        <div className="container mx-auto max-w-7xl">
+        <div className="container mx-auto max-w-[1360px]">
           <div className="mb-4">
             <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-1">Accessibility Preferences</h1>
             <p className="text-sm text-muted-foreground">Customize your accessibility settings. These preferences will sync across the web platform and browser extension.</p>
           </div>
 
           {/* Tab Navigation */}
-          <div className="sticky top-16 z-30 bg-white/95 backdrop-blur-sm border-b border-gray-200 mb-4 -mx-4 px-4">
+          <div className="sticky top-16 z-30 bg-[#eef2f7] backdrop-blur-sm border-b border-gray-200 mb-4 -mx-4 px-4">
             <div className="flex gap-2 overflow-x-auto scrollbar-hide">
               <button onClick={() => setActiveTab('profiles')} className={`px-4 py-2 rounded-t-lg font-semibold text-sm whitespace-nowrap transition-all flex items-center gap-2 ${activeTab === 'profiles' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}><User className="w-4 h-4" />Profiles</button>
               <button onClick={() => setActiveTab('visual')} className={`px-4 py-2 rounded-t-lg font-semibold text-sm whitespace-nowrap transition-all flex items-center gap-2 ${activeTab === 'visual' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}><Eye className="w-4 h-4" />Visual</button>
