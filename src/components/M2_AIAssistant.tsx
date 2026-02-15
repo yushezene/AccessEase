@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Sparkles, Wand2, Copy, RotateCcw, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Wand2, Copy, RotateCcw, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { User } from '../services/api';
 
 const API_BASE = 'http://localhost:8000';
@@ -209,34 +209,52 @@ export function M2_AIAssistant({ onBack, user }: M2_AIAssistantProps = {}) {
 
       <section className="pt-24 pb-20 px-4">
         <div className="container mx-auto max-w-[1360px] space-y-8">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-            <div>
+          <div className="flex flex-col lg:flex-row lg:items-start gap-6 -my-3">
+            <div className="min-w-0 lg:max-w-xl space-y-4">
               <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">
                 Usability-Focused AI Text Transformation
               </h1>
-              <p className="text-lg text-muted-foreground max-w-3xl">
-                Automatically rewrite, reformat, or restyle text for clarity and comfort. These modes improve accessibility
-                and are optimized using WCAG writing standards and plain-language corpora along with the data collected by real users.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 text-sm">
-              <span className="px-3 py-1 bg-primary/10 rounded-full text-foreground font-medium">✓ Live Web Selection</span>
-              <span className="px-3 py-1 bg-primary/10 rounded-full text-foreground font-medium">✓ Multi-Mode Profiles</span>
-              <span className="px-3 py-1 bg-primary/10 rounded-full text-foreground font-medium">✓ Human-Centered Output</span>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6">
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                <Sparkles className="w-5 h-5" />
+              <div className="flex flex-col sm:flex-row items-start gap-1">
+                <div className="flex flex-col gap-1.5 text-sm">
+                  <span className="px-3 py-1.5 bg-primary/10 rounded-full text-foreground font-medium w-fit">✓ Live Web Selection</span>
+                  <span className="px-3 py-1.5 bg-primary/10 rounded-full text-foreground font-medium w-fit">✓ Multi-Mode Profiles</span>
+                  <span className="px-3 py-1.5 bg-primary/10 rounded-full text-foreground font-medium w-fit">✓ Human-Centered Output</span>
+                  <img src="/ai_image.png" alt="" className="max-h-48 w-auto object-contain block -mt-0.5 rounded-3xl" />
+                </div>
+                <img src="/ai_image.png" alt="" className="max-h-80 md:max-h-[22rem] w-auto object-contain block flex-shrink-0 -mt-16 rounded-3xl" />
               </div>
-              <div className="space-y-1">
-                <h2 className="text-lg font-bold text-foreground">Use via browser extension</h2>
-                <p className="text-sm text-muted-foreground">
-                  Select text on any live website using the browser extension. The assistant generates a preview overlay
-                  so users can review and optionally apply the rewritten version.
-                </p>
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-5 space-y-4">
+                <h2 className="text-xl font-bold text-foreground">Usability Enhancement Modes</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+                  {MODE_ORDER.map((mode) => (
+                    <button
+                      key={mode}
+                      onClick={() => setSelectedMode(mode)}
+                      className={`text-left p-4 rounded-xl border-2 transition-all ${
+                        selectedMode === mode
+                          ? 'border-primary bg-primary/5 shadow-md'
+                          : 'border-gray-200 hover:border-primary/40'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-0.5">
+                        <span className="font-semibold text-sm text-foreground">{MODE_DETAILS[mode].label}</span>
+                        {selectedMode === mode && (
+                          <span className="text-sm font-semibold text-primary">✓</span>
+                        )}
+                      </div>
+                      <p className="text-sm text-muted-foreground line-clamp-2 mt-1">{MODE_DETAILS[mode].summary}</p>
+                    </button>
+                  ))}
+                  <div className="text-left p-4 rounded-xl border-2 border-gray-200 bg-gray-50/50 cursor-default">
+                    <span className="font-semibold text-sm text-foreground block mb-0.5">Use via browser extension</span>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      Select text on any live website using the browser extension. The assistant generates a preview overlay
+                      so users can review and optionally apply the rewritten version.
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -305,37 +323,15 @@ export function M2_AIAssistant({ onBack, user }: M2_AIAssistantProps = {}) {
                   </div>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Mode applied: <span className="font-semibold text-foreground">{MODE_DETAILS[selectedMode].label}</span>
               </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-6 space-y-4">
-            <h2 className="text-xl font-bold text-foreground">Usability Enhancement Modes</h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-3">
-              {MODE_ORDER.map((mode) => (
-                <button
-                  key={mode}
-                  onClick={() => setSelectedMode(mode)}
-                  className={`text-left p-4 rounded-xl border-2 transition-all ${
-                    selectedMode === mode
-                      ? 'border-primary bg-primary/5 shadow-md'
-                      : 'border-gray-200 hover:border-primary/40'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-semibold text-sm text-foreground">{MODE_DETAILS[mode].label}</span>
-                    {selectedMode === mode && (
-                      <span className="text-xs font-semibold text-primary">✓</span>
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground mb-1">{MODE_DETAILS[mode].goal}</p>
-                  <p className="text-xs text-muted-foreground">{MODE_DETAILS[mode].summary}</p>
-                </button>
-              ))}
-            </div>
-          </div>
+          <p className="w-full max-w-5xl mx-auto text-base text-muted-foreground text-center px-4 py-0 -mt-6">
+            Automatically rewrite, reformat, or restyle text for clarity and comfort. These modes improve accessibility and are optimized using WCAG writing standards and plain-language corpora along with the data collected by real users.
+          </p>
         </div>
       </section>
     </div>

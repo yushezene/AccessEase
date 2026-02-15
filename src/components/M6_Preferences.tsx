@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Settings, Eye, Type, Palette, Zap, Save, RotateCw, CheckCircle2, Info, User, Plus, Trash2, Sparkles, Lightbulb, X, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowLeft, Settings, Eye, Type, Palette, Zap, Save, RotateCw, CheckCircle2, Info, User, Plus, Trash2, Lightbulb, X, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface UserPreferences {
   accessibility_preset: string;
@@ -377,22 +377,6 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
         larger_text: false,
         ai_mode: 'enhanced_readability'
       },
-      motor_accessibility: {
-        accessibility_preset: 'motor_accessibility',
-        high_contrast: true,
-        high_luminance_boost: false,
-        colorblind_deutan: false,
-        colorblind_protan: false,
-        colorblind_tritan: false,
-        readability_font: false,
-        text_spacing: false,
-        cognitive_focus: false,
-        reduced_motion: false,
-        reading_contrast_sepia: false,
-        enhanced_readability_mode: false,
-        larger_text: true,
-        ai_mode: 'enhanced_readability'
-      },
     };
 
     // Compare current prefs with each preset (excluding accessibility_preset and ai_mode for comparison)
@@ -509,14 +493,6 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
           reduced_motion: true
         });
         break;
-      case 'motor_accessibility':
-        setPreferences({
-          ...defaultPrefs,
-          accessibility_preset: presetValue,
-          larger_text: true,
-          high_contrast: true
-        });
-        break;
       default:
         setPreferences(defaultPrefs);
     }
@@ -566,11 +542,16 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
         </div>
       </header>
 
-      <section className="pt-20 pb-8 px-4">
-        <div className="container mx-auto max-w-[1360px]">
-          <div className="mb-4">
+      <section className="pt-20 pb-8 px-4 overflow-visible">
+        <div className="container mx-auto max-w-[1360px] relative overflow-visible">
+          <div className="mb-5">
             <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-1">Accessibility Preferences</h1>
-            <p className="text-sm text-muted-foreground">Customize your accessibility settings. These preferences will sync across the web platform and browser extension.</p>
+            <p className="text-lg text-muted-foreground max-w-3xl">Customize your accessibility settings. These preferences will sync across the web platform and browser extension.</p>
+          </div>
+          <div className="absolute top-0 right-4 hidden lg:flex lg:items-center lg:gap-1 pointer-events-none overflow-visible z-[35]">
+            <span className="inline-flex items-center rounded-full px-3 py-1.5 text-sm font-medium bg-primary/10 text-primary border border-primary/20 whitespace-nowrap mt-24">Preferences sync across the web</span>
+            <img src="/pref2_img.png" alt="" className="h-32 md:h-40 w-36 md:w-44 object-contain rounded-3xl block" />
+            <img src="/pref_img.png" alt="" className="h-32 md:h-40 w-36 md:w-44 object-contain rounded-3xl block" />
           </div>
 
           {/* Tab Navigation */}
@@ -598,7 +579,7 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
           {recommendations.length > 0 && (
             <div className="bg-gradient-to-r from-primary/10 to-primary/5 rounded-lg shadow-md border border-primary/20 p-3 mb-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-primary" /><h2 className="text-lg font-bold text-foreground">Smart Recommendations</h2></div>
+                <div className="flex items-center gap-2"><h2 className="text-lg font-bold text-foreground">Smart Recommendations</h2></div>
                 <button onClick={() => setShowRecommendations(!showRecommendations)} className="text-xs text-primary hover:text-primary/80 font-semibold">{showRecommendations ? 'Hide' : 'Show'} ({recommendations.length})</button>
             </div>
               {showRecommendations && (
@@ -670,8 +651,7 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
                       { value: 'none', label: 'None' },
                       { value: 'enhanced_visibility', label: 'Enhanced Visibility' },
                       { value: 'reading_support', label: 'Reading Support' },
-                      { value: 'focus_mode', label: 'Focus Mode' },
-                      { value: 'motor_accessibility', label: 'Motor Accessibility' }
+                      { value: 'focus_mode', label: 'Focus Mode' }
                     ].map((preset) => (
                       <button key={preset.value} onClick={() => applyPreset(preset.value)} className={`px-3 py-2 rounded-lg border-2 transition-all text-sm font-semibold ${preferences.accessibility_preset === preset.value ? 'border-primary bg-primary/10 text-primary' : 'border-gray-400 hover:border-primary/50'}`}>{preset.label}</button>
                     ))}
@@ -926,7 +906,6 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
             </div>
           </div>
           )}
-          <div className="text-center pt-2"><div className="text-sm text-muted-foreground">Preferences sync across devices</div></div>
         </div>
       </section>
 

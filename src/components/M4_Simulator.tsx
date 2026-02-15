@@ -37,7 +37,7 @@ const conditions: Condition[] = [
   // Color & Visibility
   { 
     id: 'protanopia', 
-    name: 'Protanopia (Red-Blind)', 
+    name: 'Red color difference', 
     category: 'color', 
     description: 'Red color blindness simulation', 
     learnContent: { 
@@ -54,7 +54,7 @@ const conditions: Condition[] = [
   },
   { 
     id: 'deuteranopia', 
-    name: 'Deuteranopia (Green-Blind)', 
+    name: 'Green color difference', 
     category: 'color', 
     description: 'Green color blindness simulation', 
     learnContent: { 
@@ -71,7 +71,7 @@ const conditions: Condition[] = [
   },
   { 
     id: 'tritanopia', 
-    name: 'Tritanopia (Blue-Blind)', 
+    name: 'Blue color difference', 
     category: 'color', 
     description: 'Blue color blindness simulation', 
     learnContent: { 
@@ -86,7 +86,7 @@ const conditions: Condition[] = [
       ] 
     } 
   },
-  { id: 'low-contrast', name: 'Low Contrast Sensitivity', category: 'color', description: 'Shows how reduced contrast affects visibility', learnContent: { explainer: 'When contrast is reduced, it becomes harder to distinguish between similar colors and shades. Low contrast creates significant reading barriers, especially in poor lighting conditions or for people with vision impairments. Text and UI elements become difficult to see and interact with, making navigation and reading frustrating.', checklist: ['Maintain WCAG AA contrast (4.5:1)', 'Use bold text for better visibility', 'Avoid light gray text on white backgrounds', 'Test contrast in various lighting conditions'] } },
+  { id: 'low-contrast', name: 'Low Contrast Sensitivity', category: 'clarity', description: 'Shows how reduced contrast affects visibility', learnContent: { explainer: 'When contrast is reduced, it becomes harder to distinguish between similar colors and shades. Low contrast creates significant reading barriers, especially in poor lighting conditions or for people with vision impairments. Text and UI elements become difficult to see and interact with, making navigation and reading frustrating.', checklist: ['Maintain WCAG AA contrast (4.5:1)', 'Use bold text for better visibility', 'Avoid light gray text on white backgrounds', 'Test contrast in various lighting conditions'] } },
   
   // Clarity & Focus
   { id: 'blur', name: 'Visual Blur', category: 'clarity', description: 'Shows how blurred vision affects readability', learnContent: { explainer: 'Blurred vision makes text and elements hard to read and recognize. This is common in various vision conditions, including myopia, hyperopia, astigmatism, and age-related vision changes. Blurred text requires extra effort to decipher, causes eye strain, and significantly slows down reading and navigation.', checklist: ['Use larger font sizes (16px+)', 'Increase spacing between elements', 'Use clear, simple fonts', 'Test readability with blur filters'] } },
@@ -434,24 +434,16 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
 
       <section className="pt-20 pb-16 px-4">
         <div className="container mx-auto max-w-[1360px]">
-          {/* Title */}
-          <div className="mb-6">
-            <div className="flex items-start justify-between gap-4 mb-3">
-              <div className="flex-1">
-                <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-3">
-                  Usability Simulator
-                </h1>
-                <p className="text-base text-muted-foreground max-w-3xl">
-                  Preview websites under real-world usability conditions to understand accessibility challenges
-                </p>
-              </div>
-              <button  onClick={() => setShowDisclaimerModal(true)}  className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl text-sm font-medium text-blue-800 transition-colors whitespace-nowrap flex-shrink-0"  >
-                <Info className="w-4 h-4" />
-                Educational Tool - Important Disclaimers
-              </button>
-            </div>
-            
-            {/* Color Blindness Warning */}
+          {/* Title + image */}
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6">
+            <div className="min-w-0">
+              <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-3">
+                Usability Simulator
+              </h1>
+              <p className="text-lg text-muted-foreground max-w-3xl">
+                Preview websites under real-world usability conditions to understand accessibility challenges
+              </p>
+              {/* Color Blindness Warning */}
             {colorBlindnessWarning && (
               <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 max-w-3xl mt-4 animate-slide-up">
                 <p className="text-sm text-orange-800 flex items-center gap-2">
@@ -459,14 +451,15 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                 </p>
               </div>
             )}
+            </div>
           </div>
 
+          {/* URL + Modes side by side, content vertically stacked */}
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-4 mb-4">
           {/* URL Input */}
-          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4 mb-4">
-            <label className="block text-sm font-medium text-foreground mb-1.5">Website URL</label>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex-1 min-w-[200px]">
-                <input
+          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4 flex flex-col gap-3">
+            <label className="block text-sm font-medium text-foreground">Website URL</label>
+            <input
                   type="text"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
@@ -481,10 +474,10 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                       setIsCrossOrigin(true);
                     }
                   }}
-                  placeholder="https://example.com or localhost:3000"
+                  placeholder="https://example.com"
                   className="w-full px-3 py-1.5 text-sm border-2 border-gray-400 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"
                 />
-              </div>
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => {
                   if (url) {
@@ -519,9 +512,13 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                 {comparisonMode === 'side-by-side' ? 'Single View' : 'Side-by-Side'}
               </button>
             </div>
+            <button onClick={() => setShowDisclaimerModal(true)} className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded-xl text-sm font-medium text-foreground transition-colors whitespace-nowrap w-fit mt-3">
+              <Info className="w-4 h-4" />
+              Educational Tool - Important Disclaimers
+            </button>
           </div>
-          {/* Conditions - 2 Rows Layout */}
-          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4 mb-4">
+          {/* Conditions - Accessibility Modes */}
+          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4 flex flex-col gap-4">
             <div className="flex flex-col gap-4">
               {/* First Row */}
               <div className="flex items-center gap-3 flex-wrap">
@@ -592,8 +589,9 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                   </div>
                 ))}
               </div>
-              {/* Second Row */}
-              <div className="flex items-center gap-4 flex-wrap">
+              {/* Second Row: Clarity, Reading, Motion + image */}
+              <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+              <div className="flex items-center gap-4 flex-wrap flex-1 min-w-0">
                 {groupedConditions.filter(g => g.category === 'clarity' || g.category === 'motion' || g.category === 'reading').map((group) => (
                   <div key={group.category} className="flex items-center gap-3 flex-shrink-0">
                     <h4 className="text-xs font-semibold text-muted-foreground uppercase whitespace-nowrap">
@@ -662,7 +660,12 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                   </div>
                 ))}
               </div>
+              <div className="flex-shrink-0 flex items-center justify-center lg:justify-end">
+                <img src="/sim_img.png" alt="" className="max-h-32 md:max-h-40 w-auto object-contain rounded-3xl" />
+              </div>
             </div>
+          </div>
+          </div>
           </div>
 
           {/* Preview Area - Full Width */}

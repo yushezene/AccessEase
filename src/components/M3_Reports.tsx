@@ -211,7 +211,7 @@ export function M3_Reports({ onBack, userId }: M3_ReportsProps = {}) {
           {/* Title */}
           <div className="mb-6">
             <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-2">Accessibility Reports</h1>
-            <p className="text-sm text-muted-foreground">View and download scan reports. Compare multiple scans to track improvements.</p>
+            <p className="text-lg text-muted-foreground">View and download scan reports. Compare multiple scans to track improvements.</p>
           </div>
 
           {urls.length === 0 ? (

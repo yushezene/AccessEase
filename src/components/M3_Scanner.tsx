@@ -284,19 +284,12 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
 
       <section className="pt-20 pb-16 px-4">
         <div className="container mx-auto max-w-[1360px]">
-          <div className="mb-6">
-            <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-3">WCAG 2.1 Compliance Scanner</h1>
-            <p className="text-base text-muted-foreground max-w-3xl mb-3">Automatically audit websites against WCAG 2.1 standards with actionable fixes</p>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span className="px-2.5 py-0.5 bg-primary/10 rounded-full text-foreground font-medium">✓ 18+ Technical Checks</span>
-              <span className="px-2.5 py-0.5 bg-primary/10 rounded-full text-foreground font-medium">✓ Structural Analysis</span>
-              <span className="px-2.5 py-0.5 bg-primary/10 rounded-full text-foreground font-medium">✓ Code Examples</span>
-              <span className="px-2.5 py-0.5 bg-primary/10 rounded-full text-foreground font-medium">✓ PDF Reports</span>
-            </div>
-          </div>
-
-          {/* URL Input */}
-          <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4 mb-4">
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-6">
+            <div className="min-w-0 flex-1 lg:max-w-5xl">
+              <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-3">WCAG 2.1 Compliance Scanner</h1>
+              <p className="text-lg text-muted-foreground max-w-3xl mb-3">Automatically audit websites against WCAG 2.1 standards with actionable fixes</p>
+              {/* URL Input - fits below description, beside pills+image */}
+              <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4">
             <label className="block text-sm font-medium text-foreground mb-1.5">Website URL</label>
             {(url.includes('localhost') || url.includes('127.0.0.1') || url.includes('0.0.0.0')) && (
               <div className="mb-2 p-2.5 rounded-lg bg-green-50 border border-green-200">
@@ -315,7 +308,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && handleScan()}
-                placeholder="https://example.com or localhost:3000"
+                placeholder="https://example.com"
                 className="flex-1 px-3 py-1.5 text-sm border-2 border-gray-400 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"
                 disabled={isScanning}
               />
@@ -334,6 +327,17 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                   </>
                 )}
               </button>
+            </div>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row items-start gap-2 flex-shrink-0">
+              <div className="flex flex-col gap-1.5 text-sm">
+                <span className="px-3 py-1.5 bg-primary/10 rounded-full text-foreground font-medium w-fit">✓ 18+ Technical Checks</span>
+                <span className="px-3 py-1.5 bg-primary/10 rounded-full text-foreground font-medium w-fit">✓ Structural Analysis</span>
+                <span className="px-3 py-1.5 bg-primary/10 rounded-full text-foreground font-medium w-fit">✓ Code Examples</span>
+                <span className="px-3 py-1.5 bg-primary/10 rounded-full text-foreground font-medium w-fit">✓ PDF Reports</span>
+              </div>
+              <img src="/scan_img.png" alt="" className="max-h-32 md:max-h-40 w-auto object-contain flex-shrink-0 rounded-3xl" />
             </div>
           </div>
 

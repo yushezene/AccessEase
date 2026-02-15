@@ -1,4 +1,4 @@
-import { Globe, ScanSearch, Eye, Brain, Settings, FileText, Sparkles, BookOpen, User as UserIcon } from 'lucide-react';
+import { Globe, ScanSearch, Eye, Brain, Settings, FileText, BookOpen, User as UserIcon } from 'lucide-react';
 import { User } from '../services/api';
 
 interface DashboardProps {
@@ -74,7 +74,7 @@ export function Dashboard({ user, onLogout, onNavigate }: DashboardProps) {
               {/* Welcome Section */}
               <div className="mb-8 animate-slide-up">
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
-                  <Sparkles className="w-4 h-4" />Welcome back, {user.email.split('@')[0]}
+                  Welcome back, {user.email.split('@')[0]}
                 </div>
                 <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">
                   {isDeveloper ? 'Developer Dashboard' : 'Accessibility Center'}

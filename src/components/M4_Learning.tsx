@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, BookOpen, CheckCircle2, X, ChevronRight, Award, HelpCircle, Trophy, Target, TrendingUp, Sparkles, Play, Eye, Lightbulb, Palette, Type, RotateCw, Globe, Users, AlertCircle, Code, Zap, Star, ExternalLink, Video, FileText, Link as LinkIcon, Search } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, X, ChevronRight, Award, HelpCircle, Trophy, Target, TrendingUp, Play, Eye, Lightbulb, Palette, Type, RotateCw, Globe, Users, AlertCircle, Code, Zap, Star, ExternalLink, Video, FileText, Link as LinkIcon, Search } from 'lucide-react';
 import { api } from '../services/api';
 type ConditionCategory = 'color' | 'clarity' | 'reading' | 'motion';
 interface Condition {
@@ -927,60 +927,61 @@ export function M4_Learning({ onBack, userId, initialConditionId }: M4_LearningP
       </header>
       <section className="pt-24 pb-20 px-4">
         <div className="container mx-auto max-w-[1360px]">
-          {/* Progress Dashboard */}
-          <div className="bg-white rounded-2xl shadow-sm border-2 border-gray-200 p-4 mb-6">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-bold text-foreground flex items-center gap-2"><TrendingUp className="w-4 h-4 text-primary" />Your Progress</h2>
-              {completionPercentage === 100 && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-yellow-100 text-yellow-800">
-                  <Trophy className="w-3 h-3" />
-                  <span className="text-xs font-semibold">Master Achieved!</span>
-                </div>
-              )}
+          {/* Title + Progress side by side */}
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 mb-8">
+            <div className="min-w-0 max-w-5xl">
+              <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">Accessibility Learning Center</h1>
+              <p className="text-lg text-muted-foreground max-w-3xl mb-4">Learn about accessibility challenges through empathy-driven education. Explore conditions, take quizzes, and apply best practices.</p>
+              {/* Category Filter - below description, reduced width */}
+              <div className="flex flex-wrap gap-3">
+                <button onClick={() => setSelectedCategory('all')} className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 ${selectedCategory === 'all' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-white text-foreground hover:bg-gray-50 border border-gray-400'}`}><Globe className="w-4 h-4" />All Topics</button>
+                {categories.map(cat => {
+                  const Icon = categoryIcons[cat];
+                  const categoryCount = conditions.filter(c => c.category === cat).length;
+                  const completedInCategory = conditions.filter(c => c.category === cat && progress.completed.has(c.id)).length;
+                  return (
+                    <button key={cat} onClick={() => setSelectedCategory(cat)} className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 ${selectedCategory === cat ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-white text-foreground hover:bg-gray-50 border border-gray-400'}`}><Icon className="w-4 h-4" />{categoryLabels[cat]}<span className="text-xs px-2 py-0.5 rounded-full bg-white/50">{completedInCategory}/{categoryCount}</span></button>
+                  );
+                })}
+                <button onClick={() => setSelectedCategory('search')} className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 ${selectedCategory === 'search' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-white text-foreground hover:bg-gray-50 border border-gray-400'}`}><Search className="w-4 h-4" />Search Topics</button>
+              </div>
             </div>
-            <div className="grid md:grid-cols-3 gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-                  <Target className="w-5 h-5 text-primary" />
+            <div className="flex-shrink-0 w-full lg:w-auto lg:min-w-[280px] -m-2">
+              <div className="bg-white rounded-2xl shadow-sm border-2 border-gray-200 p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-base font-bold text-foreground flex items-center gap-2"><TrendingUp className="w-4 h-4 text-primary" />Your Progress</h2>
+                  {completionPercentage === 100 && (
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-yellow-100 text-yellow-800">
+                      <Trophy className="w-3 h-3" />
+                      <span className="text-xs font-semibold">Master Achieved!</span>
+                    </div>
+                  )}
                 </div>
-                <div><p className="text-base font-bold text-foreground">{completedCount}/{totalConditions}</p><p className="text-xs text-muted-foreground">Topics Completed</p></div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center shrink-0">
-                  <Award className="w-5 h-5 text-green-600" />
-                </div>
-                <div><p className="text-base font-bold text-foreground">{averageScore}%</p><p className="text-xs text-muted-foreground">Average Quiz Score</p></div>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center shrink-0">
-                  <Sparkles className="w-5 h-5 text-blue-600" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between mb-0.5"><p className="text-xs text-muted-foreground">Overall Progress</p><p className="text-xs font-semibold text-foreground">{completionPercentage}%</p></div>
-                  <div className="w-full bg-gray-200 rounded-full h-1.5">
-                    <div 
-                      className="gradient-primary h-1.5 rounded-full transition-all duration-500"
-                      style={{ width: `${completionPercentage}%` }}
-                    />
+                <div className="flex flex-col gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                      <Target className="w-5 h-5 text-primary" />
+                    </div>
+                    <div><p className="text-base font-bold text-foreground">{completedCount}/{totalConditions}</p><p className="text-xs text-muted-foreground">Topics Completed</p></div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center shrink-0">
+                      <Award className="w-5 h-5 text-green-600" />
+                    </div>
+                    <div><p className="text-base font-bold text-foreground">{averageScore}%</p><p className="text-xs text-muted-foreground">Average Quiz Score</p></div>
+                  </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-0.5"><p className="text-xs text-muted-foreground">Overall Progress</p><p className="text-xs font-semibold text-foreground">{completionPercentage}%</p></div>
+                    <div className="w-full bg-gray-200 rounded-full h-1.5">
+                      <div 
+                        className="gradient-primary h-1.5 rounded-full transition-all duration-500"
+                        style={{ width: `${completionPercentage}%` }}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-          {/* Title */}
-          <div className="mb-8"><h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-4">Accessibility Learning Center</h1><p className="text-base text-muted-foreground max-w-3xl">Learn about accessibility challenges through empathy-driven education. Explore conditions, take quizzes, and apply best practices.</p></div>
-          {/* Category Filter */}
-          <div className="mb-8 flex flex-wrap gap-3">
-            <button onClick={() => setSelectedCategory('all')} className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 ${selectedCategory === 'all' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-white text-foreground hover:bg-gray-50 border border-gray-400'}`}><Globe className="w-4 h-4" />All Topics</button>
-            {categories.map(cat => {
-              const Icon = categoryIcons[cat];
-              const categoryCount = conditions.filter(c => c.category === cat).length;
-              const completedInCategory = conditions.filter(c => c.category === cat && progress.completed.has(c.id)).length;
-              return (
-                <button key={cat} onClick={() => setSelectedCategory(cat)} className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 ${selectedCategory === cat ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-white text-foreground hover:bg-gray-50 border border-gray-400'}`}><Icon className="w-4 h-4" />{categoryLabels[cat]}<span className="text-xs px-2 py-0.5 rounded-full bg-white/50">{completedInCategory}/{categoryCount}</span></button>
-              );
-            })}
-            <button onClick={() => setSelectedCategory('search')} className={`px-4 py-2 rounded-xl font-semibold text-sm transition-all flex items-center gap-2 ${selectedCategory === 'search' ? 'gradient-primary text-primary-foreground shadow-md' : 'bg-white text-foreground hover:bg-gray-50 border border-gray-400'}`}><Search className="w-4 h-4" />Search Topics</button>
           </div>
           {/* Conditions Grid */}
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">

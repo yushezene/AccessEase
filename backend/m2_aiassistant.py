@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any
 from datetime import datetime
+import asyncio
 import os
 import re
 from bson import ObjectId
@@ -299,19 +300,27 @@ async def rewrite_text(payload: RewriteRequest):
 
     prompt = _build_prompt(payload.text, payload.mode)
 
+    rewrite_timeout = float(os.getenv("AI_REWRITE_TIMEOUT", "90"))  # seconds
+
     try:
-        # Calculate max tokens based on input length (allow up to 3x input length for rewritten text)
-        input_tokens_estimate = len(payload.text.split()) * 1.3  # Rough estimate
-        max_tokens = max(2000, int(input_tokens_estimate * 3))  # At least 2000, or 3x input
-        
-        result = model.generate_content(
-            prompt,
-            generation_config={
-                "temperature": 0.4,
-                "top_p": 0.9,
-                "max_output_tokens": min(max_tokens, 8000)  # Cap at 8000 tokens
-            }
+        # Offload blocking Gemini call to a thread so the event loop stays responsive (Ctrl+C works).
+        # Timeout so we don't hang when Gemini is slow (e.g. morning peak).
+        input_tokens_estimate = len(payload.text.split()) * 1.3
+        max_tokens = max(2000, int(input_tokens_estimate * 3))
+        result = await asyncio.wait_for(
+            asyncio.to_thread(
+                model.generate_content,
+                prompt,
+                generation_config={
+                    "temperature": 0.4,
+                    "top_p": 0.9,
+                    "max_output_tokens": min(max_tokens, 8000)
+                }
+            ),
+            timeout=rewrite_timeout
         )
+    except asyncio.TimeoutError:
+        raise HTTPException(504, "Rewrite timed out. Please try again or use shorter text.")
     except Exception as exc:
         raise HTTPException(500, f"Gemini request failed: {exc}") from exc
 
@@ -328,18 +337,21 @@ async def rewrite_text(payload: RewriteRequest):
                 user_object_id = ObjectId(payload.user_id)
             except Exception:
                 user_object_id = payload.user_id
-            db.ai_rewrites.insert_one({
-                "user_id": user_object_id,
-                "mode": payload.mode,
-                "created_at": datetime.utcnow().isoformat(),
-                "input_length": len(payload.text),
-                "output_length": len(rewritten)
-            })
-            db.users.update_one(
-                {"_id": user_object_id},
-                {"$inc": {"usage_analytics.aiRewriteCount": 1}},
-                upsert=False
-            )
+            # Run DB writes in thread so event loop stays responsive
+            def _save_rewrite():
+                db.ai_rewrites.insert_one({
+                    "user_id": user_object_id,
+                    "mode": payload.mode,
+                    "created_at": datetime.utcnow().isoformat(),
+                    "input_length": len(payload.text),
+                    "output_length": len(rewritten)
+                })
+                db.users.update_one(
+                    {"_id": user_object_id},
+                    {"$inc": {"usage_analytics.aiRewriteCount": 1}},
+                    upsert=False
+                )
+            await asyncio.to_thread(_save_rewrite)
         except Exception:
             pass
 
@@ -427,14 +439,22 @@ async def search_topics(payload: SearchTopicsRequest):
         f"Question: {payload.query.strip()}"
     )
 
+    search_timeout = float(os.getenv("AI_SEARCH_TIMEOUT", "60"))  # seconds
     try:
-        result = model.generate_content(
-            prompt,
-            generation_config={
-                "temperature": 0.3,
-                "max_output_tokens": 4096,
-            },
+        # Offload blocking Gemini call to a thread so the event loop stays responsive (Ctrl+C works).
+        result = await asyncio.wait_for(
+            asyncio.to_thread(
+                model.generate_content,
+                prompt,
+                generation_config={
+                    "temperature": 0.3,
+                    "max_output_tokens": 4096,
+                },
+            ),
+            timeout=search_timeout
         )
+    except asyncio.TimeoutError:
+        raise HTTPException(504, "Search timed out. Please try again.")
     except Exception as exc:
         raise HTTPException(500, f"Gemini request failed: {exc}") from exc
 

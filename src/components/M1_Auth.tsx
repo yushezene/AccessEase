@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Shield, Brain, ScanSearch, Eye, Puzzle, UserCog, Sparkles, CheckCircle2, Globe, X, Mail, Lock, User as UserIcon, Menu } from 'lucide-react';
+import { Shield, Brain, ScanSearch, Eye, Puzzle, UserCog, CheckCircle2, Globe, X, Mail, Lock, User as UserIcon, Menu } from 'lucide-react';
 import { api, User } from '../services/api';
 
 const modules = [
   { icon: Shield, title: "Authentication & Role Management", desc: "Secure session management with role-based permissions for developers and general users." },
   { icon: Brain, title: "AI Accessibility Assistant", desc: "AI-powered text rewriting with readability, focus, cognitive load, and visual comfort modes." },
   { icon: ScanSearch, title: "Rule-Based Scanner", desc: "Automated WCAG 2.1 compliance auditing with severity-ranked issues and exportable reports." },
-  { icon: Eye, title: "Usability Simulator", desc: "Preview websites under real-world conditions including color blindness and motion sensitivity." },
+  { icon: Eye, title: "Usability Simulator and Learner", desc: "Simulate real-world conditions and learn about accessibility." },
   { icon: Puzzle, title: "Browser Extension", desc: "Manifest V3 extension for usability overlays, AI text rewriting, and visual enhancements." },
   { icon: UserCog, title: "Preference Manager", desc: "Create personalized accessibility profiles synced across the web platform and extension." }
 ];
@@ -83,10 +83,10 @@ export function M1_Auth({ onAuthSuccess }: M1_AuthProps) {
 
       {/* Hero */}
       <section className="pt-24 pb-20 px-4">
-        <div className="container mx-auto max-w-[1360px] grid lg:grid-cols-2 gap-12 items-center">
-          <div className="animate-slide-up">
+        <div className="container mx-auto max-w-[1360px] grid lg:grid-cols-2 gap-6 items-center">
+          <div className="animate-slide-up max-w-lg">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
-              <Sparkles className="w-4 h-4" />Context-Aware Accessibility Auditor
+              Context-Aware Accessibility Auditor
             </div>
             <h1 className="text-3xl md:text-4xl font-extrabold text-foreground leading-tight mb-6">
               Building an <span className="text-gradient">Inclusive Web</span> for Everyone
@@ -95,71 +95,17 @@ export function M1_Auth({ onAuthSuccess }: M1_AuthProps) {
               AccessEase combines AI-powered text transformation, WCAG compliance scanning, and empathy-driven simulations to make web accessibility effortless.
             </p>
           </div>
-          <div className="relative animate-slide-up" style={{ animationDelay: '200ms' }}>
-            <div className="bg-white rounded-2xl shadow-2xl border border-gray-200 p-6 relative z-10">
-              {/* Window controls */}
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-3 h-3 rounded-full bg-red-500" />
-                <div className="w-3 h-3 rounded-full bg-amber-500" />
-                <div className="w-3 h-3 rounded-full bg-green-500" />
-              </div>
-              
-              {/* URL input with scanning button */}
-              <div className="mb-4">
-                <div className="flex items-center gap-2 p-3 bg-gray-50 rounded-xl border border-gray-200">
-                  <Globe className="w-5 h-5 text-primary flex-shrink-0" />
-                  <span className="text-sm font-medium text-gray-800 flex-1">example.com</span>
-                  <span className="px-3 py-1 bg-primary/10 text-primary rounded-lg text-xs font-medium">Scanning...</span>
-                </div>
-              </div>
-              
-              {/* Progress bar */}
-              <div className="mb-4 space-y-2">
-                <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full rounded-full transition-all" 
-                    style={{ 
-                      width: '75%', 
-                      background: 'linear-gradient(to right, #14b8a6, #0d9488)',
-                      display: 'block'
-                    }}
-                  />
-                </div>
-                <div className="flex justify-between text-xs text-gray-600">
-                  <span>Checking WCAG 2.1 criteria</span>
-                  <span className="font-medium">75%</span>
-                </div>
-              </div>
-              
-              {/* Results cards */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="text-center p-4 bg-white border-2 border-red-100 rounded-xl">
-                  <p className="text-3xl font-bold text-red-500 mb-1">3</p>
-                  <p className="text-xs font-medium text-gray-600">Errors</p>
-                </div>
-                <div className="text-center p-4 bg-white border-2 border-amber-100 rounded-xl">
-                  <p className="text-3xl font-bold text-amber-500 mb-1">8</p>
-                  <p className="text-xs font-medium text-gray-600">Warnings</p>
-                </div>
-                <div className="text-center p-4 bg-white border-2 border-primary/20 rounded-xl">
-                  <p className="text-3xl font-bold text-primary mb-1">42</p>
-                  <p className="text-xs font-medium text-gray-600">Passed</p>
-                </div>
-              </div>
-            </div>
-            
-            {/* Decorative shapes */}
-            <div className="absolute -top-4 -right-4 w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-primary/80 shadow-lg opacity-20 animate-float" />
-            <div className="absolute -bottom-4 -left-4 w-16 h-16 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 shadow-lg opacity-20 animate-float" style={{ animationDelay: '1s' }} />
+          <div className="relative animate-slide-up -m-2 lg:-m-4 ml-2 lg:ml-4" style={{ animationDelay: '200ms' }}>
+            <img src="/land_img.png" alt="Accessibility audit preview" className="w-full max-w-2xl mx-auto rounded-3xl shadow-2xl object-contain" />
           </div>
         </div>
       </section>
 
       {/* Modules */}
-      <section id="modules" className="pt-5 pb-20 px-4 bg-secondary/30">
+      <section id="modules" className="pt-0 pb-6 px-4 bg-secondary/30 -mt-4">
         <div className="container mx-auto max-w-[1360px]">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">Comprehensive Accessibility Toolkit</h2>
+          <div className="text-center mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-2">Comprehensive Accessibility Toolkit</h2>
             <p className="text-muted-foreground max-w-3xl mx-auto">Integrated modules working together to audit, simulate, and enhance web accessibility.</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -214,7 +160,7 @@ export function M1_Auth({ onAuthSuccess }: M1_AuthProps) {
                    <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-md"><UserIcon className="w-5 h-5 text-primary-foreground" /></div>
                    <h2 className="text-2xl font-bold text-foreground">{mode === 'login' ? 'Welcome Back' : 'Create Account'}</h2>
                  </div>
-                <p className="text-muted-foreground mb-6">{mode === 'login' ? 'Sign in to access your tools' : 'Join AccessEase to start auditing'}</p>
+                <p className="text-muted-foreground mb-6">{mode === 'login' ? 'Sign in to access your tools' : 'Join AccessEase'}</p>
                 {error && <div className="mb-4 p-3 bg-destructive/10 border border-destructive/20 text-destructive rounded-xl text-sm">{error}</div>}
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div>
