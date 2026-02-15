@@ -4,10 +4,8 @@ from pymongo import MongoClient
 from bson import ObjectId
 from typing import Optional, Dict, Any
 from pydantic import BaseModel
-
 # This will be injected from main.py
 db = None
-
 def init_learning_module(database):
     """Initialize the learning module with database connection"""
     global db

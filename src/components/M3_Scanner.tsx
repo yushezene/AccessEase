@@ -288,7 +288,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
             <div className="min-w-0 flex-1 lg:max-w-5xl">
               <h1 className="text-3xl md:text-4xl font-extrabold text-foreground mb-3">WCAG 2.1 Compliance Scanner</h1>
               <p className="text-lg text-muted-foreground max-w-3xl mb-3">Automatically audit websites against WCAG 2.1 standards with actionable fixes</p>
-              {/* URL Input - fits below description, beside pills+image */}
+              {/* URL Input*/}
               <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4">
             <label className="block text-sm font-medium text-foreground mb-1.5">Website URL</label>
             {(url.includes('localhost') || url.includes('127.0.0.1') || url.includes('0.0.0.0')) && (
@@ -310,13 +310,11 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                 onKeyPress={(e) => e.key === 'Enter' && handleScan()}
                 placeholder="https://example.com"
                 className="flex-1 px-3 py-1.5 text-sm border-2 border-gray-400 rounded-xl focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-foreground"
-                disabled={isScanning}
-              />
+                disabled={isScanning}/>
               <button
                 onClick={handleScan}
                 disabled={isScanning || !url.trim()}
-                className="px-4 py-1.5 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-              >
+                className="px-4 py-1.5 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                 {isScanning ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />Scanning...
@@ -362,7 +360,6 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
               </div>
             </div>
           )}
-
           {/* Scan Results */}
           {scanResult && (
             <div className="space-y-4">
@@ -398,14 +395,12 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                     );
                   })}
                 </div>
-
                 <div className="flex gap-2">
                   <button onClick={handleExportPDF} className="px-3 py-1.5 gradient-primary text-primary-foreground rounded-xl font-semibold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2">
                     <Download className="w-4 h-4" />Export PDF Report
                   </button>
                 </div>
               </div>
-
               {/* Filters */}
               <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-3">
                 <div className="flex flex-wrap gap-2 items-center">
@@ -413,12 +408,9 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                     <div className="relative">
                       <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
+                        type="text"  value={searchQuery}  onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Search issues by type, message, or WCAG criteria..."
-                        className="w-full pl-9 pr-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
-                      />
+                        className="w-full pl-9 pr-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" />
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -426,8 +418,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                     <select
                       value={selectedCategory}
                       onChange={(e) => setSelectedCategory(e.target.value as IssueCategory | 'all')}
-                      className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
-                    >
+                      className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none">
                       <option value="all">All Categories</option>
                       {Object.entries(categoryLabels).map(([key, label]) => (
                         <option key={key} value={key}>{label}</option>
@@ -439,8 +430,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                     <select
                       value={selectedSeverity}
                       onChange={(e) => setSelectedSeverity(e.target.value as Severity | 'all')}
-                      className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none"
-                    >
+                      className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none" >
                       <option value="all">All Severities</option>
                       {Object.keys(severityColors).map(severity => (
                         <option key={severity} value={severity}>{severity.charAt(0).toUpperCase() + severity.slice(1)}</option>
@@ -454,14 +444,10 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                         setSelectedCategory('all');
                         setSelectedSeverity('all');
                       }}
-                      className="px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Clear Filters
-                    </button>
+                      className="px-3 py-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">Clear Filters</button>
                   )}
                 </div>
               </div>
-
               {/* Issues List */}
               <div className="bg-white rounded-2xl shadow-md border border-gray-400 p-4">
                 <div className="flex items-center justify-between mb-3">
@@ -488,8 +474,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                       return (
                         <div
                           key={groupKey}
-                          className={`rounded-xl border-2 overflow-hidden ${severityColors[group.severity]}`}
-                        >
+                          className={`rounded-xl border-2 overflow-hidden ${severityColors[group.severity]}`}>
                           {/* Group Header */}
                           <div className="p-3">
                             <div className="flex items-start gap-2 mb-2">
@@ -514,8 +499,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                                 <div
                                   key={issue.id}
                                   onClick={() => setSelectedIssue(issue)}
-                                  className="p-2 bg-white/40 rounded-lg cursor-pointer hover:bg-white/60 transition-colors border border-white/30"
-                                >
+                                  className="p-2 bg-white/40 rounded-lg cursor-pointer hover:bg-white/60 transition-colors border border-white/30"  >
                                   <div className="flex items-start justify-between">
                                     <div className="flex-1 min-w-0">
                                       {!isExpanded && hasMore && idx === displayCount - 1 && (
@@ -540,8 +524,7 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                               {hasMore && (
                                 <button
                                   onClick={() => toggleGroup(groupKey)}
-                                  className="text-xs font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1"
-                                >
+                                  className="text-xs font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1" >
                                   {isExpanded ? (
                                     <>Show less <ChevronRight className="w-3 h-3 rotate-90" /></>
                                   ) : (
@@ -550,11 +533,8 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                                 </button>
                               )}
                               <button
-                                onClick={() => setSelectedIssue(group.issues[0])}
-                                className="text-xs font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1 ml-auto"
-                              >
-                                View details & recommendations <ChevronRight className="w-3 h-3" />
-                              </button>
+                                onClick={() => setSelectedIssue(group.issues[0])}  className="text-xs font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1 ml-auto">
+                                View details & recommendations <ChevronRight className="w-3 h-3" /> </button>
                             </div>
                           </div>
                         </div>
@@ -571,7 +551,6 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
               </div>
             </div>
           )}
-
           {/* Issue Detail Modal */}
           {selectedIssue && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -613,11 +592,8 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-semibold text-red-600">Before</span>
                             <button
-                              onClick={() => navigator.clipboard.writeText(selectedIssue.beforeCode || '')}
-                              className="px-2 py-0.5 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors border border-red-300"
-                            >
-                              Copy
-                            </button>
+                              onClick={() => navigator.clipboard.writeText(selectedIssue.beforeCode || '')}  className="px-2 py-0.5 text-xs bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors border border-red-300" >
+                              Copy</button>
                           </div>
                           <pre className="text-xs bg-gray-900 text-gray-100 border-2 border-red-500/30 rounded-lg p-3 overflow-x-auto font-mono shadow-lg"><code>{selectedIssue.beforeCode}</code></pre>
                         </div>
@@ -625,18 +601,14 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-xs font-semibold text-green-600">After</span>
                             <button
-                              onClick={() => navigator.clipboard.writeText(selectedIssue.afterCode || '')}
-                              className="px-2 py-0.5 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors border border-green-300"
-                            >
-                              Copy
-                            </button>
+                              onClick={() => navigator.clipboard.writeText(selectedIssue.afterCode || '')}  className="px-2 py-0.5 text-xs bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors border border-green-300">
+                              Copy</button>
                           </div>
                           <pre className="text-xs bg-gray-900 text-gray-100 border-2 border-green-500/30 rounded-lg p-3 overflow-x-auto font-mono shadow-lg"><code>{selectedIssue.afterCode}</code></pre>
                         </div>
                       </div>
                     </div>
                   )}
-                  
                   <div className="bg-white border-2 border-gray-200 rounded-xl p-3 shadow-sm">
                     <div className="flex items-center gap-2 mb-1.5">
                       <AlertCircle className="w-4 h-4 text-primary" />

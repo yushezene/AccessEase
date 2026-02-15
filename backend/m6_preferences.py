@@ -5,8 +5,7 @@ from bson import ObjectId
 from typing import Optional, Dict, Any
 from pydantic import BaseModel
 from datetime import datetime
-
-# This will be injected from main.py
+# from main.py
 db = None
 get_default_preferences = None
 

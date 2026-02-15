@@ -1,4 +1,4 @@
-/* --- ACCESSEASE COMPREHENSIVE ACCESSIBILITY STYLES --- */
+/*  ACCESSEASE COMPREHENSIVE ACCESSIBILITY STYLES  */
 html[data-accessease-exclude],
 body[data-accessease-exclude],
 html[data-accessease-exclude] *,
@@ -44,7 +44,7 @@ body[data-accessease-exclude][class*="a11y-"] * {
     font-weight: inherit !important;
 }
 
-/* --- OVERFLOW FIXES FOR VISUAL MODES --- */
+/*  OVERFLOW FIXES FOR VISUAL MODES  */
 html[class*="a11y-"],
 body[class*="a11y-"] {
     overflow-x: hidden !important;
@@ -67,7 +67,7 @@ body[class*="a11y-"] {
     transform: translateZ(0) !important; /* Create new stacking context without breaking layout */
     will-change: filter !important; /* Optimize filter rendering */
 }
-/* --- 0.1. UI PROTECTION (Prevent filters from affecting UI controls) --- */
+/*  0.1. UI PROTECTION (Prevent filters from affecting UI controls)  */
 [data-accessease-ui],
 [data-accessease-ui] *,
 .accessease-toggle-container,
@@ -105,7 +105,7 @@ body[class*="a11y-"] * img {
     filter: none !important;
     isolation: isolate !important;
 }
-/* --- 1. CORE UTILITIES --- */
+/*  1. CORE UTILITIES  */
 /* Styles for text elements that need typographic adjustments */
 .a11y-text-styles * {
     /* Apply common best practices to ALL text modes */
@@ -114,15 +114,15 @@ body[class*="a11y-"] * img {
     text-decoration: none !important;      
 }
 
-/* --- 2. TEXT REFORMATTING MODES --- */
+/*  2. TEXT REFORMATTING MODES  */
 /* Presets work by combining individual mode classes */
-/* --- Text Spacing Only --- */
+/*  Text Spacing Only  */
 .a11y-text-spacing * {
     line-height: 1.4 !important;            
     letter-spacing: 0.08em !important;      
     word-spacing: 0.12em !important;       
 }
-/* --- Readability Font Mode (Optimized) --- */
+/*  Readability Font Mode (Optimized)  */
 /*Sans-serif fonts are easier to read on screens; system fonts reduce cognitive effort. */
 .a11y-opendyslexic-font p,
 .a11y-opendyslexic-font li,
@@ -133,13 +133,13 @@ body[class*="a11y-"] * img {
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
     font-feature-settings: "liga" 1 !important;
 }
-/* --- Text Spacing Only --- */
+/*  Text Spacing Only  */
 .a11y-text-spacing-only * {
     line-height: 1.4 !important;
     letter-spacing: 0.08em !important;
     word-spacing: 0.12em !important;
 }
-/* --- Cognitive Focus Mode (works standalone or as part of presets) --- */
+/*  Cognitive Focus Mode (works standalone or as part of presets)  */
 .a11y-cognitive-focus * {
     font-family: Verdana, sans-serif !important; /* Clean, standard */
     transition: none !important;
@@ -208,7 +208,7 @@ html.a11y-cognitive-focus [role="complementary"] {
     opacity: 0.4 !important;
 }
 
-/* --- Text Spacing Comfort (Reading Comfort Preset) --- */
+/*  Text Spacing Comfort (Reading Comfort Preset)  */
 .a11y-text-spacing-comfort * {
     line-height: 1.7 !important;
     letter-spacing: 0.05em !important;
@@ -216,8 +216,8 @@ html.a11y-cognitive-focus [role="complementary"] {
     font-size: 100% !important; /* Prevent font size increase */
 }
 
-/* --- 3. VISUAL FILTERS & CONTRAST MODES --- */
-/* --- High Contrast Mode (Visibility Enhancement Mode) --- */
+/*  3. VISUAL FILTERS & CONTRAST MODES  */
+/*  High Contrast Mode (Visibility Enhancement Mode)  */
 /* Presets now use individual mode classes, so only individual mode selectors are needed */
 body.a11y-high-contrast:not(:has(img)),
 html.a11y-high-contrast:not(:has(img)) {
@@ -358,7 +358,7 @@ body.a11y-high-contrast label {
     font-weight: 500 !important;
 }
 
-/* --- Reading Contrast (Sepia/Book) Mode (Reading Comfort Preset) --- */
+/*  Reading Contrast (Sepia/Book) Mode (Reading Comfort Preset)  */
 .a11y-preset-sepia,
 .a11y-reading-contrast-sepia {
     filter: sepia(25%) brightness(98%) contrast(102%) !important;
@@ -449,7 +449,7 @@ html.a11y-reading-contrast-sepia [id*="image"] {
     filter: none !important;
     isolation: isolate !important;
 }
-/* --- High Luminance/Boost Mode (Balanced Brightness Mode) --- */
+/*  High Luminance/Boost Mode (Balanced Brightness Mode)  */
 .a11y-preset-luminance-boost,
 .a11y-high-luminance-boost {
     filter: brightness(105%) contrast(105%) !important; 
@@ -566,7 +566,7 @@ body.a11y-preset-luminance-boost .text-gray-500,
 body.a11y-high-luminance-boost .text-gray-500 {
     color: #000000 !important;
 }
-/* --- Low Luminance/Dim Mode (ADHD / Cognitive Preset Sub-setting) --- */
+/*  Low Luminance/Dim Mode (ADHD / Cognitive Preset Sub-setting)  */
 /* Reduces overall screen brightness for photophobia or migraine sufferers. */
 .a11y-preset-luminance-dim {
     filter: brightness(0.6) !important;
@@ -576,7 +576,7 @@ body.a11y-preset-luminance-dim,
 html.a11y-preset-luminance-dim {
     filter: brightness(0.6) !important;
 }
-/* --- 4. PERCEPTUAL FILTERS (COLOR BLINDNESS / MOTION) --- */
+/*  4. PERCEPTUAL FILTERS (COLOR BLINDNESS / MOTION)  */
 /* Global clarity boost (non-destructive, no full-page recolor) */
 body.a11y-color-clarity,
 html.a11y-color-clarity {
@@ -674,7 +674,7 @@ html.a11y-color-clarity [class*="legend"] {
     border: 1px solid rgba(0, 0, 0, 0.25) !important;
     padding: 0.25rem !important;
 }
-/* --- Reduced Motion Mode (ADHD / Cognitive Preset) --- */
+/*  Reduced Motion Mode (ADHD / Cognitive Preset)  */
 /* Overrides ALL animations and scrolling to prevent motion sickness and distraction. */
 .a11y-preset-motion-reduce *,
 .a11y-reduced-motion * {
@@ -695,7 +695,7 @@ html.a11y-color-clarity [class*="legend"] {
 }
 /* Presets work by combining individual mode classes */
 
-/* --- 6. INCREMENT FONT SIZE MODE (WCAG-Aligned) --- */
+/*  6. INCREMENT FONT SIZE MODE (WCAG-Aligned)  */
 /* Level 1: Large (112.5% - WCAG 2.1 AA recommendation) */
 html.a11y-larger-text,
 body.a11y-larger-text {
@@ -709,7 +709,6 @@ body.a11y-larger-text-vlarge {
 }
 
 /* Exclude code blocks, preformatted text, SVGs, and icons from scaling */
-/* These elements should maintain their original size for readability and layout */
 .a11y-larger-text pre,
 .a11y-larger-text code,
 .a11y-larger-text svg,
@@ -750,7 +749,7 @@ body.a11y-larger-text-vlarge {
     line-height: 1.5 !important; /* Maintain comfortable reading line-height */
 }
 
-/* --- 7. LEGACY SUPPORT --- */
+/*  7. LEGACY SUPPORT  */
 /* Legacy dyslexia_mode - maps to opendyslexic + text_spacing */
 .a11y-dyslexia-mode * {
     font-family: "OpenDyslexic", "Lexend", Arial, sans-serif !important;

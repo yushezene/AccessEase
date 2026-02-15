@@ -1,7 +1,6 @@
 // AccessEase2 Extension Popup Script
 const API_BASE = 'http://localhost:8000';
 const DASHBOARD_URL = 'http://localhost:5173'; // AccessEase web app URL
-// DOM elements
 const authSection = document.getElementById('authSection');
 const userSection = document.getElementById('userSection');
 const emailInput = document.getElementById('emailInput');

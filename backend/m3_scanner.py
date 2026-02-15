@@ -15,10 +15,8 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
-
-# This will be injected from main.py
+# from main.py
 db = None
-
 def init_scanner_module(database):
     """Initialize the scanner module with database connection"""
     global db

@@ -181,7 +181,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
         cId !== id && ['protanopia', 'deuteranopia', 'tritanopia'].includes(cId)
       );
     
-    // If trying to enable a color blindness condition while another is active
+    // If trying to enable a color condition while another is active
     if (isColorBlindness && !activeConditions.has(id) && hasOtherColorBlindness) {
       setColorBlindnessWarning('Only one color blindness condition can be active at a time. Please disable the current one first.');
       setTimeout(() => setColorBlindnessWarning(null), 4000);
@@ -192,7 +192,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
     if (newSet.has(id)) {
       newSet.delete(id);
     } else {
-      // If enabling a color blindness condition, remove all other color blindness conditions
+      // If enabling a color condition, remove all other color conditions
       if (isColorBlindness) {
         ['protanopia', 'deuteranopia', 'tritanopia'].forEach(cbId => {
           if (cbId !== id) newSet.delete(cbId);
@@ -212,8 +212,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
   };
 
   // - Based on common RGB approximation matrices used in web accessibility tools
-  // - True color blindness simulation requires LMS color space conversion  (Brettel et al. 1997, Machado et al. 2009)
-  // - Protanopia (red-blind): ~1% of males - Deuteranopia (green-blind): ~1% of males   - Tritanopia (blue-blind): ~0.003% of population (very rare)
+  // - True color blindness simulation requires LMS color space conversion 
   // Matrix format: 4 rows × 5 columns (R, G, B, A, offset) = 20 values
   const colorBlindnessMatrices = {
     protanopia: '0.567 0.433 0 0 0 0.558 0.442 0 0 0 0 0.242 0.758 0 0 0 0 0 1 0',
@@ -301,7 +300,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
         `;
       }
       
-      // Reading difficulty (dyslexia) 
+      // Reading difficulty 
       if (activeConditions.has('reading_difficulty')) {
         css += `
           body, body *, p, span, div, h1, h2, h3, h4, h5, h6, a, button, input, textarea, select, li, td, th {
@@ -389,7 +388,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
       setIsCrossOrigin(true);
     }
     // Also inject when conditions change (for already loaded iframe)
-    const timeoutId = setTimeout(() => {      // Use a small delay to ensure iframe is ready
+    const timeoutId = setTimeout(() => {      
       try {
         if (iframe.contentDocument?.readyState === 'complete') {
           injectStyles();
@@ -868,7 +867,6 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
               </div>
             </div>
           )}
-
           {/* Learn Panel */}
           {showLearn && selectedCondition && (
             <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

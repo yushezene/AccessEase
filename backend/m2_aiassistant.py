@@ -7,7 +7,6 @@ import asyncio
 import os
 import re
 from bson import ObjectId
-
 try:
     import google.generativeai as genai
 except ImportError:  # pragma: no cover - handled at runtime
@@ -18,7 +17,7 @@ try:
 except ImportError:  # pragma: no cover - handled at runtime
     load_workbook = None
 
-# This will be injected from main.py
+# from main.py
 db = None
 
 router = APIRouter(prefix="/ai", tags=["AI Accessibility Assistant"])

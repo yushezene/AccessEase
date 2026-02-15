@@ -140,33 +140,27 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
     const hasVisualFeatures = preferences.high_contrast || preferences.high_luminance_boost;
     const hasFocusFeatures = preferences.cognitive_focus || preferences.reduced_motion;
     const hasReadingFeatures = preferences.enhanced_readability_mode || preferences.reading_contrast_sepia;
-    
     // If user has multiple text-related settings -> suggest Reading Profile
     if ((hasTextFeatures && !preferences.enhanced_readability_mode) || (analytics && (analytics.textResizeCount > 5 || analytics.largerTextUsage > 3))) {
       recs.push({ type: 'profile', title: 'Reading Profile', description: 'You use text enhancements. Reading profile optimizes all reading settings.', action: () => { applyPreset('reading_support'); setShowRecommendations(false); }, confidence: 'high' });
     }
-    
     // If user has visual settings but not full profile -> suggest Enhanced Visibility
     if ((hasVisualFeatures && !preferences.high_luminance_boost) || (analytics && analytics.highContrastUsage > 5)) {
       recs.push({ type: 'profile', title: 'Enhanced Visibility Profile', description: 'You use visual enhancements. This profile optimizes all visibility settings.', action: () => { applyPreset('enhanced_visibility'); setShowRecommendations(false); }, confidence: 'medium' });
     }
-    
     // If user has focus settings -> suggest Focus Mode
     if ((hasFocusFeatures && !preferences.cognitive_focus) || (analytics && analytics.reducedMotionUsage > 3)) {
       recs.push({ type: 'profile', title: 'Focus Mode Profile', description: 'You prefer reduced distractions. Focus Mode optimizes focus settings.', action: () => { applyPreset('focus_mode'); setShowRecommendations(false); }, confidence: 'medium' });
     }
-    
     // If AI mode is not optimized for reading but user has reading features
     if (preferences.ai_mode !== 'enhanced_readability' && hasReadingFeatures) {
       recs.push({ type: 'mode', title: 'Enhanced Readability Mode', description: 'Switch AI mode to Enhanced Readability for better text processing.', action: () => { updatePreference('ai_mode', 'enhanced_readability'); setShowRecommendations(false); }, confidence: 'high' });
     }
-    
     // If user has many individual settings enabled -> suggest creating a profile
     const enabledCount = Object.values(preferences).filter(v => v === true).length;
     if (enabledCount > 3 && activeProfileId === null && preferences.accessibility_preset === 'none') {
       recs.push({ type: 'profile', title: 'Save as Profile', description: `You have ${enabledCount} settings enabled. Save them as a custom profile for quick access.`, action: () => { setShowProfileModal(true); setShowRecommendations(false); }, confidence: 'medium' });
     }
-    
     // If analytics show high AI usage
     if (analytics && analytics.aiRewriteCount > 10 && preferences.ai_mode !== 'enhanced_readability') {
       recs.push({ type: 'mode', title: 'Enhanced Readability Mode', description: 'You use AI rewriting often. Enhanced Readability mode is optimized for this.', action: () => { updatePreference('ai_mode', 'enhanced_readability'); setShowRecommendations(false); }, confidence: 'high' });
@@ -378,7 +372,6 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
         ai_mode: 'enhanced_readability'
       },
     };
-
     // Compare current prefs with each preset (excluding accessibility_preset and ai_mode for comparison)
     for (const [presetName, presetConfig] of Object.entries(presets)) {
       let matches = true;
@@ -447,7 +440,6 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
     
     // Preserve current AI mode when applying presets
     const currentAiMode = preferences.ai_mode;
-    
     const defaultPrefs: UserPreferences = {
       accessibility_preset: presetValue,
       high_contrast: false,
@@ -797,27 +789,11 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
                               <input type="checkbox" checked={isChecked} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
                               <div 
                                 className="w-8 h-4 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 transition-all relative"
-                                style={{
-                                  filter: 'none !important',
-                                  backgroundColor: isChecked ? '#4f46e5' : '#9ca3af',
-                                  border: isChecked ? '1px solid #4338ca' : '1px solid #6b7280',
-                                  position: 'relative',
-                                  isolation: 'isolate'
-                                }}
-                              >
+                                style={{ filter: 'none !important', backgroundColor: isChecked ? '#4f46e5' : '#9ca3af', border: isChecked ? '1px solid #4338ca' : '1px solid #6b7280', position: 'relative', isolation: 'isolate'  }}>
                                 <div 
                                   className="absolute top-[2px] rounded-full transition-transform shadow-sm"
-                                  style={{
-                                    filter: 'none !important',
-                                    transform: isChecked ? 'translateX(16px)' : 'translateX(2px)',
-                                    border: '1px solid #9ca3af',
-                                    backgroundColor: '#ffffff',
-                                    width: '12px',
-                                    height: '12px',
-                                    left: '0',
-                                    isolation: 'isolate'
-                                  }}
-                                ></div>
+                                  style={{ filter: 'none !important',transform: isChecked ? 'translateX(16px)' : 'translateX(2px)', border: '1px solid #9ca3af', backgroundColor: '#ffffff', width: '12px',height: '12px', left: '0',isolation: 'isolate'
+                                  }}></div>
                               </div>
                           </label>
                         </div>
@@ -853,27 +829,11 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
                               <input type="checkbox" checked={isChecked} onChange={(e) => updatePreference(key as keyof UserPreferences, e.target.checked)} className="sr-only peer" />
                               <div 
                                 className="w-8 h-4 rounded-full peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/20 transition-all relative"
-                                style={{
-                                  filter: 'none !important',
-                                  backgroundColor: isChecked ? '#4f46e5' : '#9ca3af',
-                                  border: isChecked ? '1px solid #4338ca' : '1px solid #6b7280',
-                                  position: 'relative',
-                                  isolation: 'isolate'
-                                }}
-                              >
+                                style={{ filter: 'none !important', backgroundColor: isChecked ? '#4f46e5' : '#9ca3af', border: isChecked ? '1px solid #4338ca' : '1px solid #6b7280', position: 'relative', isolation: 'isolate'  }}>
                                 <div 
                                   className="absolute top-[2px] rounded-full transition-transform shadow-sm"
-                                  style={{
-                                    filter: 'none !important',
-                                    transform: isChecked ? 'translateX(16px)' : 'translateX(2px)',
-                                    border: '1px solid #9ca3af',
-                                    backgroundColor: '#ffffff',
-                                    width: '12px',
-                                    height: '12px',
-                                    left: '0',
-                                    isolation: 'isolate'
-                                  }}
-                                ></div>
+                                  style={{ filter: 'none !important',transform: isChecked ? 'translateX(16px)' : 'translateX(2px)',  border: '1px solid #9ca3af', backgroundColor: '#ffffff', width: '12px', height: '12px', left: '0', isolation: 'isolate'
+                                  }} ></div>
                               </div>
                           </label>
                         </div>
