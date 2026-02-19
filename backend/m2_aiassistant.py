@@ -17,6 +17,30 @@ try:
 except ImportError:  # pragma: no cover - handled at runtime
     load_workbook = None
 
+# Optional cognitive-load predictor (best-effort import)
+_predict_cognitive_load = None
+for _imp in (
+    "from .cognitive_model_inference import predict_cognitive_load as _predict_cognitive_load",
+    "from cognitive_model_inference import predict_cognitive_load as _predict_cognitive_load",
+    "from backend.cognitive_model_inference import predict_cognitive_load as _predict_cognitive_load",
+):
+    try:
+        exec(_imp)
+        break
+    except Exception:
+        _predict_cognitive_load = None
+
+
+def _append_debug_log(line: str) -> None:
+    """Append a short debug line to backend/debug.log (best-effort)."""
+    try:
+        log_path = os.path.join(os.path.dirname(__file__), "debug.log")
+        with open(log_path, "a", encoding="utf-8") as fh:
+            fh.write(f"{datetime.utcnow().isoformat()} {line}\n")
+    except Exception:
+        # Never raise logging errors
+        pass
+
 # from main.py
 db = None
 
@@ -33,6 +57,9 @@ class RewriteResponse(BaseModel):
     mode: str
     timestamp: str
     insights_used: Optional[str] = None
+    original_score: Optional[float] = None
+    new_score: Optional[float] = None
+    improvement_percent: Optional[float] = None
 
 
 class SearchTopicsRequest(BaseModel):
@@ -297,6 +324,16 @@ async def rewrite_text(payload: RewriteRequest):
     model_name = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
     model = genai.GenerativeModel(model_name)
 
+    # Attempt to score original text if predictor available
+    original_score = None
+    if _predict_cognitive_load is not None:
+        try:
+            original_score = float(_predict_cognitive_load(payload.text))
+            _append_debug_log(f"USER:{payload.user_id or 'anon'} MODE:{payload.mode} ORIGINAL_UO_SCORE:{original_score}")
+        except Exception as e:
+            original_score = None
+            _append_debug_log(f"USER:{payload.user_id or 'anon'} MODE:{payload.mode} ORIGINAL_UO_SCORE:ERROR {e}")
+
     prompt = _build_prompt(payload.text, payload.mode)
 
     rewrite_timeout = float(os.getenv("AI_REWRITE_TIMEOUT", "90"))  # seconds
@@ -354,12 +391,30 @@ async def rewrite_text(payload: RewriteRequest):
         except Exception:
             pass
 
+    # Attempt to score rewritten text and compute improvement
+    new_score = None
+    improvement = None
+    if _predict_cognitive_load is not None:
+        try:
+            new_score = float(_predict_cognitive_load(rewritten))
+            if original_score is not None and original_score != 0:
+                improvement = ((original_score - new_score) / abs(original_score)) * 100
+                improvement = round(float(improvement), 2)
+            _append_debug_log(f"USER:{payload.user_id or 'anon'} MODE:{payload.mode} NEW_UO_SCORE:{new_score} UO_IMPROVEMENT:{improvement}")
+        except Exception as e:
+            new_score = None
+            improvement = None
+            _append_debug_log(f"USER:{payload.user_id or 'anon'} MODE:{payload.mode} NEW_UO_SCORE:ERROR {e}")
+
     return RewriteResponse(
         rewritten=rewritten,
         original=payload.text,
         mode=payload.mode,
         timestamp=datetime.utcnow().isoformat(),
-        insights_used=SURVEY_INSIGHTS
+        insights_used=SURVEY_INSIGHTS,
+        original_score=original_score,
+        new_score=new_score,
+        improvement_percent=improvement
     )
 
 

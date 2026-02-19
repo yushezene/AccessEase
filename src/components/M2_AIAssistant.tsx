@@ -134,6 +134,9 @@ export function M2_AIAssistant({ onBack, user }: M2_AIAssistantProps = {}) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [originalScore, setOriginalScore] = useState<number | null>(null);
+  const [newScore, setNewScore] = useState<number | null>(null);
+  const [improvementPercent, setImprovementPercent] = useState<number | null>(null);
 
   const handleRewrite = async () => {
     if (!originalText.trim()) {
@@ -145,6 +148,9 @@ export function M2_AIAssistant({ onBack, user }: M2_AIAssistantProps = {}) {
     setError(null);
     setSuccessMessage(null);
     setRewrittenText('');
+    setOriginalScore(null);
+    setNewScore(null);
+    setImprovementPercent(null);
 
     try {
       const response = await fetch(`${API_BASE}/ai/rewrite`, {
@@ -164,6 +170,9 @@ export function M2_AIAssistant({ onBack, user }: M2_AIAssistantProps = {}) {
 
       const data = await response.json();
       setRewrittenText(data.rewritten || '');
+      setOriginalScore(typeof data.original_score === 'number' ? data.original_score : null);
+      setNewScore(typeof data.new_score === 'number' ? data.new_score : null);
+      setImprovementPercent(typeof data.improvement_percent === 'number' ? data.improvement_percent : null);
       setSuccessMessage('Rewritten text generated successfully.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to rewrite text. Check backend setup.');
@@ -187,6 +196,9 @@ export function M2_AIAssistant({ onBack, user }: M2_AIAssistantProps = {}) {
     setRewrittenText('');
     setError(null);
     setSuccessMessage(null);
+    setOriginalScore(null);
+    setNewScore(null);
+    setImprovementPercent(null);
   };
 
   return (
@@ -312,6 +324,20 @@ export function M2_AIAssistant({ onBack, user }: M2_AIAssistantProps = {}) {
                 )}
               </div>
               <div className="min-h-[240px] max-h-[600px] overflow-y-auto border border-gray-200 rounded-xl bg-gray-50 p-4 text-sm text-foreground leading-relaxed">
+                {(originalScore !== null || newScore !== null || improvementPercent !== null) && (
+                  <div className="mb-3 p-3 rounded-xl border bg-white flex items-center justify-between gap-4">
+                    <div className="text-sm">
+                      <div className="font-semibold">Usability Optimization Score</div>
+                      <div className="mt-1"><strong>Original:</strong> {originalScore ?? '—'}</div>
+                      <div><strong>Rewritten:</strong> {newScore ?? '—'}</div>
+                    </div>
+                    <div className="text-sm text-right">
+                      <div style={{ color: (improvementPercent ?? 0) > 0 ? 'green' : 'red' }}>
+                        <strong>Improvement (%):</strong> {improvementPercent ?? 0}%
+                      </div>
+                    </div>
+                  </div>
+                )}
                 {rewrittenText ? (
                   <div 
                     className="prose prose-sm max-w-none"

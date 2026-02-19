@@ -84,25 +84,25 @@ function renderSearchMarkdown(text: string): string {
 const quizQuestions: Record<string, QuizQuestion[]> = {
   'protanopia': [
     {
-      question: 'What percentage of males are affected by protanopia?',
+      question: 'What percentage of males are affected by red color difference?',
       options: ['0.1%', '1%', '5%', '10%'],
       correct: 1,
-      explanation: 'Protanopia affects approximately 1% of males. It\'s one of the most common forms of color vision deficiency.'
+      explanation: 'Red color difference affects approximately 1% of males. It\'s one of the most common forms of color vision difference.'
     },
     {
-      question: 'What colors appear very similar to people with protanopia?',
+      question: 'What colors appear very similar to people with red color difference?',
       options: ['Blue and yellow', 'Red and green', 'Purple and orange', 'Black and white'],
       correct: 1,
-      explanation: 'People with protanopia see red and green colors as very similar, often appearing as muted or grayish tones.'
+      explanation: 'People with red color difference see red and green colors as very similar, often appearing as muted or grayish tones.'
     },
     {
-      question: 'What is the best practice for designing for color blindness?',
+      question: 'What is the best practice for designing for color vision difference?',
       options: ['Use only color to convey information', 'Use color + text/icons together', 'Use bright colors only', 'Avoid all colors'],
       correct: 1,
       explanation: 'Never use color alone to convey information. Always combine color with text, icons, or other visual indicators.'
     },
     {
-      question: 'Which WCAG principle is most relevant for color blindness?',
+      question: 'Which WCAG principle is most relevant for color vision difference?',
       options: ['Perceivable', 'Operable', 'Understandable', 'Robust'],
       correct: 0,
       explanation: 'The Perceivable principle requires that information must be presentable in ways users can perceive, not relying solely on color.'
@@ -110,16 +110,16 @@ const quizQuestions: Record<string, QuizQuestion[]> = {
   ],
   'deuteranopia': [
     {
-      question: 'Which form of color blindness is most common?',
-      options: ['Protanopia', 'Deuteranopia', 'Tritanopia', 'Achromatopsia'],
+      question: 'Which form of color vision difference is most common?',
+      options: ['Red color difference', 'Green color difference', 'Blue-yellow color difference', 'Low contrast sensitivity'],
       correct: 1,
-      explanation: 'Deuteranopia (green color blindness) is the most common form of color vision deficiency.'
+      explanation: 'Green color difference is the most common form of color vision difference.'
     },
     {
-      question: 'What should you avoid when designing for deuteranopia?',
+      question: 'What should you avoid when designing for green color difference?',
       options: ['Red-green color coding alone', 'Blue-yellow combinations', 'High contrast', 'Text labels'],
       correct: 0,
-      explanation: 'Avoid red-green color coding alone, as these colors appear very similar to people with deuteranopia.'
+      explanation: 'Avoid red-green color coding alone, as these colors appear very similar to people with green color difference.'
     },
     {
       question: 'What is the minimum contrast ratio for WCAG AA compliance?',
@@ -130,16 +130,16 @@ const quizQuestions: Record<string, QuizQuestion[]> = {
   ],
   'tritanopia': [
     {
-      question: 'How rare is tritanopia?',
+      question: 'How rare is blue-yellow color difference?',
       options: ['Very common (10%)', 'Common (1%)', 'Rare (0.003%)', 'Extremely rare (0.0001%)'],
       correct: 2,
-      explanation: 'Tritanopia is very rare, affecting approximately 0.003% of the population.'
+      explanation: 'Blue-yellow color difference is very rare, affecting approximately 0.003% of the population.'
     },
     {
-      question: 'What color combinations are problematic for tritanopia?',
+      question: 'What color combinations are problematic for blue-yellow color difference?',
       options: ['Red-green', 'Blue-yellow', 'Black-white', 'Purple-orange'],
       correct: 1,
-      explanation: 'People with tritanopia cannot distinguish blue and yellow colors effectively.'
+      explanation: 'People with blue-yellow color difference cannot distinguish blue and yellow colors effectively.'
     }
   ],
   'low-contrast': [
@@ -246,18 +246,18 @@ const quizQuestions: Record<string, QuizQuestion[]> = {
 const conditions: Condition[] = [
   { 
     id: 'protanopia', 
-    name: 'Protanopia (Red-Blind)', 
+    name: 'Red color difference', 
     category: 'color', 
     icon: Palette,
     chapter: 'chapter-1',
-    description: 'Learn about red color blindness and accessibility', 
+    description: 'Learn about red color difference and accessibility', 
     learnContent: { 
-      explainer: 'Protanopia is a form of color vision deficiency where individuals cannot distinguish red colors, affecting approximately 1% of males. Users with protanopia see red colors as grayish or desaturated, and red and green colors appear very similar, making it difficult to differentiate between them. This creates barriers when websites rely on color alone to convey information.',
+      explainer: 'Red color difference is when people cannot distinguish red colors well, affecting approximately 1% of males. Red can look grayish or washed out, and red and green can look very similar, making it hard to tell them apart. This creates barriers when websites rely on color alone to convey information.',
       checklist: [
         'Never use color alone to convey information',
         'Use color + text/icons together for important elements',
         'Ensure 4.5:1 contrast ratio (WCAG AA standard)',
-        'Test with color blindness simulators during design',
+        'Test with color vision simulators during design',
         'Provide alternative indicators (shapes, patterns, labels)',
         'Use high contrast between adjacent colors'
       ],
@@ -267,8 +267,8 @@ const conditions: Condition[] = [
         'Charts: Use patterns or shapes in addition to colors'
       ],
       realWorldImpact: 'Users may struggle to identify errors, warnings, or important information when it\'s only indicated by color.',
-      scenario: 'Sarah, a developer with protanopia, is trying to use a form. Error messages appear in red text only. She can\'t distinguish the red from the black text, so she doesn\'t realize there are errors until she tries to submit.',
-      caseStudy: 'A major e-commerce site redesigned their checkout process. Initially, they used only red/green indicators for form validation. After accessibility testing with color-blind users, they added icons (✓ and ✗) alongside colors, reducing form abandonment by 15%.',
+      scenario: 'Sarah, a developer with red color difference, is trying to use a form. Error messages appear in red text only. She can\'t distinguish the red from the black text, so she doesn\'t realize there are errors until she tries to submit.',
+      caseStudy: 'A major e-commerce site redesigned their checkout process. Initially, they used only red/green indicators for form validation. After accessibility testing with users with color vision difference, they added icons (✓ and ✗) alongside colors, reducing form abandonment by 15%.',
       codeExample: '/* Bad: Color only */\n.error { color: red; }\n\n/* Good: Color + icon */\n.error { color: red; }\n.error::before { content: "⚠️"; }',
       resources: {
         wcag: [
@@ -282,7 +282,7 @@ const conditions: Condition[] = [
         ],
         tools: [
           { title: 'WebAIM Contrast Checker', url: 'https://webaim.org/resources/contrastchecker/', description: 'Check color contrast ratios' },
-          { title: 'Color Oracle', url: 'https://colororacle.org/', description: 'Color blindness simulator' },
+          { title: 'Color Oracle', url: 'https://colororacle.org/', description: 'Color vision simulator' },
           { title: 'Coolors Contrast Checker', url: 'https://coolors.co/contrast-checker', description: 'Real-time contrast checking' }
         ]
       }
@@ -290,29 +290,29 @@ const conditions: Condition[] = [
   },
   { 
     id: 'deuteranopia', 
-    name: 'Deuteranopia (Green-Blind)', 
+    name: 'Green color difference', 
     category: 'color', 
     icon: Palette,
     chapter: 'chapter-1',
-    description: 'Learn about green color blindness and accessibility', 
+    description: 'Learn about green color difference and accessibility', 
     learnContent: { 
-      explainer: 'Deuteranopia is a form of color vision deficiency where individuals cannot distinguish green colors, affecting approximately 1% of males. Similar to protanopia, red and green appear very similar, often appearing as muted or yellowish tones. This is the most common form of color blindness.',
+      explainer: 'Green color difference is when people cannot distinguish green colors well, affecting approximately 1% of males. Red and green look very similar, often as muted or yellowish tones. This is the most common form of color vision difference.',
       checklist: [
         'Avoid red-green color coding alone',
         'Use patterns or shapes with colors',
         'Provide text labels for color-coded items',
         'Test color combinations with simulators',
         'Ensure sufficient contrast between colors',
-        'Consider deuteranopia when designing color schemes'
+        'Consider green color difference when designing color schemes'
       ],
       examples: [
         'Status indicators: Use icons (✓/✗) with colors',
         'Data visualization: Combine colors with labels',
         'Navigation: Use shapes or icons alongside color'
       ],
-      realWorldImpact: 'The most common form of color blindness, affecting millions of users worldwide.',
+      realWorldImpact: 'The most common form of color vision difference, affecting millions of users worldwide.',
       scenario: 'Mark is reviewing a dashboard with red/green status indicators. He can\'t tell which items are "good" (green) or "needs attention" (red) because they look identical to him.',
-      caseStudy: 'A financial app used red/green color coding for profit/loss. After user feedback, they added upward/downward arrows and text labels. User satisfaction increased by 23% among color-blind users.',
+      caseStudy: 'A financial app used red/green color coding for profit/loss. After user feedback, they added upward/downward arrows and text labels. User satisfaction increased by 23% among users with color vision difference.',
       codeExample: '/* Bad: Color only */\n.status-good { background: green; }\n.status-bad { background: red; }\n\n/* Good: Color + shape */\n.status-good { background: green; }\n.status-good::before { content: "✓"; }\n.status-bad { background: red; }\n.status-bad::before { content: "✗"; }',
       resources: {
         wcag: [
@@ -324,27 +324,27 @@ const conditions: Condition[] = [
           { title: 'Color and Contrast', url: 'https://www.a11yproject.com/posts/what-is-color-contrast/', source: 'A11y Project' }
         ],
         tools: [
-          { title: 'Color Oracle', url: 'https://colororacle.org/', description: 'Color blindness simulator' },
-          { title: 'Coblis Color Blindness Simulator', url: 'https://www.color-blindness.com/coblis-color-blindness-simulator/', description: 'Online color blindness simulator' }
+          { title: 'Color Oracle', url: 'https://colororacle.org/', description: 'Color vision simulator' },
+          { title: 'Coblis Color Vision Simulator', url: 'https://www.color-blindness.com/coblis-color-blindness-simulator/', description: 'Online color vision simulator' }
         ]
       }
     } 
   },
   { 
     id: 'tritanopia', 
-    name: 'Tritanopia (Blue-Blind)', 
+    name: 'Blue-yellow color difference', 
     category: 'color', 
     icon: Palette,
     chapter: 'chapter-1',
-    description: 'Learn about blue color blindness and accessibility', 
+    description: 'Learn about blue-yellow color difference and accessibility', 
     learnContent: { 
-      explainer: 'Tritanopia is a rare form of color vision deficiency where individuals cannot distinguish blue and yellow colors, affecting approximately 0.003% of the population. Users with tritanopia see blues as greenish-reddish, and the overall color spectrum shifts toward pink/red/green tones.',
+      explainer: 'Blue-yellow color difference is a rare form where people cannot distinguish blue and yellow well, affecting approximately 0.003% of the population. Blues can look greenish or reddish, and the overall color spectrum shifts toward pink, red, and green tones.',
       checklist: [
         'Avoid blue-yellow color combinations alone',
         'Use high contrast for important elements',
         'Test color combinations thoroughly',
         'Provide alternative visual indicators',
-        'Consider tritanopia in comprehensive accessibility testing',
+        'Consider blue-yellow color difference in comprehensive accessibility testing',
         'Use text labels alongside color coding'
       ],
       examples: [
@@ -352,15 +352,15 @@ const conditions: Condition[] = [
         'Buttons: Use text labels, not just color',
         'Charts: Add data labels to color-coded sections'
       ],
-      realWorldImpact: 'While rare, tritanopia affects users who may struggle with blue/yellow interfaces.',
-      scenario: 'A weather app uses blue for cold temperatures and yellow for warm. A user with tritanopia can\'t distinguish the colors and must rely on numbers alone.',
+      realWorldImpact: 'While rare, blue-yellow color difference affects users who may struggle with blue/yellow interfaces.',
+      scenario: 'A weather app uses blue for cold temperatures and yellow for warm. A user with blue-yellow color difference can\'t distinguish the colors and must rely on numbers alone.',
       codeExample: '/* Bad: Color only */\n.link { color: blue; }\n\n/* Good: Color + underline */\n.link { color: blue; text-decoration: underline; }',
       resources: {
         wcag: [
           { title: 'WCAG 2.1 - Use of Color (1.4.1)', url: 'https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html', description: 'Information conveyed through color must also be available through other means' }
         ],
         articles: [
-          { title: 'Understanding Tritanopia', url: 'https://www.color-blindness.com/tritanopia-blue-yellow-color-blindness/', source: 'Color Blindness' }
+          { title: 'Understanding blue-yellow color difference', url: 'https://www.color-blindness.com/tritanopia-blue-yellow-color-blindness/', source: 'Color Vision' }
         ]
       }
     } 

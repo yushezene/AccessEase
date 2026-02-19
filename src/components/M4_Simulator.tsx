@@ -39,14 +39,14 @@ const conditions: Condition[] = [
     id: 'protanopia', 
     name: 'Red color difference', 
     category: 'color', 
-    description: 'Red color blindness simulation', 
+    description: 'Red color difference simulation', 
     learnContent: { 
-      explainer: 'Protanopia is a form of color vision deficiency where individuals cannot distinguish red colors, affecting approximately 1% of males. Users with protanopia see red colors as grayish or desaturated, and red and green colors appear very similar, making it difficult to differentiate between them. This creates barriers when websites rely on color alone to convey information. This simulation uses RGB-based approximation matrices for educational purposes. Note: Individual experiences may vary.', 
+      explainer: 'Red color difference is when people cannot distinguish red colors well, affecting approximately 1% of males. Red can look grayish or washed out, and red and green can look very similar, making it hard to tell them apart. This creates barriers when websites rely on color alone to convey information. This simulation uses RGB-based approximation matrices for educational purposes. Note: Individual experiences may vary.', 
       checklist: [
         'Never use color alone to convey information',
         'Use color + text/icons together for important elements',
         'Ensure 4.5:1 contrast ratio (WCAG AA standard)',
-        'Test with color blindness simulators during design',
+        'Test with color vision simulators during design',
         'Provide alternative indicators (shapes, patterns, labels)',
         'Use high contrast between adjacent colors'
       ] 
@@ -56,16 +56,16 @@ const conditions: Condition[] = [
     id: 'deuteranopia', 
     name: 'Green color difference', 
     category: 'color', 
-    description: 'Green color blindness simulation', 
+    description: 'Green color difference simulation', 
     learnContent: { 
-      explainer: 'Deuteranopia is a form of color vision deficiency where individuals cannot distinguish green colors, affecting approximately 1% of males. Similar to protanopia, red and green appear very similar, often appearing as muted or yellowish tones. This is the most common form of color blindness. This creates significant barriers when websites use red-green color coding to convey important information. This simulation uses RGB-based approximation matrices for educational purposes. Note: Individual experiences may vary.', 
+      explainer: 'Green color difference is when people cannot distinguish green colors well, affecting approximately 1% of males. Red and green look very similar, often as muted or yellowish tones. This is the most common form of color vision difference. This creates significant barriers when websites use red-green color coding to convey important information. This simulation uses RGB-based approximation matrices for educational purposes. Note: Individual experiences may vary.', 
       checklist: [
         'Avoid red-green color coding alone',
         'Use patterns or shapes with colors',
         'Provide text labels for color-coded items',
         'Test color combinations with simulators',
         'Ensure sufficient contrast between colors',
-        'Consider deuteranopia when designing color schemes'
+        'Consider green color difference when designing color schemes'
       ] 
     } 
   },
@@ -73,15 +73,15 @@ const conditions: Condition[] = [
     id: 'tritanopia', 
     name: 'Blue color difference', 
     category: 'color', 
-    description: 'Blue color blindness simulation', 
+    description: 'Blue color difference simulation', 
     learnContent: { 
-      explainer: 'Tritanopia is a rare form of color vision deficiency where individuals cannot distinguish blue and yellow colors, affecting approximately 0.003% of the population. Users with tritanopia see blues as greenish-reddish, and the overall color spectrum shifts toward pink/red/green tones. This makes blue-yellow color combinations difficult to distinguish, creating accessibility barriers. This simulation uses RGB-based approximation matrices for educational purposes. Note: Individual experiences may vary.', 
+      explainer: 'Blue-yellow color difference is a rare form where people cannot distinguish blue and yellow well, affecting approximately 0.003% of the population. Blues can look greenish or reddish, and the overall color spectrum shifts toward pink, red, and green tones. This makes blue-yellow color combinations difficult to distinguish, creating accessibility barriers. This simulation uses RGB-based approximation matrices for educational purposes. Note: Individual experiences may vary.', 
       checklist: [
         'Avoid blue-yellow color combinations alone',
         'Use high contrast for important elements',
         'Test color combinations thoroughly',
         'Provide alternative visual indicators',
-        'Consider tritanopia in comprehensive accessibility testing',
+        'Consider blue-yellow color difference in comprehensive accessibility testing',
         'Use text labels alongside color coding'
       ] 
     } 
@@ -183,7 +183,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
     
     // If trying to enable a color condition while another is active
     if (isColorBlindness && !activeConditions.has(id) && hasOtherColorBlindness) {
-      setColorBlindnessWarning('Only one color blindness condition can be active at a time. Please disable the current one first.');
+      setColorBlindnessWarning('Only one color vision difference can be active at a time. Please disable the current one first.');
       setTimeout(() => setColorBlindnessWarning(null), 4000);
       return;
     }
@@ -559,7 +559,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                                 cursor: isDisabled ? 'not-allowed' : 'pointer'
                               }}
                               aria-label={`Toggle ${condition.name}`}
-                              title={isDisabled ? 'Only one color blindness condition can be active at a time' : undefined} >
+                              title={isDisabled ? 'Only one color vision difference can be active at a time' : undefined} >
                               <span
                                 className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`}
                                 style={{
@@ -629,7 +629,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                                   cursor: isDisabled ? 'not-allowed' : 'pointer'
                                 }}
                                 aria-label={`Toggle ${condition.name}`}
-                                title={isDisabled ? 'Only one color blindness condition can be active at a time' : undefined}>
+                                title={isDisabled ? 'Only one color vision difference can be active at a time' : undefined}>
                                 <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`}
                                   style={{
                                     filter: 'none !important',
@@ -795,7 +795,7 @@ export function M4_Simulator({ onBack, onNavigateToLearning }: M4_SimulatorProps
                 <div className="p-4 overflow-y-auto max-h-[calc(90vh-120px)]">
                   <div className="bg-white border-2 border-gray-200 rounded-xl p-3 mb-3 shadow-sm">
                     <ul className="text-sm text-muted-foreground space-y-2 leading-relaxed">
-                      <li><span className="font-semibold text-foreground">Color Blindness Simulations:</span> Use RGB-based approximation matrices. These provide reasonable visual approximations but may not perfectly match individual experiences. True color blindness simulation requires LMS color space conversion (Brettel et al. 1997, Machado et al. 2009).
+                      <li><span className="font-semibold text-foreground">Color vision difference simulations:</span> Use RGB-based approximation matrices. These provide reasonable visual approximations but may not perfectly match individual experiences. More accurate simulation would use LMS color space conversion (Brettel et al. 1997, Machado et al. 2009).
                       </li>
                       <li><span className="font-semibold text-foreground">Visual Effects:</span> Blur and contrast use standard CSS filters for demonstration purposes.</li>
                       <li><span className="font-semibold text-foreground">Purpose:</span> These simulations help developers understand accessibility challenges and the importance of accessible design.</li>

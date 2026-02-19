@@ -227,11 +227,14 @@ function showSimplifyButton(selection) {
         userId: userId,
         aiMode: aiMode
       });
-      
+
       if (response && response.success && response.rewritten) {
         showRewriteOverlay({
           original: selectedText,
           rewritten: response.rewritten,
+          original_score: response.original_score ?? null,
+          new_score: response.new_score ?? null,
+          improvement_percent: response.improvement_percent ?? null,
           onApply: () => {
             storedRange.deleteContents();
             const textNode = document.createTextNode(response.rewritten);
@@ -260,7 +263,7 @@ function showSimplifyButton(selection) {
   }, { once: true });
 }
 
-function showRewriteOverlay({ original, rewritten, onApply }) {
+function showRewriteOverlay({ original, rewritten, onApply, original_score = null, new_score = null, improvement_percent = null }) {
   const existingOverlay = document.getElementById('accessease2-rewrite-overlay');
   if (existingOverlay) existingOverlay.remove();
 
@@ -297,6 +300,14 @@ function showRewriteOverlay({ original, rewritten, onApply }) {
         <div style="font-size: 12px; color: #64748b;">Review the rewritten version before applying.</div>
       </div>
       <button id="accessease2-overlay-close" style="border: none; background: #f1f5f9; color: #0f172a; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-weight: 600;">Close</button>
+    </div>
+    <div style="padding: 12px 24px; display: flex; align-items:center; justify-content: flex-start;">
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:14px 32px 14px 24px;border-radius:12px;font-size:15px;color:#0f172a;min-width:0;width:100%;display:flex;align-items:center;gap:32px;box-sizing:border-box;">
+        <div style="font-weight:700;margin-right:32px;color:#374151;min-width:220px;">Usability Optimization Score</div>
+        <div style="font-size:15px;color:#0f172a;min-width:120px;">Original: <strong id="accessease2-metric-original">—</strong></div>
+        <div style="font-size:15px;color:#0f172a;min-width:120px;">Rewritten: <strong id="accessease2-metric-new">—</strong></div>
+        <div style="font-size:15px;margin-left:24px;min-width:140px;">Improvement: <strong id="accessease2-metric-impr" style="color:green">—</strong></div>
+      </div>
     </div>
     <div style="padding: 20px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-height: calc(90vh - 140px); overflow-y: auto;">
       <div>
@@ -336,6 +347,27 @@ function showRewriteOverlay({ original, rewritten, onApply }) {
     }
     overlay.remove();
   });
+
+  // Populate metrics if provided
+  try {
+    if (typeof original_score !== 'undefined' && original_score !== null) {
+      const el = panel.querySelector('#accessease2-metric-original');
+      if (el) el.textContent = String(original_score);
+    }
+    if (typeof new_score !== 'undefined' && new_score !== null) {
+      const el = panel.querySelector('#accessease2-metric-new');
+      if (el) el.textContent = String(new_score);
+    }
+    if (typeof improvement_percent !== 'undefined' && improvement_percent !== null) {
+      const el = panel.querySelector('#accessease2-metric-impr');
+      if (el) {
+        el.textContent = String(improvement_percent) + '%';
+        el.style.color = (improvement_percent > 0) ? 'green' : (improvement_percent < 0 ? 'red' : '#374151');
+      }
+    }
+  } catch (err) {
+    // ignore
+  }
 }
 
 function escapeHtml(text) {
