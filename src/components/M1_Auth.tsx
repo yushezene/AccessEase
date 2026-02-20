@@ -3,8 +3,8 @@ import { Shield, Brain, ScanSearch, Eye, Puzzle, UserCog, CheckCircle2, Globe, X
 import { api, User } from '../services/api';
 
 const modules = [
-  { icon: Shield, title: "Authentication & Role Management", desc: "Secure session management with role-based permissions for developers and general users." },
-  { icon: Brain, title: "AI Accessibility Assistant", desc: "AI-powered text rewriting with readability, focus, cognitive load, and visual comfort modes." },
+  { icon: Shield, title: "Authentication & Role Management", desc: "Role-based permissions for developers and general users." },
+  { icon: Brain, title: "AI Accessibility Assistant", desc: "AI-powered text rewriting with multiple modes, supported by a machine learning–based usability scoring system for quantitative evaluation." },
   { icon: ScanSearch, title: "Rule-Based Scanner", desc: "Automated WCAG 2.1 compliance auditing with severity-ranked issues and exportable reports." },
   { icon: Eye, title: "Usability Simulator and Learner", desc: "Simulate real-world conditions and learn about accessibility." },
   { icon: Puzzle, title: "Browser Extension", desc: "Manifest V3 extension for usability overlays, AI text rewriting, and visual enhancements." },
@@ -85,9 +85,6 @@ export function M1_Auth({ onAuthSuccess }: M1_AuthProps) {
       <section className="pt-24 pb-20 px-4">
         <div className="container mx-auto max-w-[1360px] grid lg:grid-cols-2 gap-6 items-center">
           <div className="animate-slide-up max-w-lg">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
-              Context-Aware Accessibility Auditor
-            </div>
             <h1 className="text-3xl md:text-4xl font-extrabold text-foreground leading-tight mb-6">
               Building an <span className="text-gradient">Inclusive Web</span> for Everyone
             </h1>
@@ -123,18 +120,6 @@ export function M1_Auth({ onAuthSuccess }: M1_AuthProps) {
           </div>
         </div>
       </section>
-
-      {/* Footer */}
-      <footer className="py-10 px-4 border-t border-border">
-        <div className="container mx-auto max-w-[1360px] flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center"><Globe className="w-4 h-4 text-primary-foreground" /></div>
-            <span className="font-semibold text-foreground">AccessEase</span>
-          </div>
-          <p className="text-sm text-muted-foreground">© 2026 AccessEase. Building an inclusive web for everyone.</p>
-        </div>
-      </footer>
-
        {/* Auth Modal */}
        {authOpen && (
          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

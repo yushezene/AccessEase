@@ -304,6 +304,31 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
     }
   };
 
+const MODE_DETAILS = {
+  simplified_language: {
+    label: 'Simplified Language Mode',
+    summary: 'Short, familiar words and clear phrasing without losing meaning.'
+  },
+  enhanced_readability: {
+    label: 'Enhanced Readability Mode',
+    summary: 'Breaks dense paragraphs into shorter sentences and clean flow.'
+  },
+  cognitive_load_reduction: {
+    label: 'Cognitive Load Reduction Mode',
+    summary: 'Prioritizes essential points and reduces mental effort.'
+  },
+  distraction_reduced_focus: {
+    label: 'Distraction-Reduced Focus Mode',
+    summary: 'Adds headings, bullets, and spacing for focused reading.'
+  },
+  visual_comfort_clarity: {
+    label: 'Visual Comfort & Clarity Mode',
+    summary: 'Comfortable line length, spacing, and visual rhythm.'
+  }
+} as const;
+
+type ModeType = keyof typeof MODE_DETAILS;
+
   const checkPresetMatch = (prefs: UserPreferences): string => {
     // Check if current preferences match any preset exactly
     const presets = {
@@ -848,23 +873,30 @@ export function M6_Preferences({ onBack, userId }: M6_PreferencesProps = {}) {
           )}
 
           {activeTab === 'ai' && (
-            <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-3">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200/50 p-5">
               <div className="flex items-center gap-2 mb-3"><Zap className="w-4 h-4 text-primary" /><h2 className="text-lg font-bold text-foreground">AI Content Rewrite Modes</h2></div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {[
-                  { value: 'enhanced_readability', label: 'Enhanced Readability', desc: 'Improve clarity' },
-                  { value: 'distraction_reduced_focus', label: 'Focus Mode', desc: 'Minimize distractions' },
-                  { value: 'simplified_language', label: 'Simplified Language', desc: 'Simplify text' },
-                  { value: 'cognitive_load_reduction', label: 'Cognitive Load', desc: 'Reduce effort' },
-                  { value: 'visual_comfort_clarity', label: 'Visual Comfort', desc: 'Optimize presentation' }
-              ].map((mode) => (
-                  <button key={mode.value} onClick={() => updatePreference('ai_mode', mode.value)} className={`px-3 py-2 rounded-lg border-2 transition-all text-left ${preferences.ai_mode === mode.value ? 'border-primary bg-primary/10 text-primary' : 'border-gray-400 hover:border-primary/50'}`}>
-                    <div className="font-semibold text-sm mb-0.5">{mode.label}</div>
-                    <div className="text-sm text-muted-foreground">{mode.desc}</div>
-                </button>
-              ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+              {(Object.keys(MODE_DETAILS) as ModeType[]).map((mode) => {
+                  const isSelected = preferences.ai_mode === mode;
+                  return (
+                    <button key={mode} onClick={() => updatePreference('ai_mode', mode)} className={`text-left p-4 rounded-xl border-2 transition-all ${isSelected ? 'border-primary bg-primary/5 shadow-md text-primary' : 'border-gray-200 hover:border-primary/40'}`}>
+                      <div className="flex items-center justify-between mb-0.5">
+                        <span className="font-semibold text-sm text-foreground">{MODE_DETAILS[mode].label}</span>
+                        {isSelected && (
+                          <span className="text-sm font-semibold text-primary">✓</span>
+                        )}
+                      </div>
+                      <p className="text-sm text-muted-foreground line-clamp-2 mt-1">{MODE_DETAILS[mode].summary}</p>
+                    </button>
+                  );
+                })}
+                <div className="text-left p-4 rounded-xl border-2 border-gray-200 bg-gray-50/50 cursor-default">
+                  <span className="font-semibold text-sm text-foreground block mb-0.5">Use via browser extension</span>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Select text on any live website using the browser extension. The assistant generates a preview overlay so users can review and optionally apply the rewritten version. </p>
+                </div>
+              </div>
             </div>
-          </div>
           )}
         </div>
       </section>
