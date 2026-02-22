@@ -45,13 +45,7 @@ async function handleSimplifyText(text, userId, aiMode = 'enhanced_readability')
     }
 
     const data = await response.json();
-    return {
-      success: true,
-      rewritten: data.rewritten,
-      original_score: data.original_score ?? null,
-      new_score: data.new_score ?? null,
-      improvement_percent: data.improvement_percent ?? null
-    };
+    return { success: true, rewritten: data.rewritten };
   } catch (error) {
     return { success: false, error: error.message || 'Network error' };
   }
