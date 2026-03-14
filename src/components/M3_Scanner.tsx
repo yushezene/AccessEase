@@ -37,6 +37,12 @@ interface ScanHistory {
   score: number;
 }
 
+interface LocalhostProject {
+  id: string;
+  name: string;
+  origin: string;
+}
+
 interface M3_ScannerProps {
   onBack?: () => void;
   userId?: string;
@@ -75,6 +81,9 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
   const [selectedSeverity, setSelectedSeverity] = useState<Severity | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+  const [localhostProjects, setLocalhostProjects] = useState<LocalhostProject[]>([]);
+  const [selectedLocalhostProjectId, setSelectedLocalhostProjectId] = useState<string>('new');
+  const [newLocalhostProjectName, setNewLocalhostProjectName] = useState<string>('');
 
   // Load scan history
   useEffect(() => {
@@ -82,6 +91,41 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
       loadScanHistory();
     }
   }, [userId]);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('ae_localhost_projects');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          setLocalhostProjects(parsed);
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to load localhost projects from storage', e);
+    }
+  }, []);
+
+  const saveLocalhostProjects = (projects: LocalhostProject[]) => {
+    setLocalhostProjects(projects);
+    try {
+      localStorage.setItem('ae_localhost_projects', JSON.stringify(projects));
+    } catch (e) {
+      console.warn('Failed to save localhost projects', e);
+    }
+  };
+
+  const getOriginFromUrl = (input: string) => {
+    const trimmed = input.trim();
+    if (!trimmed) return '';
+    try {
+      const hasProtocol = /^https?:\/\//i.test(trimmed);
+      const urlObj = new URL(hasProtocol ? trimmed : `http://${trimmed}`);
+      return `${urlObj.protocol}//${urlObj.hostname}${urlObj.port ? `:${urlObj.port}` : ''}`;
+    } catch {
+      return '';
+    }
+  };
 
   const loadScanHistory = async () => {
     try {
@@ -118,7 +162,27 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
       const isLocalhost = fullUrl.includes('localhost') || fullUrl.includes('127.0.0.1') || fullUrl.includes('0.0.0.0');
       
       let requestBody: any;
+      let localhostLabel: string | null = null;
       if (isLocalhost) {
+        const origin = getOriginFromUrl(fullUrl);
+        let selectedProject: LocalhostProject | null = null;
+        if (selectedLocalhostProjectId === 'new') {
+          const name = newLocalhostProjectName.trim() || origin || fullUrl;
+          const newProject: LocalhostProject = {
+            id: `lp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            name,
+            origin
+          };
+          const updated = [...localhostProjects, newProject];
+          saveLocalhostProjects(updated);
+          selectedProject = newProject;
+          setSelectedLocalhostProjectId(newProject.id);
+          setNewLocalhostProjectName('');
+        } else {
+          selectedProject = localhostProjects.find(p => p.id === selectedLocalhostProjectId) || null;
+        }
+        localhostLabel = selectedProject ? `localhost - ${selectedProject.name}` : origin || fullUrl;
+
         // For localhost, fetch HTML from browser (which can access localhost)
         try {
           const htmlResponse = await fetch(fullUrl, { 
@@ -145,6 +209,10 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
           }
           requestBody = { url: fullUrl, user_id: userId };
         }
+        if (localhostLabel) {
+          requestBody.url = localhostLabel;
+          requestBody.project_label = localhostLabel;
+        }
       } else {
         // For public URLs, use server-side scanning
         requestBody = { url: fullUrl, user_id: userId };
@@ -161,7 +229,11 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
       }
 
       const data = await response.json();
-      setScanResult(data);
+      if (localhostLabel && data) {
+        setScanResult({ ...data, url: localhostLabel });
+      } else {
+        setScanResult(data);
+      }
       if (userId) {
         loadScanHistory();
       }
@@ -299,6 +371,41 @@ export function M3_Scanner({ onBack, userId }: M3_ScannerProps = {}) {
                     <p className="font-semibold mb-0.5">Localhost Scanning Enabled:</p>
                     <p>Your browser will fetch the page content, so localhost scanning works even with deployed backends. Ensure your local dev server is running.</p>
                   </div>
+                </div>
+              </div>
+            )}
+            {(url.includes('localhost') || url.includes('127.0.0.1') || url.includes('0.0.0.0')) && (
+              <div className="mb-2 p-2.5 rounded-lg bg-blue-50 border border-blue-200">
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs font-semibold text-blue-800 mb-1">Local project name</span>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <select
+                      value={selectedLocalhostProjectId}
+                      onChange={(e) => setSelectedLocalhostProjectId(e.target.value)}
+                      className="px-2 py-1.5 text-xs border border-blue-300 rounded-lg bg-white flex-shrink-0"
+                    >
+                      {localhostProjects
+                        .filter(p => p.origin === getOriginFromUrl(url))
+                        .map(project => (
+                          <option key={project.id} value={project.id}>
+                            {project.name}
+                          </option>
+                        ))}
+                      <option value="new">+ New project name</option>
+                    </select>
+                    {selectedLocalhostProjectId === 'new' && (
+                      <input
+                        type="text"
+                        value={newLocalhostProjectName}
+                        onChange={(e) => setNewLocalhostProjectName(e.target.value)}
+                        placeholder="e.g. Marketing site, Admin dashboard"
+                        className="flex-1 px-2 py-1.5 text-xs border border-blue-300 rounded-lg"
+                      />
+                    )}
+                  </div>
+                  <p className="text-[11px] text-blue-700 mt-0.5">
+                    Localhost scans with the same project name will be grouped together in your reports.
+                  </p>
                 </div>
               </div>
             )}

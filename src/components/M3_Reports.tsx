@@ -3,7 +3,7 @@ import { ArrowLeft, FileText, Download, Clock, TrendingUp, TrendingDown, Minus, 
 
 interface ScanReport {
   id: string;
-  url: string;
+  url: string | null;
   timestamp: string;
   totalIssues: number;
   score: number;
@@ -22,6 +22,14 @@ interface ScanReport {
     other?: number;
   };
   issues?: any[];
+  project_label?: string | null;
+  source_url?: string | null;
+}
+
+interface LocalhostProject {
+  id: string;
+  name: string;
+  origin: string;
 }
 
 interface M3_ReportsProps {
@@ -34,12 +42,62 @@ export function M3_Reports({ onBack, userId }: M3_ReportsProps = {}) {
   const [isLoading, setIsLoading] = useState(true);
   const [groupedReports, setGroupedReports] = useState<Record<string, ScanReport[]>>({});
   const [expandedUrls, setExpandedUrls] = useState<Set<string>>(new Set());
+  const [localhostProjects, setLocalhostProjects] = useState<LocalhostProject[]>([]);
 
   useEffect(() => {
     if (userId) {
       loadReports();
     }
   }, [userId]);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('ae_localhost_projects');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          setLocalhostProjects(parsed);
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to load localhost projects for reports', e);
+    }
+  }, []);
+
+  const getOriginFromUrl = (input: string | null | undefined) => {
+    if (!input) return '';
+    const trimmed = input.toString().trim();
+    if (!trimmed) return '';
+    try {
+      const hasProtocol = /^https?:\/\//i.test(trimmed);
+      const urlObj = new URL(hasProtocol ? trimmed : `http://${trimmed}`);
+      return `${urlObj.protocol}//${urlObj.hostname}${urlObj.port ? `:${urlObj.port}` : ''}`;
+    } catch {
+      return '';
+    }
+  };
+
+  const getDisplayKeyForReport = (report: ScanReport) => {
+    const rawUrl = report.url || report.source_url || '';
+    const origin = getOriginFromUrl(rawUrl);
+    const isLocalhost =
+      origin.includes('localhost') ||
+      origin.includes('127.0.0.1') ||
+      origin.includes('0.0.0.0');
+
+    if (report.project_label) {
+      return report.project_label;
+    }
+
+    if (isLocalhost) {
+      const project = localhostProjects.find((p) => p.origin === origin);
+      if (project) {
+        return `localhost - ${project.name}`;
+      }
+    }
+
+    return rawUrl || 'Unknown URL';
+  };
 
   const loadReports = async () => {
     try {
@@ -52,10 +110,11 @@ export function M3_Reports({ onBack, userId }: M3_ReportsProps = {}) {
         // Group reports by URL and sort by timestamp (most recent first)
         const grouped: Record<string, ScanReport[]> = {};
         allReports.forEach((report: ScanReport) => {
-          if (!grouped[report.url]) {
-            grouped[report.url] = [];
+          const key = getDisplayKeyForReport(report);
+          if (!grouped[key]) {
+            grouped[key] = [];
           }
-          grouped[report.url].push(report);
+          grouped[key].push(report);
         });
         // Sort each group by timestamp (most recent first)
         Object.keys(grouped).forEach(url => {

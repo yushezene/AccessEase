@@ -838,7 +838,7 @@ type ModeType = keyof typeof MODE_DETAILS;
                   <div className="grid grid-cols-1 gap-2">
                   {[
                     { key: 'reduced_motion', label: 'Reduced Motion', desc: 'Minimize animations' },
-                    { key: 'cognitive_focus', label: 'Cognitive Focus', desc: 'Reduce distractions' }
+                    // { key: 'cognitive_focus', label: 'Cognitive Focus', desc: 'Reduce distractions' }
                   ].map(({ key, label, desc }) => {
                       const isChecked = preferences[key as keyof UserPreferences] as boolean;
                       return (
